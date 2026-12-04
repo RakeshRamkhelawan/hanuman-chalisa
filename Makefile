@@ -2,7 +2,7 @@
 # Vereist: .venv met requirements*.txt, Gitleaks, en de lokale database (README, "Lokaal draaien").
 
 ifeq ($(OS),Windows_NT)
-PY ?= .venv/Scripts/python
+PY ?= .venv\Scripts\python.exe
 else
 PY ?= .venv/bin/python
 endif
@@ -11,7 +11,7 @@ endif
 	bandit lekken licenties geheimen
 
 check: opmaak foutpatronen typen templates vertaling deploy migraties dekking bandit lekken licenties geheimen
-	@echo "make check: alles groen"
+	@echo make check: alles groen
 
 test:
 	$(PY) -m pytest
@@ -34,7 +34,7 @@ TEMPLATEBESTANDEN = $(shell $(PY) -c "import pathlib; print(len(list(pathlib.Pat
 
 templates:  # KWA-06; djLint stopt met een fout als er nog geen enkele template is
 ifeq ($(TEMPLATEBESTANDEN),0)
-	@echo "templates: nog geen templates (die komen met #11)"
+	@echo templates: nog geen templates, die komen met issue 11
 else
 	$(PY) -m djlint app --lint
 	$(PY) -m djlint app --check
