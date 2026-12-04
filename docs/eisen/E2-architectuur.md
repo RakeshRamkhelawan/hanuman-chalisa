@@ -19,7 +19,7 @@ De frontend volgt uit drie eisen die al vastlagen: **veilig** (bijzondere persoo
 Browser ──https──▶ Caddy ──▶ Django-app (Gunicorn) ──▶ PostgreSQL
                                    │
                                    ├──▶ Brevo (SMTP)      e-mail
-                                   └──▶ Mistral (EU)      AI-gids
+                                   └──▶ Mistral (EU)      AI-gids, moderatie, embeddings
 Cron-container ──▶ Django-beheercommando's (mailwachtrij, inactieve accounts, back-up)
 ```
 
@@ -40,6 +40,7 @@ Alles draait in Docker Compose (ADR 0005). Test en productie zijn identiek opgeb
 | `oefenen` | Oefenresultaten | OEF |
 | `reciteren` | Reciteerlogboek, leerschema | REC |
 | `gids` | AI-gids: toestemming, limiet, gesprekken, Mistral-koppeling | GDS |
+| `kennis` | Kennisbank: documenten uit `kennis/`, blokken met vectoren (pgvector), verbanden, zoeken op betekenis | KEN (ADR 0027) |
 | `begeleiding` | Opdrachten, feedback van leraar, leraarsnotities, berichten | OPD, LER |
 | `feedback` | Feedback van studenten | FBK |
 | `privacy` | Gegevens downloaden, verwijderen, inactiviteit, verwijderlijst | PRV |
@@ -62,7 +63,7 @@ Alles draait in Docker Compose (ADR 0005). Test en productie zijn identiek opgeb
 
 **Achtergrondtaken (ADR 0019):** geen aparte takenserver. Een cron-container draait Django-beheercommando's: mailwachtrij (elke minuut), inactieve accounts (dagelijks), back-up (dagelijks, P11), opschonen verlopen links (dagelijks).
 
-**AI-gids:** de `gids`-service stelt de opdracht samen (vaste systeemopdracht + inhoud van het vers + vraag), roept Mistral aan met een time-out (30 s), slaat vraag en antwoord op en telt het gebruik. De sleutel komt uit de omgeving. Antwoorden worden als platte tekst opgeslagen en getoond.
+**AI-gids:** de `gids`-service stelt de opdracht samen (vaste systeemopdracht + inhoud van het vers + de best passende kennisblokken uit `kennis` + vraag), roept Mistral aan met een time-out (30 s), slaat vraag en antwoord op en telt het gebruik. De sleutel komt uit de omgeving. Antwoorden worden als platte tekst opgeslagen en getoond.
 
 ## 4. Frontend
 

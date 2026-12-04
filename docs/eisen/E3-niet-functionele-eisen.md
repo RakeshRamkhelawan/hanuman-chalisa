@@ -60,5 +60,5 @@ Hoe goed de app moet werken. Uitgangspunt: tot 100 studenten in het eerste jaar.
 | Nr | Eis | Toetsbaar als |
 | --- | --- | --- |
 | NFR-KOS-01 | Draait op de bestaande OVH-server naast Kindstem, zonder extra server | P07 |
-| NFR-KOS-02 | AI-gids max. € 10 per maand (harde limiet, instelbaar) | Mistral-instelling P16 |
+| NFR-KOS-02 | AI-gids max. € 10 per maand inclusief embeddings (harde limiet, instelbaar) | Mistral-instelling P16 |
 | NFR-KOS-03 | Geen betaalde ontwikkeldiensten (geen GitHub Actions) | ADR 0011 |

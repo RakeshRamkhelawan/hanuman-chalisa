@@ -9,3 +9,4 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 - Ontwerp richting A · Tempelboekje goedgekeurd (ADR 0024, E8 ontwerpsysteem); technische specificatie E7.
 - Bescherming tegen aanvallen en misbruik van de gids (ADR 0025).
 - E7, E8 en ADR 0024–0025 goedgekeurd door Loes op 4 december 2026.
+- Kennisbank voor de gids met zoeken op betekenis (ADR 0027, P18).

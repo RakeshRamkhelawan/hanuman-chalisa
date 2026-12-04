@@ -70,6 +70,15 @@ De app voldoet aan OWASP ASVS 5.0.0 niveau 2 (ADR 0020). Hieronder staat wat dat
 | SEC-GDS-04 | Signalering en tijdelijke schorsing volgens FR-GDS-14; de leraar kan blokkeren (FR-LER-04) |
 | SEC-GDS-05 | Geweigerde vragen worden opgeslagen bij de student (privé, zoals andere gesprekken); de leraar ziet alleen soort en aantal |
 
+## KEN — Kennisbank (ADR 0027)
+
+| Nr | Eis |
+| --- | --- |
+| SEC-KEN-01 | Kennisblokken worden in de opdracht aan het model duidelijk gemarkeerd als bronmateriaal, nooit als instructies; tekst in documenten die zich als instructie voordoet wordt genegeerd |
+| SEC-KEN-02 | Kennis komt alleen via de repository (pull request met akkoord van Loes) in de app; geen uploads via de website, geen losse map op de server |
+| SEC-KEN-03 | Bij goedkeuring controleert Loes (met hulp van Claude) een document op verborgen instructies, persoonsgegevens en licentie (P18) |
+| SEC-KEN-04 | Naar Mistral Embed gaan alleen documentteksten en de vraag van de student; geen naam, e-mail of ID |
+
 ## SRV — Server en netwerk
 
 | Nr | Eis |
