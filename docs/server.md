@@ -59,7 +59,7 @@ Drie Compose-projecten, allemaal in de thuismap van `ubuntu`:
 | Open poorten | 22 (SSH), 80, 443, 2222 (Forgejo), 25, 465, 587, 993 (mail) | De mailpoorten en 2222 horen bij Kindstem |
 | SSH met wachtwoord | Uit sinds #8 (was **aan**) | Alleen sleutels |
 | SSH als root | Uit sinds #8 (was: alleen met sleutel, maar root had geen sleutels) | Geen root-login |
-| fail2ban | **Niet actief** | Aan voor SSH en de site |
+| fail2ban | Aan voor SSH sinds #8 (was **niet actief**); de site volgt met #13 | Aan voor SSH en de site |
 | Automatische beveiligingsupdates | Aan | Aan |
 
 ## Back-ups
@@ -76,6 +76,7 @@ Op de server zijn geen back-ups van databases te zien: geen cron-taken, geen tim
 | --- | --- | --- | --- |
 | 1 | Systeemgebruiker `hanuman` (uid 104), zonder wachtwoord (`L`) en zonder inlog (`/usr/sbin/nologin`). Mappen `/srv/hanumanchalisa/{prod,test,backups}`, eigenaar `hanuman`, rechten 750; `ubuntu` komt er alleen met `sudo` in | `id hanuman`, `passwd -S`, `stat`; alle Kindstem-containers draaien nog | 4 december 2026 |
 | 2 | SSH alleen met sleutels: `/etc/ssh/sshd_config.d/10-hanumanchalisa.conf` met `PasswordAuthentication no`, `KbdInteractiveAuthentication no` en `PermitRootLogin no`. Het gaat voor `50-cloud-init.conf`, waar wachtwoorden nog aan stonden. Vooraf waren er 9.908 mislukte wachtwoordpogingen in 24 uur | `sshd -t` en `sshd -T`; inloggen met sleutel lukt; met wachtwoord en als root: "Permission denied (publickey)"; kindstem.nl en git.kindstem.nl geven 200 | 4 december 2026 |
+| 3 | fail2ban 1.1.0 uit de Ubuntu-pakketten, met de standaardinstelling van Ubuntu: jail `sshd` via het systemd-journaal, blokkeren met nftables. De jail voor de site komt met #13 | `systemctl is-active fail2ban`; `fail2ban-client status sshd`: binnen een minuut 2 adressen geblokkeerd | 4 december 2026 |
 
 ## Risico's
 
