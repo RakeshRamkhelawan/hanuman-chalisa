@@ -14,6 +14,8 @@ iedereen en stuurt bij met feedback en opdrachten.
 | --- | --- |
 | `docs/blauwdruk.md` | Kopie van de blauwdruk: scope, rollen, schermen, datamodel, toegangsregels, privacy, techniek, beveiliging, bouwvolgorde, ontwikkelprocedure, stijl, besluiten |
 | `docs/adr/` | Architectuurbesluiten (ADR's): per technisch onderwerp het besluit, het waarom en de alternatieven |
+| `docs/procedures/` | Procedures P01–P17: hoe we bouwen, testen, uitrollen, beheren, privacy en inhoud regelen |
+| `CHANGELOG.md` | Wat er per versie veranderd is |
 | `skill/` | De Hanuman Chalisa-skill: tekst (Devanagari, transliteratie, Nederlandse vertaling), woordenlijst, commentaren, episodes, recitatie, contemplatie, bronnen. Dit is de bron voor de leerinhoud van de app |
 | `app/` | (komt in bouwstap 3) De Django-applicatie |
 
@@ -27,7 +29,9 @@ Django + PostgreSQL in Docker, achter Caddy (https), op de OVH-server naast
 Kindstem. E-mail via Brevo. Domein bij Strato. Testomgeving op
 `test.hanumanchalisa.nl`.
 
-## Werkwijze voor het team
+## Werkwijze
+
+De volledige werkwijze staat in `docs/procedures/` (begin bij P01). In het kort:
 
 Elke bouwstap volgt dezelfde ronde:
 
