@@ -19,6 +19,10 @@ De levende blauwdruk is het Claude-document "Blauwdruk hanumanchalisa.nl"; `docs
 
 De issues op GitHub zijn de opdrachten; de mijlpalen zijn de bouwstappen uit de blauwdruk. Begin met `gh issue list --repo RakeshRamkhelawan/hanuman-chalisa` en lees het issue dat je oppakt volledig: daarin staan context, taak, eisen, wanneer klaar en wat niet mag veranderen.
 
+## Lessen voor het harnas
+
+Sluit elk stapverslag af met **Lessen voor het harnas**: wat moeizaam ging of misging, met een concrete aanpassing aan `CLAUDE.md`, een skill, een grens in `.claude/settings.json` of een hook. Neem die aanpassing op in dezelfde pull request, zodat Loes haar samen met het werk goedkeurt. Is er geen les, schrijf dan "geen".
+
 ## Harde grenzen
 
 - **Kindstem draait op dezelfde server: alleen lezen.** Zijn map, containers, database, webserver en gebruiker blijven zoals ze zijn.
