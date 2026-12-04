@@ -201,7 +201,7 @@ Claude bouwt, test en rolt uit vanuit Claude desktop met toegang tot de terminal
 
 | Wie | Taak |
 | --- | --- |
-| Loes | Enige eigenaar: leraar, inhoud en keuzes; eigenaar GitHub-repository (account RakeshRamkhelawan) en server; enige handmatige tester; akkoord per bouwstap; startsein voor live; akkoord op de maandelijkse onderhoudsronde; ontvangt de bewakingsmeldingen; verwerkingsverantwoordelijke onder de AVG, onder eigen naam; DNS en e-mail bij Strato samen met Claude; donatie-account regelen |
+| Loes | Enige eigenaar: leraar, inhoud en keuzes; eigenaar GitHub-repository (account RakeshRamkhelawan) en server; enige handmatige tester; akkoord per pull request en per bouwstap; kiest per iteratie de issues; startsein voor live; akkoord op de maandelijkse onderhoudsronde; ontvangt de bewakingsmeldingen; verwerkingsverantwoordelijke onder de AVG, onder eigen naam; DNS en e-mail bij Strato samen met Claude; donatie-account regelen |
 | Claude | Code, tests en lokale controles, server inrichten, uitrollen, onderhoud uitvoeren, uitleg per wijziging, privacyverklaring (concept), stappenplannen voor Strato en Brevo |
 | Tweede AI-model (Gemini of Mistral) | Onafhankelijke code-review vóór livegang, op aanwijzing van Loes: inloggen, rechten, verwijderen, AI-gids |
 
@@ -221,7 +221,7 @@ Toegang tot de server: alleen Loes, met een eigen SSH-sleutel per apparaat (zoda
 3. **Lokaal controleren:** alle tests, plus scans op code (Bandit), bibliotheken (pip-audit) en geheimen (Gitleaks). Alles draait lokaal met één commando dat Claude vóór elke push uitvoert; de uitkomst staat in het verslag van de stap. Geen GitHub Actions, om kosten te vermijden.
 4. **Uitrollen naar test.hanumanchalisa.nl.**
 5. **Loes test** de handmatige scenario's van die stap en geeft akkoord of feedback.
-6. **Vastleggen:** elke bouwstap op een eigen tak in de GitHub-repository RakeshRamkhelawan/hanuman-chalisa, met een korte uitleg; pas na akkoord van Loes samengevoegd met de hoofdtak.
+6. **Vastleggen:** elk issue op een eigen tak in de GitHub-repository RakeshRamkhelawan/hanuman-chalisa, met een pull request en stapverslag; pas na akkoord van Loes samengevoegd met de hoofdtak. De issues staan op een kanbanbord en worden gepland in iteraties van maximaal 5 dagen (ADR 0026).
 7. **Pas daarna naar live** (vanaf stap 10 van de bouwvolgorde), na een uitdrukkelijk startsein van Loes.
 
 ### Testen
@@ -295,7 +295,7 @@ Alle open vragen zijn op 4 december 2026 beantwoord en hierboven verwerkt.
 | Werkomgeving | Claude desktop met terminaltoegang tot de OVH-server |
 | Team | Alleen Loes; de accounts loes@, rakesh@, shahen@, shiven@ en wiraj@sanskritisetu.org zijn allemaal van haar |
 | Servertoegang | Alleen Loes, een SSH-sleutel per apparaat |
-| Git | Per bouwstap een eigen tak; samenvoegen na akkoord van Loes |
+| Git | Per issue een eigen tak en pull request; samenvoegen na akkoord van Loes; kanbanbord met iteraties van maximaal 5 dagen |
 | Controles | Lokaal, één commando vóór elke push; geen GitHub Actions |
 | Handmatig testen | Alleen Loes |
 | Startsein live | Loes |

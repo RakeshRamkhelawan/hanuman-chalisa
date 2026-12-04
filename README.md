@@ -34,14 +34,14 @@ Kindstem. E-mail via Brevo. Domein bij Strato. Testomgeving op
 
 De volledige werkwijze staat in `docs/procedures/` (begin bij P01). In het kort:
 
-Elke bouwstap volgt dezelfde ronde:
+Het werk staat als issues op een kanbanbord en wordt gepland in iteraties van maximaal 5 dagen. Elk issue volgt dezelfde ronde:
 
-1. Opdracht in vaste vorm: context, taak, eisen, wanneer klaar, wat niet mag veranderen, wat wordt opgeleverd.
-2. Bouwen, met tests erbij.
+1. Opdracht in vaste vorm (het issue): context, taak, eisen, wanneer klaar, wat niet mag veranderen, wat wordt opgeleverd.
+2. Bouwen op een eigen tak, met tests erbij.
 3. Automatisch controleren: alle tests, Bandit (code), pip-audit (bibliotheken), Gitleaks (geheimen).
 4. Uitrollen naar de testomgeving.
-5. Loes test de handmatige scenario's en geeft akkoord.
-6. Vastleggen in deze repository met een korte uitleg.
+5. Pull request met stapverslag; Loes test de handmatige scenario's en geeft akkoord.
+6. Samenvoegen via de pull request.
 7. Pas daarna naar live.
 
 ## Regels
