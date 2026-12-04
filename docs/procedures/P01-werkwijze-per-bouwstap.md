@@ -32,7 +32,7 @@ Beslispunten (`beslispunt`) en taken van Loes (`taak-loes`) lopen door dezelfde 
 3. **Bouwen in kleine delen.** Na elk deel draaien de tests; Claude legt elk werkend deel vast met een commit.
 4. **Controleren.** `make check` (P03) moet volledig groen zijn. Niet groen = niet pushen.
 5. **Uitrollen naar test.** Als er iets draait: volgens P10, alleen naar test.hanumanchalisa.nl.
-6. **Pull request.** Claude opent een pull request met het stapverslag (sjabloon `.github/pull_request_template.md`) en "Sluit #nummer". Het issue gaat naar Ter beoordeling.
+6. **Pull request.** Claude opent een pull request met het stapverslag (sjabloon `.github/pull_request_template.md`) en "Closes #nummer" (GitHub kent alleen Engelse sleutelwoorden). Het issue gaat naar Ter beoordeling.
 7. **Handmatig testen.** Loes doorloopt de testscenario's van dit issue (P04): op de testomgeving, of bij documentatie door de tekst te lezen.
 8. **Akkoord.** Loes zegt "akkoord" of geeft feedback. Bij feedback: terug naar stap 3.
 9. **Samenvoegen.** Na akkoord voegt Claude de pull request samen (P02). GitHub sluit het issue; het gaat naar Klaar.
@@ -60,3 +60,4 @@ Als alle issues van een mijlpaal klaar zijn, loopt Loes de acceptatiecriteria va
 | 2026-12-04 | Eerste versie |
 | 2026-12-04 | Startpunt vervangen door `CLAUDE.md` in de repository |
 | 2026-12-04 | Werkwijze per issue met kanbanbord en iteraties (ADR 0026); sjablonen naar `.github/` |
+| 2026-12-04 | "Closes #" in plaats van "Sluit #", zodat GitHub het issue zelf sluit |

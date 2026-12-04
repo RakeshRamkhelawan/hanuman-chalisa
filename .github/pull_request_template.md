@@ -1,4 +1,5 @@
-Sluit #
+Closes #
+<!-- Engels sleutelwoord: alleen dan sluit GitHub het issue bij het samenvoegen. -->
 
 ## Stapverslag
 
