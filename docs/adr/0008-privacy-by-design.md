@@ -2,11 +2,11 @@
 
 - **Status:** Geaccepteerd
 - **Datum:** 2026-12-04
-- **Besloten door:** Loes (met Rakesh)
+- **Besloten door:** Loes
 
 ## Context
 
-Reflecties en vragen over een spirituele tekst kunnen iets zeggen over iemands geloof: bijzondere persoonsgegevens onder de AVG. Rakesh is verwerkingsverantwoordelijke.
+Reflecties en vragen over een spirituele tekst kunnen iets zeggen over iemands geloof: bijzondere persoonsgegevens onder de AVG. Loes is verwerkingsverantwoordelijke, onder haar eigen naam.
 
 ## Besluit
 
@@ -19,4 +19,4 @@ Uitdrukkelijke toestemming bij aanmelden (apart vinkje) en een aparte toestemmin
 
 ## Gevolgen
 
-Strengere regels dan strikt nodig voor een kleine app, maar passend bij de gevoeligheid. Privacyverklaring (concept door Claude) laten toetsen vóór livegang. Loes werkt als leraar met de gegevens namens Rakesh; dat leggen zij onderling vast.
+Strengere regels dan strikt nodig voor een kleine app, maar passend bij de gevoeligheid. Privacyverklaring (concept door Claude) laten toetsen vóór livegang.

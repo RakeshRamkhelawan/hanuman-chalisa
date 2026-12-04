@@ -2,11 +2,11 @@
 
 - **Status:** Geaccepteerd
 - **Datum:** 2026-12-04
-- **Besloten door:** Loes (met Rakesh)
+- **Besloten door:** Loes
 
 ## Context
 
-Besluiten over hanumanchalisa.nl stonden alleen als uitkomst in de blauwdruk. Het waarom en de afgewogen alternatieven ontbraken. Rakesh, de reviewer en wie later iets wil veranderen hebben dat nodig.
+Besluiten over hanumanchalisa.nl stonden alleen als uitkomst in de blauwdruk. Het waarom en de afgewogen alternatieven ontbraken. Loes zelf over een jaar, de AI-reviewer (0017) en wie later iets wil veranderen hebben dat nodig.
 
 ## Besluit
 

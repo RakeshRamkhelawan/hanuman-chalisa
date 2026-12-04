@@ -174,7 +174,7 @@ Deze lijst wordt vóór livegang volledig afgevinkt; een open punt betekent: nog
 - [ ] Database niet bereikbaar van buitenaf
 - [ ] Back-up gemaakt én een herstel daadwerkelijk getest
 - [ ] Eerst alles op test.hanumanchalisa.nl doorlopen met een student- en een leraarsaccount
-- [ ] Review van de code door de ontwikkelaar uit Loes' omgeving, vooral inloggen, rechten en verwijderen
+- [ ] Review van de code door een tweede AI-model (Gemini of Mistral), met de bevindingen opgelost of bewust geaccepteerd, vooral inloggen, rechten en verwijderen
 - [ ] Privacyverklaring getoetst en gepubliceerd; verwerkersovereenkomsten met OVH, Brevo en Mistral afgesloten
 - [ ] Foutmeldingen komen in een log, niet op het scherm van de gebruiker
 
@@ -195,16 +195,15 @@ Tien stappen, elk klein genoeg om te testen; na elke stap draait de app op de te
 
 ## Ontwikkelprocedure
 
-Claude bouwt, test en rolt uit vanuit Claude desktop met toegang tot de terminal van de OVH-server; Loes beslist, test elke stap en geeft akkoord; Rakesh is mede-eigenaar (GitHub, server, bewaking, AVG-verantwoordelijke); de ontwikkelaar uit Loes' omgeving reviewt vóór livegang.
+Claude bouwt, test en rolt uit vanuit Claude desktop met toegang tot de terminal van de OVH-server; Loes beslist, test elke stap en geeft akkoord; Loes is de enige eigenaar; de accounts loes@, rakesh@, shahen@, shiven@ en wiraj@sanskritisetu.org zijn allemaal van haar. Vóór livegang laat Loes de code nakijken door een tweede AI-model (Gemini of Mistral) als onafhankelijke reviewer.
 
 ### Wie doet wat
 
 | Wie | Taak |
 | --- | --- |
-| Loes | Leraar, inhoud en keuzes; enige handmatige tester op de testomgeving; akkoord per bouwstap; startsein voor live (of Rakesh); DNS en e-mail bij Strato samen met Claude; donatie-account regelen |
-| Rakesh | Mede-eigenaar, schrijft geen code; eigenaar GitHub-repository; toegang tot de server; ontvangt de bewakingsmeldingen; startsein voor live (of Loes); akkoord op de maandelijkse onderhoudsronde; verwerkingsverantwoordelijke onder de AVG |
+| Loes | Enige eigenaar: leraar, inhoud en keuzes; eigenaar GitHub-repository (account RakeshRamkhelawan) en server; enige handmatige tester; akkoord per bouwstap; startsein voor live; akkoord op de maandelijkse onderhoudsronde; ontvangt de bewakingsmeldingen; verwerkingsverantwoordelijke onder de AVG, onder eigen naam; DNS en e-mail bij Strato samen met Claude; donatie-account regelen |
 | Claude | Code, tests en lokale controles, server inrichten, uitrollen, onderhoud uitvoeren, uitleg per wijziging, privacyverklaring (concept), stappenplannen voor Strato en Brevo |
-| Ontwikkelaar | Code-review vóór livegang: inloggen, rechten, verwijderen |
+| Tweede AI-model (Gemini of Mistral) | Onafhankelijke code-review vóór livegang, op aanwijzing van Loes: inloggen, rechten, verwijderen, AI-gids |
 
 ### Afspraken voor werken op de server
 
@@ -213,7 +212,7 @@ Claude bouwt, test en rolt uit vanuit Claude desktop met toegang tot de terminal
 - Vóór elke wijziging aan de live site eerst een database-back-up.
 - Wachtwoorden en sleutels worden nooit in de chat geplakt; ze worden op de server zelf in het `.env`-bestand gezet.
 
-Toegang tot de server: Loes en Rakesh, elk met een eigen SSH-sleutel; Claude werkt via de Claude desktop van Loes.
+Toegang tot de server: alleen Loes, met een eigen SSH-sleutel per apparaat (zodat een verloren laptop los af te sluiten is); Claude werkt via de Claude desktop van Loes.
 
 ### De vaste ronde per stap
 
@@ -223,7 +222,7 @@ Toegang tot de server: Loes en Rakesh, elk met een eigen SSH-sleutel; Claude wer
 4. **Uitrollen naar test.hanumanchalisa.nl.**
 5. **Loes test** de handmatige scenario's van die stap en geeft akkoord of feedback.
 6. **Vastleggen:** elke bouwstap op een eigen tak in de GitHub-repository RakeshRamkhelawan/hanuman-chalisa, met een korte uitleg; pas na akkoord van Loes samengevoegd met de hoofdtak.
-7. **Pas daarna naar live** (vanaf stap 10 van de bouwvolgorde), na een uitdrukkelijk startsein van Loes of Rakesh.
+7. **Pas daarna naar live** (vanaf stap 10 van de bouwvolgorde), na een uitdrukkelijk startsein van Loes.
 
 ### Testen
 
@@ -241,8 +240,8 @@ Toegang tot de server: Loes en Rakesh, elk met een eigen SSH-sleutel; Claude wer
 
 ### Na de livegang
 
-- **Bewaking:** een gratis externe uptime-dienst mailt Rakesh als de site onbereikbaar is, foutlogboek op de server, waarschuwing bij weinig schijfruimte.
-- **Onderhoud:** één vaste ronde per maand, uitgevoerd door Claude na akkoord van Rakesh: updates van server en bibliotheken, scans opnieuw, back-up-herstel eens per kwartaal oefenen.
+- **Bewaking:** een gratis externe uptime-dienst mailt Loes als de site onbereikbaar is, foutlogboek op de server, waarschuwing bij weinig schijfruimte.
+- **Onderhoud:** één vaste ronde per maand, uitgevoerd door Claude na akkoord van Loes: updates van server en bibliotheken, scans opnieuw, back-up-herstel eens per kwartaal oefenen.
 - **Verbeteren met gebruikers:** een knop "Geef feedback" bij elk vers en op het overzicht; reacties komen bij Loes binnen en worden per ronde verwerkt.
 - **Datalek:** 1) lek dichten, 2) vastleggen wat er gebeurd is, 3) inschatten welke gegevens en wie, 4) binnen 72 uur melden bij de Autoriteit Persoonsgegevens als er risico is, 5) betrokkenen informeren bij hoog risico.
 
@@ -251,7 +250,7 @@ Toegang tot de server: Loes en Rakesh, elk met een eigen SSH-sleutel; Claude wer
 - **Domein bij Strato:** DNS-records voor hanumanchalisa.nl, www en test naar het IP-adres van de OVH-server; Loes en Claude doen dit samen, stap voor stap.
 - **E-mail via Brevo:** afzender info@hanumanchalisa.nl (eerst nagaan of die mailbox bestaat, anders aanmaken); domein verifiëren en SPF, DKIM en DMARC in de DNS bij Strato zetten, zodat mails niet in de spam belanden.
 - **Donatie:** later, via een account gekoppeld aan Loes' rekening; de link verschijnt pas als die er is.
-- **Privacyverklaring:** Claude schrijft het concept in stap 10; Rakesh staat er als verwerkingsverantwoordelijke in, met contactadres info@hanumanchalisa.nl; laten toetsen blijft aan te raden.
+- **Privacyverklaring:** Claude schrijft het concept in stap 10; Loes staat er onder haar eigen naam als verwerkingsverantwoordelijke in, met contactadres info@hanumanchalisa.nl; laten toetsen blijft aan te raden.
 
 ## Stijl en toegankelijkheid
 
@@ -292,22 +291,22 @@ Alle open vragen zijn op 4 december 2026 beantwoord en hierboven verwerkt.
 | Melding bij gedeelde reflectie | Direct een e-mail aan Loes |
 | Minimumleeftijd | 16 jaar |
 | Inactieve accounts | Waarschuwing na 12 maanden zonder gebruik, verwijderd na 1 maand zonder reactie |
-| Code-review | Een ontwikkelaar uit Loes' omgeving, vóór livegang |
+| Code-review | Door een tweede AI-model (Gemini of Mistral), vóór livegang; geen menselijke reviewer (bewust geaccepteerd risico) |
 | Werkomgeving | Claude desktop met terminaltoegang tot de OVH-server |
-| Team | Loes (leraar, inhoud, tester) en Rakesh (mede-eigenaar, geen code) |
-| Servertoegang | Loes en Rakesh, elk een eigen SSH-sleutel |
+| Team | Alleen Loes; de accounts loes@, rakesh@, shahen@, shiven@ en wiraj@sanskritisetu.org zijn allemaal van haar |
+| Servertoegang | Alleen Loes, een SSH-sleutel per apparaat |
 | Git | Per bouwstap een eigen tak; samenvoegen na akkoord van Loes |
 | Controles | Lokaal, één commando vóór elke push; geen GitHub Actions |
 | Handmatig testen | Alleen Loes |
-| Startsein live | Loes of Rakesh |
-| Bewaking | Gratis externe uptime-dienst, meldingen per e-mail aan Rakesh |
-| Onderhoud | Maandelijks door Claude, na akkoord van Rakesh |
+| Startsein live | Loes |
+| Bewaking | Gratis externe uptime-dienst, meldingen per e-mail aan Loes |
+| Onderhoud | Maandelijks door Claude, na akkoord van Loes |
 | Feedbackknop | Ja, bij elk vers en op het overzicht |
 | AI-gids | In versie 1: Mistral Small 4 via het EU-endpoint, met daglimiet en aparte toestemming |
 | Domein | Geregistreerd bij Strato; DNS-wijzigingen doen Loes en Claude samen |
 | Afzender e-mail | info@hanumanchalisa.nl (mailbox nog controleren) |
 | Donatie | Later, via een account gekoppeld aan Loes' rekening |
 | Inhoud | Loes verbetert doorlopend samen met Claude, ook op basis van reacties van gebruikers |
-| Privacyverklaring | Concept door Claude; Rakesh is verwerkingsverantwoordelijke |
+| Privacyverklaring | Concept door Claude; Loes is verwerkingsverantwoordelijke onder haar eigen naam |
 | Stijl | Naar het traditionele Chalisa-boekje: saffraan, goud, crème, indigo; toegankelijk volgens WCAG 2.1 AA |
 | Architectuurbesluiten | Per onderwerp een ADR in de repository, map docs/adr |

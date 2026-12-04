@@ -2,15 +2,15 @@
 
 - **Status:** Geaccepteerd
 - **Datum:** 2026-12-04
-- **Besloten door:** Loes (met Rakesh)
+- **Besloten door:** Loes
 
 ## Context
 
-Loes test elke stap en wil grip houden op wat er live komt. Rakesh is eigenaar van de repository.
+Loes test elke stap en wil grip houden op wat er live komt. De repository staat onder het GitHub-account RakeshRamkhelawan, dat ook van Loes is.
 
 ## Besluit
 
-Elke bouwstap op een eigen tak in RakeshRamkhelawan/hanuman-chalisa, met een korte uitleg. Samenvoegen met de hoofdtak pas na akkoord van Loes. Live zetten pas na een uitdrukkelijk startsein van Loes of Rakesh. Nooit geheimen in de repository (.gitignore).
+Elke bouwstap op een eigen tak in RakeshRamkhelawan/hanuman-chalisa, met een korte uitleg. Samenvoegen met de hoofdtak pas na akkoord van Loes. Live zetten pas na een uitdrukkelijk startsein van Loes. Nooit geheimen in de repository (.gitignore).
 
 ## Overwogen alternatieven
 

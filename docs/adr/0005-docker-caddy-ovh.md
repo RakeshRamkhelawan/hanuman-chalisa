@@ -2,7 +2,7 @@
 
 - **Status:** Geaccepteerd
 - **Datum:** 2026-12-04
-- **Besloten door:** Loes (met Rakesh)
+- **Besloten door:** Loes
 
 ## Context
 

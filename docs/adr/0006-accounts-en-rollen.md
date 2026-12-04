@@ -2,11 +2,11 @@
 
 - **Status:** Geaccepteerd
 - **Datum:** 2026-12-04
-- **Besloten door:** Loes (met Rakesh)
+- **Besloten door:** Loes
 
 ## Context
 
-Studenten komen via verschillende kanalen binnen en melden zich zelf aan. Loes is de enige leraar.
+Studenten komen via verschillende kanalen binnen en melden zich zelf aan. Loes is de enige leraar en de enige eigenaar.
 
 ## Besluit
 

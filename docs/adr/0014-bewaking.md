@@ -2,7 +2,7 @@
 
 - **Status:** Geaccepteerd
 - **Datum:** 2026-12-04
-- **Besloten door:** Loes (met Rakesh)
+- **Besloten door:** Loes
 
 ## Context
 
@@ -10,7 +10,7 @@ Als de site plat ligt, moet iemand dat snel weten. Een bewaker op dezelfde serve
 
 ## Besluit
 
-Een gratis externe uptime-dienst controleert hanumanchalisa.nl en mailt Rakesh bij uitval. Foutlogboek en waarschuwing bij weinig schijfruimte op de server zelf. Maandelijkse onderhoudsronde door Claude, na akkoord van Rakesh.
+Een gratis externe uptime-dienst controleert hanumanchalisa.nl en mailt Loes bij uitval. Foutlogboek en waarschuwing bij weinig schijfruimte op de server zelf. Maandelijkse onderhoudsronde door Claude, na akkoord van Loes.
 
 ## Overwogen alternatieven
 

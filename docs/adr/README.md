@@ -20,3 +20,4 @@ Elk technisch besluit voor hanumanchalisa.nl, met het waarom. Zie [0001](0001-we
 | 0014 | [Bewaking via een externe uptime-dienst](0014-bewaking.md) | Geaccepteerd |
 | 0015 | [Stijl en toegankelijkheid (WCAG 2.1 AA)](0015-stijl-toegankelijkheid.md) | Geaccepteerd |
 | 0016 | [AI-gids in versie 1 met Mistral Small 4 via het EU-endpoint](0016-ai-gids-mistral.md) | Geaccepteerd |
+| 0017 | [Code-review door een tweede AI-model](0017-code-review-door-ai.md) | Geaccepteerd |
