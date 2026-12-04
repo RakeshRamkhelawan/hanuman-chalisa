@@ -12,7 +12,7 @@ Django-webapp waarin studenten de Hanuman Chalisa leren en de leraar, Loes, hen 
 | Je raakt de server | P07 (inrichten), P10 (uitrollen), `docs/server.md` (wat er draait). Stuur een script naar de server via Bash (`ssh … 'bash -s' < bestand`), niet via PowerShell: die zet er een BOM en CRLF in |
 | Je werkt aan leerinhoud of de gids | `skill/` (bron van de inhoud), P15, P16, P18 |
 | Je wilt weten wat er gebouwd moet worden en waarom | `docs/blauwdruk.md` |
-| Je draait de tests of de app lokaal | `README.md`, "Lokaal draaien". Een server die blijft draaien start je met `Start-Process` en een time-out, niet met `&` in Bash: dan blijft de opdracht hangen |
+| Je draait de tests of de app lokaal | `README.md`, "Lokaal draaien". Een server die blijft draaien start je met `Start-Process` en een time-out, niet met `&` in Bash: dan blijft de opdracht hangen. `make` draait onder Windows via cmd: schrijf paden in de Makefile met backslash. Schrijf bestanden als UTF-8 zonder BOM; `Set-Content` in PowerShell zet er een BOM in, en dan faalt `ast.parse` |
 
 De levende blauwdruk is het Claude-document "Blauwdruk hanumanchalisa.nl"; `docs/blauwdruk.md` is een kopie. Pas je de kopie aan, meld dan aan Loes dat het Claude-document dezelfde wijziging nodig heeft.
 
