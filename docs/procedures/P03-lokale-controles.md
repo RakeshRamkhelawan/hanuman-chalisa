@@ -35,7 +35,7 @@ De exacte commando's komen in de `Makefile` (bouwstap 3). Versies van de hulpmid
 
 ## Extra: aanvalsscan
 
-Vóór livegang (stap 10) en na grote wijzigingen aan inloggen, rechten of de AI-gids: een OWASP ZAP-basisscan tegen test.hanumanchalisa.nl. Bevindingen van niveau middel of hoog worden opgelost vóór livegang.
+Vóór livegang (stap 10), na grote wijzigingen aan inloggen, rechten of de AI-gids, en daarna maandelijks (P13): een OWASP ZAP-basisscan tegen test.hanumanchalisa.nl. Bevindingen van niveau middel of hoog worden opgelost vóór livegang.
 
 ## Optioneel: Gitleaks vóór elke commit
 

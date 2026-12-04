@@ -25,6 +25,7 @@ Claude bekijkt en rapporteert aan Loes, vóór er iets verandert:
 | 3 | SSH: alleen sleutels, geen root-login, geen wachtwoorden; één sleutel per apparaat van Loes | inloggen met wachtwoord faalt |
 | 4 | Firewall: alleen 22, 80, 443 open | poortscan van buitenaf |
 | 5 | Automatische beveiligingsupdates aan | instelling gecontroleerd |
+| 5a | fail2ban (of gelijkwaardig) voor SSH en de site; snelheidslimieten in Caddy (SEC-SRV-01/02) | proef: herhaald fout inloggen → IP tijdelijk geblokkeerd |
 | 6 | Docker en Docker Compose (als nog niet aanwezig) | `docker compose version` |
 | 7 | Twee Compose-projecten: `hanuman-test` en `hanuman-prod`, elk met eigen app- en databasecontainer en eigen netwerk | `docker ps` |
 | 8 | Databasepoort niet naar buiten | alleen bereikbaar binnen het eigen Docker-netwerk |

@@ -6,3 +6,6 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 
 - Documentatie vooraf: blauwdruk, ADR's 0001–0017 en procedures P01–P17, goedgekeurd door Loes op 4 december 2026.
 - Eisen E1–E6 en ADR's 0018–0023 (frontend, backend-opbouw, beveiligingsnorm, taal, versies, tweestapsverificatie), goedgekeurd door Loes op 4 december 2026.
+- Ontwerp richting A · Tempelboekje goedgekeurd (ADR 0024, E8 ontwerpsysteem); technische specificatie E7.
+- Bescherming tegen aanvallen en misbruik van de gids (ADR 0025).
+- E7, E8 en ADR 0024–0025 goedgekeurd door Loes op 4 december 2026.
