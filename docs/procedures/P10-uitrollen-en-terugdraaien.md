@@ -1,7 +1,7 @@
 # P10 — Uitrollen en terugdraaien
 
 **Doel:** een nieuwe versie komt veilig live, en een fout is binnen minuten terug te draaien zonder gegevensverlies.
-**Eigenaar:** Loes (startsein) · **Uitvoerder:** Claude · **Hoort bij:** ADR 0012, 0013
+**Eigenaar:** Loes (startsein) · **Uitvoerder:** Claude · **Hoort bij:** ADR 0013, 0026
 
 ## A. Naar de testomgeving
 

@@ -6,7 +6,7 @@ Hoe we elke handeling uitvoeren. De blauwdruk zegt **wat** we bouwen, de ADR's *
 
 | Nr | Procedure | Wanneer |
 | --- | --- | --- |
-| P01 | [Werkwijze per bouwstap](P01-werkwijze-per-bouwstap.md) | Elke bouwstap en wijziging |
+| P01 | [Werkwijze per issue](P01-werkwijze-per-bouwstap.md) | Elk issue, elke iteratie en het einde van een bouwstap |
 | P02 | [Git, takken en versies](P02-git-en-versies.md) | Elke commit, samenvoeging en release |
 | P03 | [Lokale controles (`make check`)](P03-lokale-controles.md) | Vóór elke push |
 | P04 | [Testen](P04-testen.md) | Elke bouwstap |

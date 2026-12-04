@@ -1,30 +1,34 @@
 # P02 — Git, takken en versies
 
 **Doel:** de geschiedenis is overzichtelijk, elke wijziging is terug te draaien en `main` is altijd goedgekeurd.
-**Eigenaar:** Loes · **Uitvoerder:** Claude · **Hoort bij:** ADR 0012
+**Eigenaar:** Loes · **Uitvoerder:** Claude · **Hoort bij:** ADR 0026
 
 ## Takken
 
+Per issue een eigen tak: `soort/nummer-korte-naam`.
+
 | Tak | Gebruik |
 | --- | --- |
-| `main` | Alleen goedgekeurde stand. Nooit direct op werken. |
-| `stap-NN-naam` | Een bouwstap, bijv. `stap-03-server`, `stap-08-ai-gids` |
-| `docs/onderwerp` | Alleen documentatie, bijv. `docs/procedures` |
-| `fix/omschrijving` | Herstel van een fout na livegang |
-| `onderhoud/JJJJ-MM` | Maandelijkse onderhoudsronde (P13) |
+| `main` | Alleen goedgekeurde stand. Werk komt er alleen via een pull request; de hook in `.githooks/pre-push` weigert elke push naar `main`. |
+| `bouw/nummer-naam` | Bouwen of inrichten, bijv. `bouw/8-server-inrichten` |
+| `docs/nummer-naam` | Alleen documentatie, bijv. `docs/1-werkwijze-issues` |
+| `fix/nummer-naam` | Herstel van een fout, bijv. `fix/71-wachtwoord-reset` |
+| `harnas/naam` | Het agentharnas: `CLAUDE.md`, `.claude/`, hooks |
+| `onderhoud/JJJJ-MM` | Maandelijkse onderhoudsronde (P13), zonder issue |
+
+De hook zet je in een nieuwe kloon aan met `git config core.hooksPath .githooks`.
 
 ## Commitberichten
 
 - Nederlands, eerste regel max. ~70 tekens, in de gebiedende of beschrijvende vorm: `Aanmeldformulier met toestemmingsvinkje toegevoegd`.
 - Daaronder kort waarom, als dat niet vanzelf spreekt.
-- Elke commit van Claude eindigt met de Co-Authored-By-regel.
 - Nooit: wachtwoorden, sleutels, `.env`, database-dumps, echte gebruikersgegevens.
 
 ## Samenvoegen
 
 1. Alleen na uitdrukkelijk akkoord van Loes (P01, stap 8).
-2. Samenvoegen met `--no-ff`, zodat de stap als geheel zichtbaar blijft; in de omschrijving: "Akkoord gegeven door Loes op [datum]".
-3. De tak blijft bestaan tot de volgende stap klaar is, daarna mag hij weg.
+2. Via de pull request, met een merge-commit, zodat het issue als geheel zichtbaar blijft. Onderwerp: "Samenvoegen: [titel] (#nummer)"; omschrijving: "Akkoord gegeven door Loes op [datum]".
+3. De tak blijft bestaan tot het volgende issue van dezelfde bouwstap klaar is, daarna mag hij weg.
 
 ## Versienummers
 
@@ -38,4 +42,11 @@
 
 ## Noodgeval
 
-Is er per ongeluk een geheim gecommit: direct melden, het geheim **vervangen** (niet alleen verwijderen uit Git, want het staat in de geschiedenis) volgens P08, daarna de geschiedenis opschonen.
+Is er per ongeluk een geheim gecommit: direct melden, het geheim **vervangen** (niet alleen verwijderen uit Git, want het staat in de geschiedenis) volgens P08, daarna de geschiedenis opschonen. Opschonen vraagt een geforceerde push naar `main`, die de hook en de grenzen van Claude tegenhouden: Loes voert die zelf uit, met `--no-verify`, nadat Claude de stappen heeft uitgelegd.
+
+## Wijzigingen
+
+| Datum | Wijziging |
+| --- | --- |
+| 2026-12-04 | Eerste versie |
+| 2026-12-04 | Tak en pull request per issue, samenvoegen via de pull request, pre-push-hook; Co-Authored-By-regel geschrapt (ADR 0026) |

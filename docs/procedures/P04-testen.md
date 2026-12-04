@@ -35,7 +35,7 @@ Verwacht:   [wat je moet zien]
 Uitkomst:   goed / fout — [wat er gebeurde, eventueel schermafbeelding]
 ```
 
-Claude levert per bouwstap de scenario's mee; Loes vult de uitkomst in en geeft die terug in het gesprek.
+Claude levert per issue de scenario's mee in het stapverslag van de pull request; Loes vult de uitkomst in en geeft die terug in het gesprek of in de pull request. Aan het eind van een bouwstap volgen de acceptatiecriteria uit de blauwdruk in samenhang (P01).
 
 ## Gevonden fout
 

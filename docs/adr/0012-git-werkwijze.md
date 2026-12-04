@@ -1,6 +1,6 @@
 # 0012. Git-werkwijze: een tak per bouwstap, akkoord van Loes
 
-- **Status:** Geaccepteerd
+- **Status:** Vervangen door [0026](0026-issues-kanban-iteraties.md)
 - **Datum:** 2026-12-04
 - **Besloten door:** Loes
 
