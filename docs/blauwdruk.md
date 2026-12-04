@@ -181,21 +181,22 @@ Negen stappen, elk klein genoeg om te testen; na elke stap draait de app op de t
 3. **Server en geraamte:** OVH-server ingericht, Docker, Caddy, lege Django-app op test.hanumanchalisa.nl. Klaar als: de testpagina via https bereikbaar is en back-ups draaien.
 4. **Accounts:** aanmelden, e-mailbevestiging via Brevo, inloggen, wachtwoord vergeten, toestemming, rollen. Klaar als: alle toegangstests uit dit document slagen.
 5. **Inhoud laden:** de 43 verzen en hun lagen uit de skill in de database. Klaar als: elk vers alle 6 lagen toont.
-6. **Leerpad met voortgang:** stations, lagen, vers van de dag. Klaar als: voortgang na uitloggen en opnieuw inloggen bewaard is.
+6. **Leerpad met voortgang:** stations, lagen die vrij te openen zijn, vers van de dag. Klaar als: voortgang na uitloggen en opnieuw inloggen bewaard is.
 7. **Reflecties, oefenen, reciteren:** inclusief delen met de leraar. Klaar als: een niet-gedeelde reflectie aantoonbaar onzichtbaar is voor de leraar, en een gedeelde reflectie direct een e-mail naar Loes stuurt.
 8. **Leraarsomgeving:** overzicht, opdrachten, feedback, notities. Klaar als: een opdracht en feedback van de leraar bij de student verschijnen, met e-mailmelding.
 9. **Livegang:** account downloaden en verwijderen, privacyverklaring, beveiligingschecklist volledig afgevinkt, code-review, domein naar productie. Klaar als: alle vinkjes staan.
 
 ## Ontwikkelprocedure
 
-Claude bouwt, test en rolt uit vanuit Claude desktop met toegang tot de terminal van de OVH-server; Loes beslist, test elke stap en geeft akkoord; de ontwikkelaar uit haar omgeving reviewt vóór livegang.
+Claude bouwt, test en rolt uit vanuit Claude desktop met toegang tot de terminal van de OVH-server; Loes beslist, test elke stap en geeft akkoord; Rakesh is mede-eigenaar (GitHub, server, bewaking, AVG-verantwoordelijke); de ontwikkelaar uit Loes' omgeving reviewt vóór livegang.
 
 ### Wie doet wat
 
 | Wie | Taak |
 | --- | --- |
-| Loes | Keuzes, inhoud, elke stap testen op de testomgeving, akkoord geven, DNS bij Strato aanpassen (met stappenplan), donatie-account regelen |
-| Claude | Code, tests, scans, server inrichten, uitrollen, uitleg per wijziging, privacyverklaring (concept) |
+| Loes | Leraar, inhoud en keuzes; enige handmatige tester op de testomgeving; akkoord per bouwstap; startsein voor live (of Rakesh); DNS en e-mail bij Strato samen met Claude; donatie-account regelen |
+| Rakesh | Mede-eigenaar, schrijft geen code; eigenaar GitHub-repository; toegang tot de server; ontvangt de bewakingsmeldingen; startsein voor live (of Loes); akkoord op de maandelijkse onderhoudsronde; verwerkingsverantwoordelijke onder de AVG |
+| Claude | Code, tests en lokale controles, server inrichten, uitrollen, onderhoud uitvoeren, uitleg per wijziging, privacyverklaring (concept), stappenplannen voor Strato en Brevo |
 | Ontwikkelaar | Code-review vóór livegang: inloggen, rechten, verwijderen |
 
 ### Afspraken voor werken op de server
@@ -205,22 +206,24 @@ Claude bouwt, test en rolt uit vanuit Claude desktop met toegang tot de terminal
 - Vóór elke wijziging aan de live site eerst een database-back-up.
 - Wachtwoorden en sleutels worden nooit in de chat geplakt; ze worden op de server zelf in het `.env`-bestand gezet.
 
+Toegang tot de server: Loes en Rakesh, elk met een eigen SSH-sleutel; Claude werkt via de Claude desktop van Loes.
+
 ### De vaste ronde per stap
 
 1. **Opdracht** in de vaste vorm: context, taak, eisen, wanneer klaar, wat niet mag veranderen, wat wordt opgeleverd.
 2. **Bouwen** met de tests erbij.
-3. **Automatisch controleren:** alle tests, plus scans op code (Bandit), bibliotheken (pip-audit) en geheimen (Gitleaks).
+3. **Lokaal controleren:** alle tests, plus scans op code (Bandit), bibliotheken (pip-audit) en geheimen (Gitleaks). Alles draait lokaal met één commando dat Claude vóór elke push uitvoert; de uitkomst staat in het verslag van de stap. Geen GitHub Actions, om kosten te vermijden.
 4. **Uitrollen naar test.hanumanchalisa.nl.**
 5. **Loes test** de handmatige scenario's van die stap en geeft akkoord of feedback.
-6. **Vastleggen:** een werkende versie in een privé Git-repository, met een korte uitleg van wat er veranderd is.
-7. **Pas daarna naar live** (vanaf stap 9 van de bouwvolgorde).
+6. **Vastleggen:** elke bouwstap op een eigen tak in de GitHub-repository RakeshRamkhelawan/hanuman-chalisa, met een korte uitleg; pas na akkoord van Loes samengevoegd met de hoofdtak.
+7. **Pas daarna naar live** (vanaf stap 9 van de bouwvolgorde), na een uitdrukkelijk startsein van Loes of Rakesh.
 
 ### Testen
 
 - **Onderdeeltests:** per functie, bijvoorbeeld dat voortgang goed wordt opgeslagen.
 - **Routetests:** complete wegen van begin tot eind, zoals aanmelden → bevestigen → vers lezen → reflectie delen → feedback zien.
 - **Toegangstests:** de regels uit het onderdeel Toegangsregels.
-- **Handmatige scenario's:** per stap een korte lijst voor Loes, met een test-studentaccount en het leraarsaccount.
+- **Handmatige scenario's:** per stap een korte lijst voor Loes, met een test-studentaccount en het leraarsaccount; Loes is de enige handmatige tester.
 - **Aanvalstest op de testomgeving:** een automatische scan van de draaiende site (OWASP ZAP) vóór livegang en na grote wijzigingen.
 
 ### Van test naar live en terug
@@ -231,17 +234,17 @@ Claude bouwt, test en rolt uit vanuit Claude desktop met toegang tot de terminal
 
 ### Na de livegang
 
-- **Bewaking:** een melding aan Loes als de site onbereikbaar is, foutlogboek op de server, waarschuwing bij weinig schijfruimte.
-- **Onderhoud:** één vaste ronde per maand: updates van server en bibliotheken, scans opnieuw, back-up-herstel eens per kwartaal oefenen.
-- **Verbeteren met gebruikers:** voorstel: een knop "Geef feedback" bij elk vers en op het overzicht; reacties komen bij Loes binnen en worden per ronde verwerkt.
+- **Bewaking:** een gratis externe uptime-dienst mailt Rakesh als de site onbereikbaar is, foutlogboek op de server, waarschuwing bij weinig schijfruimte.
+- **Onderhoud:** één vaste ronde per maand, uitgevoerd door Claude na akkoord van Rakesh: updates van server en bibliotheken, scans opnieuw, back-up-herstel eens per kwartaal oefenen.
+- **Verbeteren met gebruikers:** een knop "Geef feedback" bij elk vers en op het overzicht; reacties komen bij Loes binnen en worden per ronde verwerkt.
 - **Datalek:** 1) lek dichten, 2) vastleggen wat er gebeurd is, 3) inschatten welke gegevens en wie, 4) binnen 72 uur melden bij de Autoriteit Persoonsgegevens als er risico is, 5) betrokkenen informeren bij hoog risico.
 
 ### Domein, e-mail en donatie
 
-- **Domein bij Strato:** DNS-records voor hanumanchalisa.nl, www en test naar het IP-adres van de OVH-server.
-- **E-mail via Brevo:** domein verifiëren en SPF, DKIM en DMARC in de DNS bij Strato zetten, zodat mails niet in de spam belanden.
+- **Domein bij Strato:** DNS-records voor hanumanchalisa.nl, www en test naar het IP-adres van de OVH-server; Loes en Claude doen dit samen, stap voor stap.
+- **E-mail via Brevo:** afzender info@hanumanchalisa.nl (eerst nagaan of die mailbox bestaat, anders aanmaken); domein verifiëren en SPF, DKIM en DMARC in de DNS bij Strato zetten, zodat mails niet in de spam belanden.
 - **Donatie:** later, via een account gekoppeld aan Loes' rekening; de link verschijnt pas als die er is.
-- **Privacyverklaring:** Claude schrijft het concept in stap 9; laten toetsen blijft aan te raden.
+- **Privacyverklaring:** Claude schrijft het concept in stap 9; Rakesh staat er als verwerkingsverantwoordelijke in, met contactadres info@hanumanchalisa.nl; laten toetsen blijft aan te raden.
 
 ## Stijl en toegankelijkheid
 
@@ -284,9 +287,18 @@ Alle open vragen zijn op 4 december 2026 beantwoord en hierboven verwerkt.
 | Inactieve accounts | Waarschuwing na 12 maanden zonder gebruik, verwijderd na 1 maand zonder reactie |
 | Code-review | Een ontwikkelaar uit Loes' omgeving, vóór livegang |
 | Werkomgeving | Claude desktop met terminaltoegang tot de OVH-server |
-| Werkwijze, testen, uitrollen, onderhoud | Zoals in het onderdeel Ontwikkelprocedure |
-| Domein | Geregistreerd bij Strato; DNS wijst naar de OVH-server |
+| Team | Loes (leraar, inhoud, tester) en Rakesh (mede-eigenaar, geen code) |
+| Servertoegang | Loes en Rakesh, elk een eigen SSH-sleutel |
+| Git | Per bouwstap een eigen tak; samenvoegen na akkoord van Loes |
+| Controles | Lokaal, één commando vóór elke push; geen GitHub Actions |
+| Handmatig testen | Alleen Loes |
+| Startsein live | Loes of Rakesh |
+| Bewaking | Gratis externe uptime-dienst, meldingen per e-mail aan Rakesh |
+| Onderhoud | Maandelijks door Claude, na akkoord van Rakesh |
+| Feedbackknop | Ja, bij elk vers en op het overzicht |
+| Domein | Geregistreerd bij Strato; DNS-wijzigingen doen Loes en Claude samen |
+| Afzender e-mail | info@hanumanchalisa.nl (mailbox nog controleren) |
 | Donatie | Later, via een account gekoppeld aan Loes' rekening |
 | Inhoud | Loes verbetert doorlopend samen met Claude, ook op basis van reacties van gebruikers |
-| Privacyverklaring | Claude schrijft het concept |
+| Privacyverklaring | Concept door Claude; Rakesh is verwerkingsverantwoordelijke |
 | Stijl | Naar het traditionele Chalisa-boekje: saffraan, goud, crème, indigo; toegankelijk volgens WCAG 2.1 AA |
