@@ -27,6 +27,15 @@ def test_alles_komt_van_de_eigen_site(voorbeeld):
     assert [url for url in verzoeken if not url.startswith(adres)] == []
 
 
+@pytest.mark.eis("SEC-HDR-02")
+def test_geen_meldingen_van_de_csp(page, live_server):
+    meldingen: list[str] = []
+    page.on("console", lambda m: meldingen.append(m.text) if m.type == "error" else None)
+    page.goto(f"{live_server.url}/voorbeeld", wait_until="networkidle")
+    assert page.evaluate("document.fonts.ready.then(() => document.fonts.status)") == "loaded"
+    assert meldingen == []
+
+
 @pytest.mark.eis("NFR-PRV-03")
 def test_eigen_lettertypen_zijn_geladen(voorbeeld):
     page, verzoeken, _ = voorbeeld
