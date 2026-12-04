@@ -17,7 +17,7 @@ STORAGES = {
 # WhiteNoise direct na SecurityMiddleware; alleen hier, want lokaal bestaat STATIC_ROOT niet.
 MIDDLEWARE = [MIDDLEWARE[0], "whitenoise.middleware.WhiteNoiseMiddleware", *MIDDLEWARE[1:]]  # noqa: F405
 
-# Beveiliging achter Caddy (E7 §11); headers en CSP volgen met #12.
+# Alleen https achter Caddy (SEC-HDR-01, E7 §11); CSP, overige headers en cookies staan in base.py.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True
 SECURE_HSTS_SECONDS = 31_536_000

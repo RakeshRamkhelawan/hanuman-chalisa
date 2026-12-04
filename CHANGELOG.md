@@ -17,3 +17,4 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 - Django-geraamte: Django 5.2 LTS op Python 3.13, instellingen per omgeving, dertien lege apps, `/gezond`, Nederlands vertaalbestand, bibliotheken vastgezet met hashes (#9).
 - Lokale controles: `make check` (twaalf controles uit P03), `make test` en `make eisen` met dekkingsoverzicht; Gitleaks vóór elke commit (#10).
 - Basissjabloon in stijl Tempelboekje: ontwerptokens, zelf gehoste lettertypen, eigen pictogrammen, kopbalk, onderste navigatie en voettekst; voorbeeldpagina `/voorbeeld`; toegankelijkheidstest met axe-core in `make check` (#11).
+- Browserbeveiliging: CSP zonder inline scripts of stijlen, beveiligingsheaders (o.a. Permissions-Policy, Referrer-Policy, COOP), veilige cookies en een test op CSRF (#12).

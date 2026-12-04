@@ -2,7 +2,7 @@
 
 Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 
-**7 van 196 eisen hebben een test; 0 daarvan hebben een test die niet slaagt. Niet gedekt: 189.**
+**12 van 196 eisen hebben een test; 0 daarvan hebben een test die niet slaagt. Niet gedekt: 184.**
 
 ## 🔴 Niet gedekt
 
@@ -153,10 +153,6 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | SEC-INV-04 |  |
 | SEC-INV-05 |  |
 | SEC-INV-06 |  |
-| SEC-HDR-01 |  |
-| SEC-HDR-02 |  |
-| SEC-HDR-03 |  |
-| SEC-HDR-04 |  |
 | SEC-GDS-01 |  |
 | SEC-GDS-02 |  |
 | SEC-GDS-03 |  |
@@ -194,7 +190,6 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | KWA-08 |  |
 | KWA-09 |  |
 | KWA-10 |  |
-| KWA-11 |  |
 | KWA-12 |  |
 | KWA-14 |  |
 
@@ -206,6 +201,11 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | FR-INH-04 | M | ✅ | `scripts/tests/test_vertaalcontrole.py::test_template_met_vaste_tekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_template_met_vertaalde_tekst_is_goed` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_vaste_gebruikerstekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_gettext_is_goed` (passed) |
 | NFR-GBR-03 |  | ✅ | `app/kern/tests/test_browser.py::test_axe_vindt_geen_ernstige_fouten[chromium]` (passed)<br>`app/kern/tests/test_browser.py::test_focus_is_zichtbaar[chromium]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_beweging_bij_verminderde_beweging[chromium]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_horizontaal_scrollen[chromium-320]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_horizontaal_scrollen[chromium-375]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_horizontaal_scrollen[chromium-768]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_horizontaal_scrollen[chromium-1280]` (passed) |
 | NFR-PRV-03 |  | ✅ | `app/kern/tests/test_browser.py::test_alles_komt_van_de_eigen_site[chromium]` (passed)<br>`app/kern/tests/test_browser.py::test_eigen_lettertypen_zijn_geladen[chromium]` (passed)<br>`app/kern/tests/test_ontwerp.py::test_geen_externe_bronnen_in_templates_en_statische_bestanden` (passed) |
+| SEC-HDR-01 |  | ✅ | `app/kern/tests/test_beveiliging.py::test_productie_alleen_https_met_lange_hsts` (passed) |
+| SEC-HDR-02 |  | ✅ | `app/kern/tests/test_browser.py::test_geen_meldingen_van_de_csp[chromium]` (passed)<br>`app/kern/tests/test_beveiliging.py::test_csp_alleen_eigen_site_zonder_inline` (passed)<br>`app/kern/tests/test_beveiliging.py::test_templates_zonder_inline_scripts_of_stijlen` (passed) |
+| SEC-HDR-03 |  | ✅ | `app/kern/tests/test_beveiliging.py::test_overige_beveiligingsheaders` (passed) |
+| SEC-HDR-04 |  | ✅ | `app/kern/tests/test_beveiliging.py::test_verzoek_zonder_csrf_token_wordt_geweigerd` (passed) |
 | SEC-HDR-05 |  | ✅ | `app/kern/tests/test_browser.py::test_alles_komt_van_de_eigen_site[chromium]` (passed)<br>`app/kern/tests/test_ontwerp.py::test_geen_externe_bronnen_in_templates_en_statische_bestanden` (passed) |
 | KWA-07 |  | ✅ | `scripts/tests/test_eisen.py::test_lees_eisen_met_en_zonder_prioriteit` (passed)<br>`scripts/tests/test_eisen.py::test_overzicht_noemt_ongedekt_rood_en_onbekend` (passed) |
+| KWA-11 |  | ✅ | `app/kern/tests/test_beveiliging.py::test_productie_alleen_https_met_lange_hsts` (passed) |
 | KWA-13 |  | ✅ | `scripts/tests/test_vertaalcontrole.py::test_template_met_vaste_tekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_template_met_vertaalde_tekst_is_goed` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_vaste_gebruikerstekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_gettext_is_goed` (passed) |
