@@ -1,0 +1,9 @@
+#!/bin/sh
+# main bevat alleen goedgekeurd werk (P02): het komt er via een pull request, nooit via een push.
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "Push naar main geweigerd: open een pull request en voeg samen na akkoord van Loes (P02)." >&2
+    exit 1
+  fi
+done
+exit 0

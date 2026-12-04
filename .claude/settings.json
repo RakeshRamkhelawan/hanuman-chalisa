@@ -1,0 +1,66 @@
+{
+  "extraKnownMarketplaces": {
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "ponytail@ponytail": true,
+    "azure@claude-plugins-official": false,
+    "mcp-server-dev@claude-plugins-official": false,
+    "coderabbit@claude-plugins-official": false,
+    "greptile@claude-plugins-official": false,
+    "neo@parslee-marketplace": false,
+    "browser-use@claude-plugins-official": false,
+    "feature-dev@claude-plugins-official": false,
+    "code-simplifier@claude-plugins-official": false,
+    "serena@claude-plugins-official": false
+  },
+  "permissions": {
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.local*)",
+      "Read(**/.env.dev*)",
+      "Read(**/.env.test*)",
+      "Read(**/.env.prod*)",
+
+      "Bash(git push*--force*)",
+      "Bash(git push*-f)",
+      "Bash(git push*-f *)",
+      "Bash(git push*main*)",
+      "PowerShell(git push*--force*)",
+      "PowerShell(git push*-f)",
+      "PowerShell(git push*-f *)",
+      "PowerShell(git push*main*)",
+
+      "Bash(*docker system prune*)",
+      "Bash(*docker volume rm*)",
+      "Bash(*docker volume prune*)",
+      "Bash(*rm -rf*)",
+      "Bash(*rm -fr*)",
+      "PowerShell(*docker system prune*)",
+      "PowerShell(*docker volume rm*)",
+      "PowerShell(*docker volume prune*)",
+      "PowerShell(*rm -rf*)",
+      "PowerShell(*rm -fr*)",
+      "PowerShell(*Remove-Item*-Recurse*-Force*)",
+      "PowerShell(*Remove-Item*-Force*-Recurse*)"
+    ],
+    "ask": [
+      "Bash(ssh*)",
+      "Bash(scp*)",
+      "Bash(sftp*)",
+      "Bash(rsync*)",
+      "PowerShell(ssh*)",
+      "PowerShell(scp*)",
+      "PowerShell(sftp*)",
+      "mcp__Desktop_Commander__start_process",
+      "mcp__Desktop_Commander__interact_with_process",
+      "mcp__Windows-MCP__PowerShell",
+      "mcp__plugin_serena_serena__execute_shell_command"
+    ]
+  }
+}

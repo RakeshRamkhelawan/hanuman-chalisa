@@ -1,0 +1,2 @@
+# Git-hooks draaien met sh en moeten Unix-regeleinden houden, ook op Windows.
+.githooks/* text eol=lf
