@@ -1,0 +1,292 @@
+# Blauwdruk hanumanchalisa.nl
+
+Stand: 4 december 2026 · Loes
+
+> Kopie van het Claude-document "Blauwdruk hanumanchalisa.nl". Dat document is
+> leidend; deze kopie wordt bijgewerkt als daar iets verandert.
+
+## Doel en scope
+
+Versie 1 van hanumanchalisa.nl is een leeromgeving waarin een student met een eigen account het pad door de 43 verzen loopt, en waarin Loes als enige leraar de voortgang volgt en bijstuurt. Alles draait op de eigen OVH-server.
+
+**In versie 1:**
+
+- Zelf aanmelden met e-mail en wachtwoord, met e-mailbevestiging (studenten komen via verschillende kanalen binnen).
+- Het leerpad: 6 stations, per vers 6 lagen (klank, woord, verhaal, stemmen, binnenkant, stilte) die de student vrij kan openen, inhoud uit de Hanuman Chalisa-skill.
+- Voortgang, oefenvragen per station, reflecties per vers, reciteerlogboek.
+- Leraarsomgeving: overzicht van alle studenten, opdrachten, feedback, eigen notities.
+- AVG-basis: toestemming, privacyverklaring, gegevens downloaden en account verwijderen.
+
+**Niet in versie 1:**
+
+- Een AI-gids die vragen beantwoordt.
+- Eigen audio-opnames van de recitatie.
+- Betalingen of abonnementen (wel een link voor een vrijwillige donatie).
+- Meerdere leraren of groepen.
+- Een mobiele app (de website werkt wel goed op de telefoon).
+- Forum of contact tussen studenten onderling.
+
+## Rollen
+
+Er zijn twee rollen. Omdat Loes de enige leraar is, is de leraar ook de beheerder; er zijn geen groepen nodig.
+
+| Rol | Wie | Mag |
+| --- | --- | --- |
+| Student | Iedereen die zich aanmeldt | Eigen pad volgen, eigen gegevens zien, reflecties delen met de leraar, eigen account downloaden of verwijderen |
+| Leraar (= beheerder) | Alleen Loes | Alle studenten zien, opdrachten geven, lagen openzetten, feedback geven, eigen notities per student, accounts blokkeren |
+
+Een leraarsaccount kan niet via de aanmeldpagina ontstaan; die rol wordt eenmalig op de server toegekend. Komt er later een tweede leraar, dan wordt een groepsindeling toegevoegd (versie 2).
+
+## Gebruikersreizen
+
+```
+Student:  Aanmelden → E-mail bevestigen → Mijn pad → Vers in 6 lagen → Reflectie delen
+                                              ↑                              │
+                                              │                  alleen als de student deelt
+                                    verschijnt in Mijn pad                    ↓
+Leraar:   Overzicht → Opdracht geven ← Feedback geven ← Reflectie lezen
+```
+
+De student meldt zich aan, bevestigt het e-mailadres en loopt het pad; de leraar ziet reflecties alleen als de student ze deelt, en stuurt bij met feedback en opdrachten die in Mijn pad verschijnen.
+
+## Schermen
+
+Versie 1 heeft 19 schermen: 5 openbaar, 9 voor de student, 5 voor de leraar.
+
+| Deel | Scherm | Wat er gebeurt |
+| --- | --- | --- |
+| Openbaar | Welkom | Wat de app is, aanmelden of inloggen, link voor een vrijwillige donatie |
+| Openbaar | Aanmelden | Naam, e-mail, wachtwoord, bevestiging 16 jaar of ouder, toestemming, "hoe kwam je bij ons?" |
+| Openbaar | Inloggen | E-mail en wachtwoord |
+| Openbaar | Wachtwoord vergeten | Herstellink per e-mail |
+| Openbaar | Privacyverklaring en voorwaarden | Altijd bereikbaar |
+| Student | Mijn pad | De 6 stations, voortgang, opdrachten van de leraar, vers van de dag |
+| Student | Station | De verzen van dat station en hun status |
+| Student | Vers | De 6 lagen, vrij te openen; wat gelezen is wordt bijgehouden; reflectieveld met deelknop |
+| Student | Oefenen | Vragen na een station, uitslag |
+| Student | Woordenlijst | Leerkaarten |
+| Student | Reciteren | De hele Chalisa regel voor regel, logboek bijhouden |
+| Student | Mijn reflecties | Alles wat ik schreef, met feedback van de leraar |
+| Student | Berichten | Feedback en opdrachten van de leraar |
+| Student | Mijn account | Gegevens wijzigen, downloaden, account verwijderen |
+| Leraar | Overzicht | Alle studenten: station, laatste activiteit, wie stilstaat |
+| Leraar | Student | Pad, oefenresultaten, gedeelde reflecties, eigen notitie |
+| Leraar | Opdracht geven | Verzen of stations toewijzen, met streefdatum |
+| Leraar | Feedback | Reageren op een gedeelde reflectie |
+| Leraar | Aanmeldingen | Nieuwe studenten, herkomstkanaal, blokkeren |
+
+## Datamodel
+
+De database heeft 11 tabellen. De leerinhoud (verzen, lagen, vragen) staat apart van wat studenten doen, zodat de inhoud verbeterd kan worden zonder voortgang te verliezen.
+
+**Inhoud** (door Loes beheerd)
+
+| Tabel | Belangrijkste velden |
+| --- | --- |
+| vers | nummer (D1, D2, 1–40, SD), station, devanagari, transliteratie, vertaling |
+| laag | vers, soort (klank, woord, verhaal, stemmen, binnenkant, stilte), tekst, volgorde |
+| oefenvraag | station, vraag, antwoordopties, juiste antwoord, uitleg |
+
+**Gebruikers en wat ze doen**
+
+| Tabel | Belangrijkste velden |
+| --- | --- |
+| gebruiker | naam, e-mail, wachtwoord-hash, rol, e-mail bevestigd, herkomstkanaal (sociale media, tempel of satsang, via een bekende, zoekmachine, anders), toestemming (datum + versie privacyverklaring), aangemaakt, laatst actief, geblokkeerd |
+| voortgang | student, vers, laag, status (open, gelezen, afgerond), datum |
+| oefenresultaat | student, vraag, gegeven antwoord, goed/fout, datum |
+| reflectie | student, vers, tekst, gedeeld met leraar (standaard nee), datum |
+| reciteerlog | student, datum, aantal keer, eventueel notitie |
+| opdracht | student, vers of station, toelichting, streefdatum, afgerond |
+| feedback | reflectie of opdracht, tekst van de leraar, gelezen door student, datum |
+| leraarsnotitie | student, tekst, datum (nooit zichtbaar voor de student) |
+
+Wachtwoorden worden nooit leesbaar opgeslagen, alleen als hash door het framework. Bij verwijderen van een account verdwijnen alle gekoppelde rijen mee.
+
+## Toegangsregels en tests
+
+De server controleert bij elke vraag om gegevens wie er vraagt; het scherm verbergen is nooit genoeg. Elke regel hieronder krijgt een automatische test die bij elke wijziging opnieuw draait.
+
+| Regel | Test die het bewijst |
+| --- | --- |
+| Een student ziet alleen eigen voortgang, reflecties, resultaten en berichten | Student A vraagt via een aangepast adres de reflectie van student B op → geweigerd |
+| Een student kan niets van een ander wijzigen | Student A stuurt een wijziging voor de voortgang van B → geweigerd, niets veranderd |
+| De leraar ziet een reflectie alleen als die gedeeld is | Niet-gedeelde reflectie opvragen als leraar → niet zichtbaar |
+| Leraarsnotities zijn nooit zichtbaar voor studenten | Student vraagt eigen profiel op → geen leraarsnotitie in het antwoord |
+| Leraarsschermen alleen voor de leraarsrol | Student opent een leraarsadres → geweigerd |
+| Niemand kan zichzelf leraar maken | Aanmelden of profiel wijzigen met rol = leraar → genegeerd |
+| Zonder inlog alleen de openbare schermen | Niet ingelogd een studentscherm openen → doorgestuurd naar inloggen |
+| Een onbevestigd e-mailadres geeft nog geen toegang tot het pad | Inloggen zonder bevestiging → melding, geen toegang |
+| Herhaald fout inloggen wordt afgeremd | 10 foute pogingen achter elkaar → tijdelijke blokkade |
+| Verwijderen is echt verwijderen | Account verwijderen → alle rijen van die student weg |
+
+## Privacy en AVG
+
+Reflecties op een spirituele tekst kunnen iets zeggen over iemands geloofsovertuiging; dat is een bijzondere persoonsgegeven onder de AVG en vraagt om uitdrukkelijke toestemming. Dit is geen juridisch advies: laat de privacyverklaring vóór livegang toetsen.
+
+- **Uitdrukkelijke toestemming bij aanmelden:** een apart vinkje (niet vooraf aangevinkt) dat de student begrijpt dat reflecties en voortgang worden opgeslagen. Datum en versie van de verklaring worden bewaard.
+- **Minimumleeftijd 16 jaar:** in Nederland is onder de 16 toestemming van een ouder nodig. Aanmelden vraagt om bevestiging van 16+.
+- **Zo weinig mogelijk gegevens:** naam (mag een roepnaam zijn), e-mail, herkomstkanaal. Geen adres, telefoon of geboortedatum.
+- **Delen standaard uit:** een reflectie is privé tot de student zelf op "deel met leraar" drukt; delen kan later weer ingetrokken worden.
+- **Inzage en verwijderen:** in Mijn account kan de student alle eigen gegevens downloaden en het account met alles erin verwijderen.
+- **Opslag in de EU:** de OVH-server in een Europees datacenter; back-ups ook in de EU.
+- **Verwerkersovereenkomsten:** met OVH (hosting) en Brevo (e-mail); beide bieden een standaardovereenkomst.
+- **Bewaartermijn:** accounts die 12 maanden niet gebruikt zijn krijgen een e-mail en worden een maand later verwijderd als de student niet inlogt.
+- **Datalek:** een kort stappenplan; een lek met persoonsgegevens meld je binnen 72 uur bij de Autoriteit Persoonsgegevens.
+- **Geen tracking:** geen advertentiecookies of externe analyse; alleen een inlogcookie, dus geen cookiebanner nodig.
+
+## Techniek en hosting
+
+Django met PostgreSQL, in Docker op de OVH-server. Django heeft inloggen, wachtwoordbeveiliging, bescherming tegen veelvoorkomende aanvallen en een beheerscherm al ingebouwd; dat is het deel dat je het minst zelf wilt bouwen.
+
+| Onderdeel | Keuze | Waarom |
+| --- | --- | --- |
+| Applicatie | Django (Python) | Volwassen accountsysteem, veilige standaarden, beheerscherm voor de leraar |
+| Database | PostgreSQL | Betrouwbaar, gratis, goed te back-uppen |
+| Webserver | Caddy | Regelt het https-certificaat automatisch |
+| Verpakking | Docker Compose | De hele app start en herstart met één commando; zelfde opzet voor test en live |
+| E-mail | Brevo (bestaand account) | Bevestigingsmails, wachtwoordherstel, melding van nieuwe feedback, direct een mail aan Loes bij elke gedeelde reflectie |
+| Domein | hanumanchalisa.nl | DNS-record naar het IP-adres van de OVH-server |
+| Testomgeving | test.hanumanchalisa.nl | Achter een extra wachtwoord; elke wijziging eerst hier |
+| Back-up | Dagelijks database-dump, versleuteld, naar een aparte opslag in de EU | 30 dagen bewaard; herstel één keer per kwartaal oefenen |
+| Code | Git-repository (privé) | Elke werkende stap vastgelegd, terug kunnen bij een fout |
+
+Geheimen (databasewachtwoord, Brevo-sleutel, Django-sleutel) staan alleen in een `.env`-bestand op de server, nooit in de code of in een chat.
+
+De server: deze app draait naast Kindstem op dezelfde OVH-server, elk in eigen containers met een eigen database; Caddy stuurt het verkeer per domein naar de juiste app. Vooraf controleren we of geheugen en schijfruimte voor beide volstaan. Het besturingssysteem krijgt automatische beveiligingsupdates; inloggen op de server alleen met een SSH-sleutel, niet met een wachtwoord.
+
+## Beveiligingschecklist
+
+Deze lijst wordt vóór livegang volledig afgevinkt; een open punt betekent: nog niet live.
+
+- [ ] Alle toegangsregels hebben een test, en alle tests slagen
+- [ ] Geen geheimen in de code of de Git-geschiedenis (gecontroleerd met een secret-scanner)
+- [ ] Django in productiemodus: debug uit, veilige cookies, https verplicht
+- [ ] Invoer server-side gecontroleerd; reflecties worden als platte tekst getoond (geen HTML van gebruikers)
+- [ ] Inlogpogingen afgeremd; wachtwoordregels actief
+- [ ] Afhankelijkheden gescand op bekende lekken (`pip-audit`), en een vaste maandelijkse update-ronde
+- [ ] Server: alleen poort 80, 443 en SSH open; SSH alleen met sleutel; automatische beveiligingsupdates aan
+- [ ] Database niet bereikbaar van buitenaf
+- [ ] Back-up gemaakt én een herstel daadwerkelijk getest
+- [ ] Eerst alles op test.hanumanchalisa.nl doorlopen met een student- en een leraarsaccount
+- [ ] Review van de code door de ontwikkelaar uit Loes' omgeving, vooral inloggen, rechten en verwijderen
+- [ ] Privacyverklaring getoetst en gepubliceerd; verwerkersovereenkomsten met OVH en Brevo afgesloten
+- [ ] Foutmeldingen komen in een log, niet op het scherm van de gebruiker
+
+## Bouwvolgorde
+
+Negen stappen, elk klein genoeg om te testen; na elke stap draait de app op de testomgeving en wordt een werkende versie vastgelegd in Git.
+
+1. **Blauwdruk goedgekeurd** (dit document). Klaar als: Loes akkoord is en de open vragen beantwoord zijn.
+2. **Klikbaar prototype** als artefact: station 1 volledig, leraarsoverzicht met voorbeeldgegevens. Klaar als: Loes de vorm en de toon goedkeurt.
+3. **Server en geraamte:** OVH-server ingericht, Docker, Caddy, lege Django-app op test.hanumanchalisa.nl. Klaar als: de testpagina via https bereikbaar is en back-ups draaien.
+4. **Accounts:** aanmelden, e-mailbevestiging via Brevo, inloggen, wachtwoord vergeten, toestemming, rollen. Klaar als: alle toegangstests uit dit document slagen.
+5. **Inhoud laden:** de 43 verzen en hun lagen uit de skill in de database. Klaar als: elk vers alle 6 lagen toont.
+6. **Leerpad met voortgang:** stations, lagen, vers van de dag. Klaar als: voortgang na uitloggen en opnieuw inloggen bewaard is.
+7. **Reflecties, oefenen, reciteren:** inclusief delen met de leraar. Klaar als: een niet-gedeelde reflectie aantoonbaar onzichtbaar is voor de leraar, en een gedeelde reflectie direct een e-mail naar Loes stuurt.
+8. **Leraarsomgeving:** overzicht, opdrachten, feedback, notities. Klaar als: een opdracht en feedback van de leraar bij de student verschijnen, met e-mailmelding.
+9. **Livegang:** account downloaden en verwijderen, privacyverklaring, beveiligingschecklist volledig afgevinkt, code-review, domein naar productie. Klaar als: alle vinkjes staan.
+
+## Ontwikkelprocedure
+
+Claude bouwt, test en rolt uit vanuit Claude desktop met toegang tot de terminal van de OVH-server; Loes beslist, test elke stap en geeft akkoord; de ontwikkelaar uit haar omgeving reviewt vóór livegang.
+
+### Wie doet wat
+
+| Wie | Taak |
+| --- | --- |
+| Loes | Keuzes, inhoud, elke stap testen op de testomgeving, akkoord geven, DNS bij Strato aanpassen (met stappenplan), donatie-account regelen |
+| Claude | Code, tests, scans, server inrichten, uitrollen, uitleg per wijziging, privacyverklaring (concept) |
+| Ontwikkelaar | Code-review vóór livegang: inloggen, rechten, verwijderen |
+
+### Afspraken voor werken op de server
+
+- Kindstem wordt niet aangeraakt: eigen map, eigen containers, eigen database, eigen gebruiker voor deze app.
+- Alles wat iets verwijdert of overschrijft (bestanden, database, containers) gebeurt pas na uitdrukkelijk akkoord van Loes.
+- Vóór elke wijziging aan de live site eerst een database-back-up.
+- Wachtwoorden en sleutels worden nooit in de chat geplakt; ze worden op de server zelf in het `.env`-bestand gezet.
+
+### De vaste ronde per stap
+
+1. **Opdracht** in de vaste vorm: context, taak, eisen, wanneer klaar, wat niet mag veranderen, wat wordt opgeleverd.
+2. **Bouwen** met de tests erbij.
+3. **Automatisch controleren:** alle tests, plus scans op code (Bandit), bibliotheken (pip-audit) en geheimen (Gitleaks).
+4. **Uitrollen naar test.hanumanchalisa.nl.**
+5. **Loes test** de handmatige scenario's van die stap en geeft akkoord of feedback.
+6. **Vastleggen:** een werkende versie in een privé Git-repository, met een korte uitleg van wat er veranderd is.
+7. **Pas daarna naar live** (vanaf stap 9 van de bouwvolgorde).
+
+### Testen
+
+- **Onderdeeltests:** per functie, bijvoorbeeld dat voortgang goed wordt opgeslagen.
+- **Routetests:** complete wegen van begin tot eind, zoals aanmelden → bevestigen → vers lezen → reflectie delen → feedback zien.
+- **Toegangstests:** de regels uit het onderdeel Toegangsregels.
+- **Handmatige scenario's:** per stap een korte lijst voor Loes, met een test-studentaccount en het leraarsaccount.
+- **Aanvalstest op de testomgeving:** een automatische scan van de draaiende site (OWASP ZAP) vóór livegang en na grote wijzigingen.
+
+### Van test naar live en terug
+
+- Elke live-versie krijgt een versienummer.
+- Uitrollen: back-up maken, nieuwe versie starten, databasewijzigingen doorvoeren, controleren dat de site werkt.
+- Terugdraaien bij een fout: vorige versie starten en zo nodig de back-up van vlak ervoor terugzetten.
+
+### Na de livegang
+
+- **Bewaking:** een melding aan Loes als de site onbereikbaar is, foutlogboek op de server, waarschuwing bij weinig schijfruimte.
+- **Onderhoud:** één vaste ronde per maand: updates van server en bibliotheken, scans opnieuw, back-up-herstel eens per kwartaal oefenen.
+- **Verbeteren met gebruikers:** voorstel: een knop "Geef feedback" bij elk vers en op het overzicht; reacties komen bij Loes binnen en worden per ronde verwerkt.
+- **Datalek:** 1) lek dichten, 2) vastleggen wat er gebeurd is, 3) inschatten welke gegevens en wie, 4) binnen 72 uur melden bij de Autoriteit Persoonsgegevens als er risico is, 5) betrokkenen informeren bij hoog risico.
+
+### Domein, e-mail en donatie
+
+- **Domein bij Strato:** DNS-records voor hanumanchalisa.nl, www en test naar het IP-adres van de OVH-server.
+- **E-mail via Brevo:** domein verifiëren en SPF, DKIM en DMARC in de DNS bij Strato zetten, zodat mails niet in de spam belanden.
+- **Donatie:** later, via een account gekoppeld aan Loes' rekening; de link verschijnt pas als die er is.
+- **Privacyverklaring:** Claude schrijft het concept in stap 9; laten toetsen blijft aan te raden.
+
+## Stijl en toegankelijkheid
+
+De stijl volgt het traditionele Chalisa-boekje van Loes: warm saffraan en oranjerood, goud, crème en diep indigo voor het Devanagari. Om rustig te kunnen lezen worden die kleuren gedoseerd: saffraan en goud als lijst en accent, crème als leesvlak.
+
+| Element | Keuze |
+| --- | --- |
+| Hoofdkleur | Saffraan / oranjerood, voor kopbalken, knoppen en de stations |
+| Accent | Goud, voor de stralenkrans-motieven, voortgang en afgeronde verzen |
+| Leesvlak | Crème, met donkere tekst |
+| Devanagari | Diep indigo, groot gezet, zoals in het boekje |
+| Koppen | Een warme schreefletter; Devanagari in een open lettertype zoals Noto Serif Devanagari |
+| Motieven | Eigen getekende stralenkrans, lotus en ornamentranden, geïnspireerd op het boekje |
+| Beeld | Niet de prent van het boekje zelf, want de rechten daarvan zijn onbekend; wel eigen ornamenten of oude prenten van vóór 1929 die vrij zijn |
+
+**Toegankelijkheid (doel: WCAG 2.1 niveau AA)**
+
+- Contrast minstens 4,5 : 1 voor tekst. Crème letters op saffraan, zoals op het boekje, halen dat vaak niet: knoppen krijgen daarom donkere tekst op saffraan of witte tekst op dieprood.
+- Leestekst minstens 18 px, Devanagari minstens 24 px; alles vergroot mee met de instellingen van de bezoeker.
+- Volledig te bedienen met het toetsenbord, met zichtbare focus.
+- Devanagari gemarkeerd als Hindi, zodat schermlezers het juist uitspreken; afbeeldingen met een beschrijving.
+- Geen informatie alleen via kleur (afgerond = goud én een vinkje).
+- Bewegingen uit als de bezoeker dat in het systeem heeft ingesteld.
+- Werkt even goed op de telefoon als op de computer.
+
+De stijl wordt concreet in het klikbare prototype (stap 2) en daar door Loes goedgekeurd.
+
+## Besluiten
+
+Alle open vragen zijn op 4 december 2026 beantwoord en hierboven verwerkt.
+
+| Vraag | Besluit |
+| --- | --- |
+| Techniek en server | Django + PostgreSQL + Docker, naast Kindstem op de bestaande OVH-server |
+| Herkomstkanalen | Sociale media, tempel of satsang, via een bekende, zoekmachine (plus "anders") |
+| Betaling | Gratis, met een link voor een vrijwillige donatie |
+| Lagen | Vrij bladeren; de leraar ziet wat gelezen is |
+| Melding bij gedeelde reflectie | Direct een e-mail aan Loes |
+| Minimumleeftijd | 16 jaar |
+| Inactieve accounts | Waarschuwing na 12 maanden zonder gebruik, verwijderd na 1 maand zonder reactie |
+| Code-review | Een ontwikkelaar uit Loes' omgeving, vóór livegang |
+| Werkomgeving | Claude desktop met terminaltoegang tot de OVH-server |
+| Werkwijze, testen, uitrollen, onderhoud | Zoals in het onderdeel Ontwikkelprocedure |
+| Domein | Geregistreerd bij Strato; DNS wijst naar de OVH-server |
+| Donatie | Later, via een account gekoppeld aan Loes' rekening |
+| Inhoud | Loes verbetert doorlopend samen met Claude, ook op basis van reacties van gebruikers |
+| Privacyverklaring | Claude schrijft het concept |
+| Stijl | Naar het traditionele Chalisa-boekje: saffraan, goud, crème, indigo; toegankelijk volgens WCAG 2.1 AA |

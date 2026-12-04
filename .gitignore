@@ -1,0 +1,33 @@
+# Geheimen — nooit vastleggen
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Database-dumps en back-ups
+*.sql
+*.sql.gz
+*.dump
+backups/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Django
+/app/media/
+/app/staticfiles/
+*.log
+
+# Editors en systeem
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
