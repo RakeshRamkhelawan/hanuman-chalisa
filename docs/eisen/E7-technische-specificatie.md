@@ -7,7 +7,7 @@ De technische invulling van E1–E6 en E8, tot op het niveau waarop gebouwd word
 | Onderdeel | Eis |
 | --- | --- |
 | Server | Bestaande OVH-VPS, naast Kindstem (ADR 0005) |
-| Besturingssysteem | Zoals nu op de server (vast te stellen in de inventarisatie, P07); moet een ondersteunde versie met beveiligingsupdates zijn |
+| Besturingssysteem | Ubuntu 26.04 LTS, zoals op de server (inventarisatie #6, `docs/server.md`); automatische beveiligingsupdates staan aan |
 | Budget voor deze app | App ≤ 512 MB geheugen, database ≤ 512 MB, cron ≤ 128 MB; schijf ≤ 10 GB incl. 7 dagen lokale back-ups |
 | Minimum vrij op de server | Na inrichting nog ≥ 25% geheugen en ≥ 20% schijf vrij; anders eerst overleg met Loes (P07) |
 | Container-runtime | Docker Engine + Docker Compose v2 |

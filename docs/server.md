@@ -1,0 +1,84 @@
+# De OVH-server
+
+Wat er op de server draait, waar, met welke poorten en versies. Zonder geheimen. Bijwerken bij elke wijziging (P07).
+
+**Laatst bijgewerkt:** 4 december 2026. Dit is de inventarisatie vooraf (#6). Er is alleen gelezen; er is niets gewijzigd.
+
+## Server
+
+| Onderdeel | Waarde |
+| --- | --- |
+| Naam | `vps-9a453a73` |
+| Adres | 57.128.203.163; SSH als `ubuntu@git.kindstem.nl`, poort 22 |
+| Besturingssysteem | Ubuntu 26.04 LTS, kernel 7.0 |
+| Processor | 6 kernen |
+| Geheugen | 11 GiB, waarvan ongeveer 9 GiB beschikbaar; geen swap |
+| Schijf | 96 GB, waarvan 82 GB vrij (16% gebruikt) |
+| Docker | Docker Engine 29.1.3, Docker Compose 2.40.3 |
+| Gebruiker `ubuntu` | In de groep `docker`; `sudo` werkt zonder wachtwoord |
+
+**Budget van E7 §1:** de app, de database en cron samen ≤ 1,2 GB geheugen en ≤ 10 GB schijf. Daarna blijft ongeveer 70% van het geheugen en ruim 70% van de schijf vrij. Dat is ruim boven de ondergrens van 25% en 20%.
+
+## Wat er draait (alles van Kindstem en Forgejo)
+
+Drie Compose-projecten, allemaal in de thuismap van `ubuntu`:
+
+| Project | Map | Containers |
+| --- | --- | --- |
+| `forgejo` | `/home/ubuntu/forgejo/` | `forgejo` (Git-server, poort 2222), `forgejo-runner`, `forgejo-caddy-1` (de webserver) |
+| `kindstem` | `/home/ubuntu/kindstem/` | `kindstem-api`, `kindstem-taken`, `kindstem-evaluatie`, `kindstem-db` (PostgreSQL 17.11) |
+| `mail` | `/home/ubuntu/mail/` | `kindstem-mail` (mailserver, poorten 25, 465, 587, 993), `kindstem-webmail` |
+
+- **Docker-netwerken:** `forgejo_default` en `kindstem-netwerk`. De Kindstem-database zit alleen op `kindstem-netwerk` en staat niet open naar buiten.
+- **Volumes:** vier, van Kindstem en de runner.
+- **Geheugengebruik:** alle containers samen ongeveer 1,2 GB.
+
+## Webserver: één Caddy voor de hele server
+
+- Poort 80 en 443 zijn van de container `forgejo-caddy-1` (`caddy:2-alpine`). Er draait geen Caddy, Nginx of Apache als systeemdienst.
+- De configuratie staat in `/home/ubuntu/forgejo/Caddyfile`, met tien sites voor `*.kindstem.nl`. Er staat ook een `Caddyfile.bak` naast.
+- Caddy zit op beide netwerken (`forgejo_default` en `kindstem-netwerk`). Zo bereikt hij de Kindstem-containers. Statische Kindstem-sites zijn als mappen in de container gekoppeld.
+
+**Gevolg voor hanumanchalisa.nl:** de app kan alleen via deze Caddy naar buiten. Daarvoor zijn twee dingen nodig:
+1. sites voor `hanumanchalisa.nl`, `www` en `test` in deze Caddyfile;
+2. Caddy aangesloten op een netwerk van de app.
+
+Beide raken de configuratie die Kindstem gebruikt. Dat is beslispunt #7.
+
+## Beveiliging
+
+| Onderdeel | Stand | Eis (P07, SEC-SRV) |
+| --- | --- | --- |
+| Firewall (ufw) | **Uit**; iptables laat alles binnen | Alleen 22, 80, 443 open |
+| Open poorten | 22 (SSH), 80, 443, 2222 (Forgejo), 25, 465, 587, 993 (mail) | De mailpoorten en 2222 horen bij Kindstem |
+| SSH met wachtwoord | **Aan** | Alleen sleutels |
+| SSH als root | Alleen met sleutel | Geen root-login |
+| fail2ban | **Niet actief** | Aan voor SSH en de site |
+| Automatische beveiligingsupdates | Aan | Aan |
+
+## Back-ups
+
+Op de server zijn geen back-ups van databases te zien: geen cron-taken, geen timers en geen back-upmappen. Er zijn alleen de standaardback-ups van Ubuntu in `/var/backups`. Misschien regelt OVH back-ups van de hele server; dat is van hieruit niet te zien.
+
+## Domein
+
+`hanumanchalisa.nl` wijst nu naar 217.160.0.95 en een IPv6-adres van de registrar (parkeerpagina). Het wijst nog niet naar deze server. `test.hanumanchalisa.nl` bestaat nog niet. Dit is #14.
+
+## Nog niet aanwezig voor deze app
+
+Er is nog geen gebruiker `hanuman` en geen map `/srv/hanumanchalisa/`. Beide komen met #8.
+
+## Risico's
+
+1. **Firewall uit.** Alles wat op een poort luistert, is van buitenaf bereikbaar. Let op: poorten die Docker openzet, gaan langs ufw heen. Een firewall aanzetten raakt ook Kindstem (mail, Forgejo).
+2. **SSH met wachtwoord aan, en geen fail2ban.** Daardoor zijn raadpogingen op wachtwoorden mogelijk.
+3. **Geen zichtbare database-back-ups.** Dit geldt voor Kindstem. Voor deze app regelt P11 het (#16).
+4. **Eén Caddy voor alles.** Een fout in de Caddyfile kan alle sites van Kindstem tegelijk platleggen. Wijzigen kan alleen met een kopie vooraf en `caddy validate`.
+5. **Geen swap.** Bij een geheugenpiek stopt Linux een proces. Met 9 GiB vrij is de kans klein.
+6. **Ruimte door oude images:** ongeveer 8 GB images en 4 GB bouwcache zijn op te ruimen. Dat laten we zoals het is: opruimcommando's raken alle containers (P07, Nooit).
+
+## Vragen aan Loes
+
+1. **Caddy (beslispunt #7):** mag de app achter de bestaande Caddy van Forgejo/Kindstem? Dan voeg ik drie sites toe aan die Caddyfile en sluit ik Caddy aan op een netwerk van de app. Dat gebeurt alleen met een kopie vooraf en een controle.
+2. **Firewall en SSH:** wil je dat ik bij #8 ufw aanzet en SSH met wachtwoord uitzet? Beide gelden voor de hele server, dus ook voor Kindstem. De poorten van Kindstem (2222 en de mailpoorten) blijven dan open.
+3. **Back-ups van OVH:** heb je bij OVH back-ups of snapshots van de hele server aangezet?
