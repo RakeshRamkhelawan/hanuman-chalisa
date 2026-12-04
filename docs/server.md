@@ -2,7 +2,7 @@
 
 Wat er op de server draait, waar, met welke poorten en versies. Zonder geheimen. Bijwerken bij elke wijziging (P07).
 
-**Laatst bijgewerkt:** 4 december 2026. Dit is de inventarisatie vooraf (#6). Er is alleen gelezen; er is niets gewijzigd.
+**Laatst bijgewerkt:** 4 december 2026: inventarisatie vooraf (#6, alleen gelezen), daarna de inrichting voor deze app (#8, zie onderaan).
 
 ## Server
 
@@ -70,9 +70,11 @@ Op de server zijn geen back-ups van databases te zien: geen cron-taken, geen tim
 
 `hanumanchalisa.nl` wijst nu naar 217.160.0.95 en een IPv6-adres van de registrar (parkeerpagina). Het wijst nog niet naar deze server. `test.hanumanchalisa.nl` bestaat nog niet. Dit is #14.
 
-## Nog niet aanwezig voor deze app
+## Inrichting voor deze app (#8)
 
-Er is nog geen gebruiker `hanuman` en geen map `/srv/hanumanchalisa/`. Beide komen met #8.
+| Stap | Wat | Controle | Datum |
+| --- | --- | --- | --- |
+| 1 | Systeemgebruiker `hanuman` (uid 104), zonder wachtwoord (`L`) en zonder inlog (`/usr/sbin/nologin`). Mappen `/srv/hanumanchalisa/{prod,test,backups}`, eigenaar `hanuman`, rechten 750; `ubuntu` komt er alleen met `sudo` in | `id hanuman`, `passwd -S`, `stat`; alle Kindstem-containers draaien nog | 4 december 2026 |
 
 ## Risico's
 
