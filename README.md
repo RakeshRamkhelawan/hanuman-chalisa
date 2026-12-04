@@ -40,7 +40,16 @@ docker run -d --name hanuman-dev-db -e POSTGRES_USER=hanuman -e POSTGRES_PASSWOR
 .venv\Scripts\python app\manage.py runserver
 ```
 
-Daarna geeft `http://127.0.0.1:8000/gezond` "ok". Gebruik `127.0.0.1` en niet `localhost`: onder Windows kost elke databaseverbinding via `localhost` 5 seconden extra.
+Daarna geeft `http://127.0.0.1:8000/gezond` "ok".
+
+Voor de controles (P03) zijn ook GNU make en Gitleaks nodig, bijvoorbeeld via `winget install ezwinports.make` en `winget install Gitleaks.Gitleaks`. Daarna:
+
+```powershell
+make check
+make eisen
+```
+
+`make check` draait alle twaalf controles en stopt bij de eerste fout. `make eisen` werkt `docs/eisen/dekking.md` bij. De hook in `.githooks/pre-commit` laat Gitleaks bij elke commit meekijken. Gebruik `127.0.0.1` en niet `localhost`: onder Windows kost elke databaseverbinding via `localhost` 5 seconden extra.
 
 ## Werkwijze
 

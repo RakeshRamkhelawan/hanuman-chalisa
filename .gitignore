@@ -31,3 +31,6 @@ htmlcov/
 Thumbs.db
 .idea/
 .vscode/
+
+# Tussenbestand van make eisen
+.eisen.json

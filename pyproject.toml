@@ -5,6 +5,55 @@ requires-python = ">=3.13,<3.14"
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.dev"
-pythonpath = ["app"]
-testpaths = ["app"]
+pythonpath = ["app", "."]
+testpaths = ["app", "scripts"]
 markers = ["eis(*nummers): koppelt een test aan eisen (E6)"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["app"]
+extend-exclude = ["app/*/migrations"]
+
+[tool.ruff.lint]
+# KWA-02 en KWA-04 (E5): foutpatronen, bandit-regels, Django, pathlib, vereenvoudigen, complexiteit.
+select = ["E", "W", "F", "I", "B", "S", "DJ", "PTH", "SIM", "UP", "C90", "N"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+"app/*/tests/*" = ["S101", "S105", "S106"]  # assert en verzonnen testwachtwoorden
+"scripts/tests/*" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+python_version = "3.13"
+mypy_path = ["app", "."]
+explicit_package_bases = true
+plugins = ["mypy_django_plugin.main"]
+disallow_untyped_defs = true
+warn_unused_ignores = true
+exclude = ["/migrations/", "/tests/"]
+
+[[tool.mypy.overrides]]
+module = ["config.settings.*"]
+disallow_untyped_defs = false
+
+[tool.django-stubs]
+django_settings_module = "config.settings.dev"
+
+[tool.coverage.run]
+source = ["app", "scripts"]
+# Niet onder test geladen: productie-instellingen (gecontroleerd met check --deploy) en opstartbestanden.
+omit = ["app/manage.py", "app/config/wsgi.py", "app/config/settings/prod.py", "app/config/settings/test.py", "*/migrations/*", "*/tests/*"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true
+
+[tool.djlint]
+profile = "django"
+
+[tool.bandit]
+exclude_dirs = ["app/kern/tests", "scripts/tests"]

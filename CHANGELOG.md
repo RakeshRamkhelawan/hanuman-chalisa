@@ -15,3 +15,4 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 - Iteraties op het kritieke pad in twee sporen, één testmoment per dag; planning 4–17 december (ADR 0028).
 - Inventarisatie van de OVH-server, alleen lezen, in `docs/server.md` met risico's en vragen (#6).
 - Django-geraamte: Django 5.2 LTS op Python 3.13, instellingen per omgeving, dertien lege apps, `/gezond`, Nederlands vertaalbestand, bibliotheken vastgezet met hashes (#9).
+- Lokale controles: `make check` (twaalf controles uit P03), `make test` en `make eisen` met dekkingsoverzicht; Gitleaks vóór elke commit (#10).

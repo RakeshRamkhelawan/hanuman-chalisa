@@ -10,7 +10,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 def database_uit_url(url: str) -> dict:
-    """Zet DATABASE_URL (postgres://gebruiker:wachtwoord@host:poort/naam) om naar Django-instellingen."""
+    """Zet DATABASE_URL (postgres://gebruiker:wachtwoord@host:poort/naam) om naar instellingen."""
     delen = urlsplit(url)
     if delen.scheme not in ("postgres", "postgresql"):
         raise ValueError("DATABASE_URL moet met postgres:// beginnen")

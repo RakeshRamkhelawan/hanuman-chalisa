@@ -1,0 +1,7 @@
+#!/bin/sh
+# Geheimen komen nooit in een commit (P03, KWA-10): Gitleaks controleert wat klaarstaat.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "Gitleaks ontbreekt: installeer het (README) of commit niet." >&2
+  exit 1
+fi
+exec gitleaks git --pre-commit --staged --config .gitleaks.toml --redact --no-banner .

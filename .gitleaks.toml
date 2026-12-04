@@ -1,0 +1,9 @@
+# Gitleaks (KWA-10): standaardregels, plus wat nooit gescand hoeft te worden.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lokale omgeving en gegenereerde bestanden"
+paths = ['''^\.venv/''', '''(^|/)__pycache__/''', '''^app/staticfiles/''', '''^\.pytest_cache/''', '''^htmlcov/''']
+# De verzonnen SECRET_KEY in app/config/settings/dev.py is bewust openbaar: alleen voor de eigen computer.
+regexes = ['''alleen-voor-ontwikkeling-niet-geheim''']

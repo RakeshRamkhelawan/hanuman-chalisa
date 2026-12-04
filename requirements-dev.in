@@ -1,7 +1,14 @@
-# Ontwikkeling en controle (E7 §3); de overige controlegereedschappen komen met make check (#10).
-# Vastzetten met: pip-compile --generate-hashes requirements-dev.in
+# Ontwikkeling en controle (E7 §3, P03). Vastzetten met: pip-compile --generate-hashes --allow-unsafe requirements-dev.in
+# Playwright en axe-core komen met de eerste schermen (#11); factory-boy met het eerste datamodel.
 -c requirements.txt
 pytest
 pytest-django
-pip-tools
+pytest-cov
+ruff
+mypy
+django-stubs>=5.2,<5.3  # volgt Django 5.2 (ADR 0022)
+djlint
+bandit
+pip-audit
 pip-licenses
+pip-tools
