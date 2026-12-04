@@ -17,6 +17,8 @@
 - [ ] Automatische beveiligingsupdates gelopen; herstart nodig? → in overleg met Loes
 - [ ] Schijfruimte, geheugen, foutlogboek bekeken
 - [ ] Alleen poorten 22, 80, 443 open
+- [ ] fail2ban-blokkades en snelheidslimieten bekeken; ongewone pieken gemeld aan Loes
+- [ ] OWASP ZAP-scan op de testomgeving; bevindingen van niveau middel of hoog via P01 oplossen (SEC-SRV-03)
 
 **Back-ups**
 - [ ] Back-ups van de afgelopen maand aanwezig, juiste grootte (P11)
@@ -28,6 +30,7 @@
 
 **AI-gids**
 - [ ] Kosten van de afgelopen maand vs. budget (P16)
+- [ ] Signaleringen en schorsingen van de afgelopen maand (alleen soorten en aantallen); limieten zo nodig bijstellen
 - [ ] Steekproef: 5 willekeurige, geanonimiseerde vragen en antwoorden beoordeeld op juistheid — alleen als studenten daar in de privacyverklaring over zijn geïnformeerd; anders overslaan
 
 **Feedback**

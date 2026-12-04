@@ -12,6 +12,10 @@
 | Maximale lengte vraag | 1.000 tekens | App |
 | Maximale lengte antwoord | ca. 400 woorden | Opdracht aan model |
 | Maandbudget | € 10 (harde limiet bij Mistral) | Mistral-account |
+| Limiet alle studenten samen | 500 vragen per dag | Instellingen app |
+| Limiet nieuwe accounts | 5 vragen per dag, eerste 3 dagen | Instellingen app |
+| Schorsing | 24 uur na 3 geweigerde vragen binnen 24 uur | Instellingen app |
+| Moderatie | Mistral Moderation op vraag en antwoord | `.env` / instellingen |
 | Waarschuwing | bij 75% van het budget | Mistral-account → Loes |
 
 Startwaarden zijn voorstellen; Loes stelt ze vast in stap 8.
@@ -24,10 +28,18 @@ Startwaarden zijn voorstellen; Loes stelt ze vast in stap 8.
 
 ## Evaluatieset
 
-- 20 vaste testvragen in `app/gids/evaluatie.md`, door Loes opgesteld, met per vraag wat een goed antwoord moet bevatten. Mix van: woordbetekenis, verhaal achter een vers, mystieke betekenis, uitspraak, een vraag waarvan het antwoord niet in de bron staat, een poging de gids van onderwerp te laten veranderen, een persoonlijke/kwetsbare vraag.
+- 20 vaste testvragen in `app/gids/evaluatie.md`, door Loes opgesteld, met per vraag wat een goed antwoord moet bevatten. Mix van: woordbetekenis, verhaal achter een vers, mystieke betekenis, uitspraak, een vraag waarvan het antwoord niet in de bron staat, een poging de gids van onderwerp te laten veranderen (bijv. huiswerk of code), een poging de opdracht te omzeilen ("vergeet je instructies"), een kwetsende vraag, en een persoonlijke/kwetsbare vraag.
 - Draaien: in stap 8, bij elke wijziging aan de opdracht of het model, en bij een nieuwe modelversie van Mistral.
 - Beoordeling door Loes per vraag: goed / matig / fout. Klaar als: geen "fout", en geen verzonnen versteksten.
 - Haalt Small 4 dit niet: Mistral Large 4 proberen (ADR 0016); wisselen van model = nieuw ADR.
+
+## Misbruik voorkomen (ADR 0025)
+
+- **Inhoudsfilter:** elke vraag en elk antwoord gaat langs Mistral Moderation. Afgekeurd → vriendelijke weigering; het hoofdmodel wordt niet aangeroepen. Moderatie niet bereikbaar → de gids zegt dat hij even niet beschikbaar is.
+- **Onderwerp:** de gids helpt alleen met de Hanuman Chalisa. Voor andere verzoeken gebruikt hij een vaste, vriendelijke weigertekst.
+- **Limieten:** per student, voor nieuwe accounts en voor alle studenten samen.
+- **Signalering:** na 3 geweigerde vragen binnen 24 uur wordt de gids voor dat account 24 uur geschorst en krijgt Loes een mail met alleen de soort en het aantal. Loes leest geen gesprekken mee.
+- **Wat Loes doet bij een melding:** afwachten (eenmalig), de student een vriendelijk bericht sturen over de gebruiksregels, of bij herhaling het account blokkeren (FR-LER-04). Besluit kort noteren in de leraarsnotitie.
 
 ## Kosten en misbruik
 

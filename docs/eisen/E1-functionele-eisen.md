@@ -16,6 +16,7 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 | FR-OPN-02 | Privacyverklaring, voorwaarden en toegankelijkheidsverklaring zijn vanaf elke pagina bereikbaar | M | Link in de voettekst van elke pagina |
 | FR-OPN-03 | Link voor een vrijwillige donatie, alleen zichtbaar als Loes een donatie-adres heeft ingesteld | S | Zonder instelling geen link; met instelling wel |
 | FR-OPN-04 | Pagina `/gezond` voor de bewaking, zonder persoonsgegevens | M | Geeft "ok" en status 200 als app en database werken |
+| FR-OPN-05 | Voorwaarden bevatten gebruiksregels voor de gids (wel: vragen over de Chalisa; niet: kwetsende, schadelijke of onderwerpvreemde vragen) | M | Tekst aanwezig en gelinkt vanuit de gids |
 
 ## ACC — Account
 
@@ -32,6 +33,7 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 | FR-ACC-09 | Leraar zonder tweestapsverificatie ziet bij elke keer inloggen een herinnering om het aan te zetten | S | Herinnering zichtbaar zolang het uit staat |
 | FR-ACC-10 | De leraarsrol kan alleen op de server worden toegekend, nooit via de app | M | Geen enkel formulier of verzoek kan de rol wijzigen |
 | FR-ACC-11 | E-mail aan de leraar bij inloggen op het leraarsaccount vanaf een nieuw apparaat of nieuwe browser (ADR 0023) | M | Mail komt aan bij eerste login op nieuw apparaat |
+| FR-ACC-12 | Bescherming tegen nepaccounts: max. 5 aanmeldingen per IP-adres per uur, en een onzichtbaar lokveld voor bots; geen externe captcha (ADR 0025) | M | 6e aanmelding binnen het uur geweigerd; ingevuld lokveld → geen account, nette melding |
 
 ## PAD — Leerpad
 
@@ -102,6 +104,10 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 | FR-GDS-08 | Tip in de gids: typ geen namen of gezondheidsgegevens | M | Zichtbaar bij het invoerveld |
 | FR-GDS-09 | Als Mistral niet bereikbaar is of het budget op is: nette melding, de rest van de app werkt door | M | Test met uitgeschakelde sleutel |
 | FR-GDS-10 | Antwoord verschijnt stap voor stap (streaming) | C | — |
+| FR-GDS-11 | De gids blijft bij het onderwerp: alleen vragen over de Hanuman Chalisa, het vers en de achtergrond ervan; andere verzoeken (huiswerk, code, algemeen gesprek) weigert hij vriendelijk | M | Evaluatievragen hierover goed beoordeeld |
+| FR-GDS-12 | Inhoudsfilter: elke vraag wordt vóór verzenden en elk antwoord vóór tonen gecontroleerd met Mistral Moderation; afgekeurde vragen worden vriendelijk geweigerd zonder aanroep van het hoofdmodel, afgekeurde antwoorden niet getoond (ADR 0025) | M | Test met nep-moderatie: afgekeurde vraag → geen aanroep hoofdmodel |
+| FR-GDS-13 | Limiet voor alle studenten samen (start 500 vragen per dag) en een lagere limiet voor nieuwe accounts (start 5 per dag in de eerste 3 dagen) | M | Boven de limiet geweigerd met nette melding |
+| FR-GDS-14 | Signalering zonder meelezen: na 3 geweigerde vragen binnen 24 uur wordt de gids voor dat account 24 uur uitgeschakeld en krijgt de leraar een melding met alleen soort en aantal, nooit de tekst | M | Melding bevat geen vraagtekst; gids na 24 uur weer beschikbaar |
 
 ## FBK — Feedback
 

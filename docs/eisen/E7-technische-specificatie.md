@@ -15,6 +15,7 @@ De technische invulling van E1–E6 en E8, tot op het niveau waarop gebouwd word
 | App-server | Gunicorn, 2 werkprocessen × 2 threads (bij 100 studenten ruim voldoende), time-out 60 s (AI-gids 30 s + marge) |
 | Python | 3.13 (ADR 0022) |
 | Database | PostgreSQL 17, eigen container, eigen volume, alleen intern netwerk |
+| Serverbescherming | fail2ban (of gelijkwaardig) voor SSH en Caddy-logs; snelheidslimieten in Caddy (SEC-SRV) |
 
 ## 2. Docker Compose-opbouw
 
@@ -77,6 +78,11 @@ Alles in `.env` op de server (P08); in de repository alleen `.env.example` zonde
 | `GIDS_DAGLIMIET` | `20` |
 | `GIDS_MAX_VRAAG_TEKENS` | `1000` |
 | `GIDS_TIMEOUT_SECONDEN` | `30` |
+| `GIDS_TOTAAL_DAGLIMIET` | `500` (alle studenten samen) |
+| `GIDS_NIEUW_DAGLIMIET`, `GIDS_NIEUW_DAGEN` | `5`, `3` |
+| `GIDS_SCHORS_NA`, `GIDS_SCHORS_UREN` | `3` geweigerde vragen binnen 24 u, `24` uur |
+| `MODERATIE_MODEL` | Mistral Moderation (exacte naam in stap 8) |
+| `AANMELD_MAX_PER_UUR_PER_IP` | `5` |
 | `DONATIE_URL` | Leeg = geen donatielink (FR-OPN-03) |
 | `BEHEER_PAD` | Niet-standaard pad voor het beheerscherm (SEC-TOE-04) |
 | `ONDERHOUDSMODUS` | `0` of `1` (NFR-BES-05) |
@@ -124,7 +130,7 @@ Alle tabellen: `id` (automatisch), `aangemaakt` en `gewijzigd` (tijdstempel, UTC
 
 **reciteren.Logregel**: gebruiker (CASCADE), datum, aantal (1–1.008), notitie (max. 500).
 
-**gids.Gesprek**: gebruiker (CASCADE), vers. **gids.Bericht**: gesprek (CASCADE), rol (student/gids), tekst, tokens_in, tokens_uit, model. **gids.Dagteller**: gebruiker (CASCADE), datum, aantal; uniek per gebruiker + datum.
+**gids.Gesprek**: gebruiker (CASCADE), vers. **gids.Bericht**: gesprek (CASCADE), rol (student/gids), tekst, tokens_in, tokens_uit, model, geweigerd (leeg of categorie). **gids.Dagteller**: gebruiker (CASCADE, leeg = totaal), datum, aantal; uniek per gebruiker + datum. **gids.Schorsing**: gebruiker (CASCADE), tot, aantal_geweigerd, categorieën (alleen soorten, geen tekst).
 
 **begeleiding.Opdracht**: student (CASCADE), vers of station, toelichting, streefdatum, afgerond_op, gelezen_op. **begeleiding.Reactie**: reflectie (CASCADE) of opdracht (CASCADE), tekst, gelezen_op. **begeleiding.Notitie**: student (CASCADE), tekst.
 
@@ -185,6 +191,7 @@ Indexen op alle verwijzingen en op (gebruiker, vers) waar opgevraagd. Database-b
 | `nieuw_apparaat` | Loes | Tijd en soort browser/apparaat, link om wachtwoord te wijzigen (geen locatiebepaling) |
 | `inactief_waarschuwing` | Student | Na 12 maanden; nog 1 maand |
 | `account_verwijderd` | Student | Bevestiging |
+| `gids_signalering` | Loes | Account (naam), soort(en) en aantal geweigerde vragen, schorsing tot; nooit de vraagtekst (FR-GDS-14) |
 
 Via de wachtrij (`meldingen.Uitgaand`), verstuurd door cron elke minuut, max. 5 pogingen met oplopende wachttijd. Platte tekst + eenvoudige HTML in de huisstijl (E8). Alle teksten via vertaalbestanden.
 
@@ -197,7 +204,9 @@ Via de wachtrij (`meldingen.Uitgaand`), verstuurd door cron elke minuut, max. 5 
 | Niet meegestuurd | Naam, e-mail, ID of andere gegevens van de student (SEC-EXT-03) |
 | Instellingen | Temperatuur laag (0,3); max. ca. 600 tokens antwoord |
 | Time-out en fouten | 30 s; één nieuwe poging bij netwerkfout; daarna nette melding (FR-GDS-09); geen teller opgehoogd bij mislukking |
-| Volgorde | Toestemming → daglimiet → lengte → aanroep → opslaan → teller +1 |
+| Volgorde | Volgens SEC-GDS-01: toestemming → schorsing → limieten (student, nieuw account, totaal) → lengte → moderatie vraag → hoofdmodel → moderatie antwoord → opslaan → tellers +1 |
+| Moderatie | Mistral Moderation op vraag en antwoord; afgekeurd → vriendelijke weigering, categorie opgeslagen; moderatie onbereikbaar → geen aanroep hoofdmodel (SEC-GDS-02) |
+| Onderwerp | Systeemopdracht beperkt de gids tot de Chalisa; vriendelijke vaste weigertekst voor andere verzoeken (FR-GDS-11) |
 | Uitvoer | Platte tekst, ontdaan van HTML; Markdown alleen alinea's en nadruk |
 | Gebruik | Tokens per bericht opgeslagen; maandtotaal en kosten in leraarsoverzicht |
 | Evaluatie | 20 vaste vragen (P16) als test in stap 8; in `make check` met een nep-Mistral (geen echte aanroepen in tests) |

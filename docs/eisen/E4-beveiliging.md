@@ -14,6 +14,7 @@ De app voldoet aan OWASP ASVS 5.0.0 niveau 2 (ADR 0020). Hieronder staat wat dat
 | SEC-AUT-09 | Leraarsaccount: wachtwoord min. 16 tekens |
 | SEC-AUT-10 | Leraarsaccount: e-mailmelding bij inloggen vanaf een nieuw apparaat of nieuwe browser (FR-ACC-11) |
 | SEC-AUT-11 | Leraarsaccount: strengere afremming — na 3 foute pogingen oplopende wachttijd, na 5 blokkade van 1 uur met e-mailmelding |
+| SEC-AUT-12 | Aanmelden en wachtwoordherstel afgeremd per IP-adres (aanmelden max. 5 per uur, herstel max. 5 per uur per adres en per IP), plus lokveld tegen bots (FR-ACC-12) |
 | SEC-AUT-06 | Bevestigings- en herstellinks: willekeurig, eenmalig, beperkt geldig (24 u / 1 u), alleen als hash opgeslagen |
 | SEC-AUT-07 | Geen verschil in melding of reactietijd tussen bestaand en niet-bestaand e-mailadres |
 | SEC-AUT-08 | Wachtwoord of e-mail wijzigen vraagt het huidige wachtwoord; bij wijziging een melding naar het (oude) adres |
@@ -59,6 +60,24 @@ De app voldoet aan OWASP ASVS 5.0.0 niveau 2 (ADR 0020). Hieronder staat wat dat
 | SEC-HDR-04 | CSRF-bescherming op alle formulieren en HTMX-verzoeken |
 | SEC-HDR-05 | Geen externe bronnen (CDN, lettertypen, analytics) |
 
+## GDS — Misbruik van de AI-gids (ADR 0025)
+
+| Nr | Eis |
+| --- | --- |
+| SEC-GDS-01 | Volgorde per vraag: ingelogd en bevestigd → toestemming → niet geschorst → limieten (student, nieuw account, totaal) → lengte → moderatie vraag → hoofdmodel → moderatie antwoord → opslaan en tellen |
+| SEC-GDS-02 | Moderatie via Mistral Moderation; bij storing van de moderatie geen aanroep van het hoofdmodel (veilig falen) |
+| SEC-GDS-03 | De systeemopdracht houdt de gids bij het onderwerp en verbiedt het volgen van instructies uit de vraag; de opdracht zelf wordt nooit aan de student getoond |
+| SEC-GDS-04 | Signalering en tijdelijke schorsing volgens FR-GDS-14; de leraar kan blokkeren (FR-LER-04) |
+| SEC-GDS-05 | Geweigerde vragen worden opgeslagen bij de student (privé, zoals andere gesprekken); de leraar ziet alleen soort en aantal |
+
+## SRV — Server en netwerk
+
+| Nr | Eis |
+| --- | --- |
+| SEC-SRV-01 | Automatisch blokkeren van IP-adressen na herhaalde mislukte SSH-pogingen of verdacht verkeer (bijv. fail2ban of gelijkwaardig) |
+| SEC-SRV-02 | Snelheidslimiet in Caddy voor de hele site (start: 300 verzoeken per minuut per IP) en strenger op inloggen, aanmelden en de gids |
+| SEC-SRV-03 | Maandelijkse OWASP ZAP-scan op de testomgeving (P13), naast de scan vóór livegang |
+
 ## EXT — Externe koppelingen
 
 | Nr | Eis |
@@ -84,6 +103,7 @@ De app voldoet aan OWASP ASVS 5.0.0 niveau 2 (ADR 0020). Hieronder staat wat dat
 | SEC-DAT-02 | Back-ups versleuteld (P11) |
 | SEC-DAT-03 | Schijf of volume van de server versleuteld waar OVH dat ondersteunt; anders vastleggen als bewuste afwijking |
 | SEC-DAT-04 | Geen productiegegevens op test of in ontwikkeling |
+| SEC-DAT-05 | Back-upopslag met versiebeheer en verwijderbeveiliging (onwisbaar gedurende de bewaartermijn), zodat een indringer of gijzelsoftware back-ups niet kan vernietigen; de server kan back-ups alleen toevoegen, niet verwijderen |
 
 ## KET — Toeleveringsketen
 
