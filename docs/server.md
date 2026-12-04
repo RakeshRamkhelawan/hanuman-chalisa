@@ -39,11 +39,17 @@ Drie Compose-projecten, allemaal in de thuismap van `ubuntu`:
 - De configuratie staat in `/home/ubuntu/forgejo/Caddyfile`, met tien sites voor `*.kindstem.nl`. Er staat ook een `Caddyfile.bak` naast.
 - Caddy zit op beide netwerken (`forgejo_default` en `kindstem-netwerk`). Zo bereikt hij de Kindstem-containers. Statische Kindstem-sites zijn als mappen in de container gekoppeld.
 
-**Gevolg voor hanumanchalisa.nl:** de app kan alleen via deze Caddy naar buiten. Daarvoor zijn twee dingen nodig:
-1. sites voor `hanumanchalisa.nl`, `www` en `test` in deze Caddyfile;
-2. Caddy aangesloten op een netwerk van de app.
+**Besluit #7 (Loes, 4 december 2026): de app komt achter deze bestaande Caddy.**
 
-Beide raken de configuratie die Kindstem gebruikt. Dat is beslispunt #7.
+- De container `app` sluit aan op het bestaande netwerk `forgejo_default`. Dat is het netwerk `web` uit E7 §2. Aan Caddy zelf en aan de Compose-bestanden van Forgejo en Kindstem verandert niets.
+- `db` en `cron` blijven op het eigen netwerk `intern` van de app.
+- Kindstem wordt maar op één plek geraakt: drie site-blokken komen erbij in `/home/ubuntu/forgejo/Caddyfile`, voor `test.hanumanchalisa.nl` (in #13/#15) en voor `hanumanchalisa.nl` met `www` (bij livegang). De bestaande blokken blijven ongewijzigd.
+- Elke wijziging aan de Caddyfile volgt deze volgorde:
+  1. Loes krijgt vooraf een melding;
+  2. er komt een kopie met datum naast het bestand;
+  3. `caddy validate` keurt de nieuwe versie goed;
+  4. `caddy reload` laadt haar zonder herstart. Is de nieuwe versie fout, dan blijft de oude draaien;
+  5. de Kindstem-sites worden daarna gecontroleerd.
 
 ## Beveiliging
 
@@ -79,6 +85,6 @@ Er is nog geen gebruiker `hanuman` en geen map `/srv/hanumanchalisa/`. Beide kom
 
 ## Vragen aan Loes
 
-1. **Caddy (beslispunt #7):** mag de app achter de bestaande Caddy van Forgejo/Kindstem? Dan voeg ik drie sites toe aan die Caddyfile en sluit ik Caddy aan op een netwerk van de app. Dat gebeurt alleen met een kopie vooraf en een controle.
+1. ~~**Caddy (beslispunt #7)**~~: besloten, de app komt achter de bestaande Caddy (zie hierboven).
 2. **Firewall en SSH:** wil je dat ik bij #8 ufw aanzet en SSH met wachtwoord uitzet? Beide gelden voor de hele server, dus ook voor Kindstem. De poorten van Kindstem (2222 en de mailpoorten) blijven dan open.
 3. **Back-ups van OVH:** heb je bij OVH back-ups of snapshots van de hele server aangezet?

@@ -11,7 +11,7 @@ De technische invulling van E1–E6 en E8, tot op het niveau waarop gebouwd word
 | Budget voor deze app | App ≤ 512 MB geheugen, database ≤ 512 MB, cron ≤ 128 MB; schijf ≤ 10 GB incl. 7 dagen lokale back-ups |
 | Minimum vrij op de server | Na inrichting nog ≥ 25% geheugen en ≥ 20% schijf vrij; anders eerst overleg met Loes (P07) |
 | Container-runtime | Docker Engine + Docker Compose v2 |
-| Webserver | Caddy (vóór de app; regelt https). Als er al een webserver voor Kindstem draait: beslispunt in P07 |
+| Webserver | Caddy (vóór de app; regelt https). De gedeelde Caddy-container van Forgejo/Kindstem (besluit #7, `docs/server.md`) |
 | App-server | Gunicorn, 2 werkprocessen × 2 threads (bij 100 studenten ruim voldoende), time-out 60 s (AI-gids 30 s + marge) |
 | Python | 3.13 (ADR 0022) |
 | Database | PostgreSQL 17 met de extensie pgvector (officieel pgvector-image of postgres:17 met pgvector), eigen container, eigen volume, alleen intern netwerk |
@@ -27,7 +27,7 @@ Per omgeving (`test`, `prod`) een eigen Compose-project in `/srv/hanumanchalisa/
 | `db` | pgvector/pgvector op PostgreSQL 17 (vaste versie) | Database met vectorzoeken | `intern` | `pgdata` |
 | `cron` | zelfde image als `app` | Beheercommando's volgens schema (§10) | `intern` | — |
 
-- Caddy (één voor de hele server) praat via het netwerk `web` met `app`; `db` is nooit op `web`.
+- Caddy (één voor de hele server) praat via het netwerk `web` met `app`; `db` is nooit op `web`. Op de OVH-server is `web` het bestaande netwerk `forgejo_default` van de gedeelde Caddy (besluit #7, `docs/server.md`).
 - Containers draaien als niet-root, met alleen-lezen bestandssysteem waar mogelijk, en herstarten automatisch.
 - Gezondheidscheck in Compose op `/gezond`.
 - Image wordt op de server gebouwd vanaf een Git-tag (P10); geen images van derden behalve de officiële basisimages.
