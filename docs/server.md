@@ -86,5 +86,10 @@ Er is nog geen gebruiker `hanuman` en geen map `/srv/hanumanchalisa/`. Beide kom
 ## Vragen aan Loes
 
 1. ~~**Caddy (beslispunt #7)**~~: besloten, de app komt achter de bestaande Caddy (zie hierboven).
-2. **Firewall en SSH:** wil je dat ik bij #8 ufw aanzet en SSH met wachtwoord uitzet? Beide gelden voor de hele server, dus ook voor Kindstem. De poorten van Kindstem (2222 en de mailpoorten) blijven dan open.
+2. ~~**Firewall en SSH**~~: besloten (Loes, 4 december 2026). Loes logt alleen vanaf haar eigen computer in op de server, en de sleutel daarop werkt al. Bij #8 gebeurt daarom het volgende, met na elke stap een controle van Kindstem:
+   1. SSH met wachtwoord gaat uit;
+   2. fail2ban gaat aan;
+   3. ufw gaat aan, met alle poorten die nu open staan (22, 80, 443, 2222, 25, 465, 587, 993).
+
+   Inloggen op de websites, de mail en Forgejo blijft zoals het is. De noodingang is de console in het OVH-paneel.
 3. **Back-ups van OVH:** heb je bij OVH back-ups of snapshots van de hele server aangezet?
