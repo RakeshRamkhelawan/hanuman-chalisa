@@ -57,8 +57,8 @@ Drie Compose-projecten, allemaal in de thuismap van `ubuntu`:
 | --- | --- | --- |
 | Firewall (ufw) | **Uit**; iptables laat alles binnen | Alleen 22, 80, 443 open |
 | Open poorten | 22 (SSH), 80, 443, 2222 (Forgejo), 25, 465, 587, 993 (mail) | De mailpoorten en 2222 horen bij Kindstem |
-| SSH met wachtwoord | **Aan** | Alleen sleutels |
-| SSH als root | Alleen met sleutel | Geen root-login |
+| SSH met wachtwoord | Uit sinds #8 (was **aan**) | Alleen sleutels |
+| SSH als root | Uit sinds #8 (was: alleen met sleutel, maar root had geen sleutels) | Geen root-login |
 | fail2ban | **Niet actief** | Aan voor SSH en de site |
 | Automatische beveiligingsupdates | Aan | Aan |
 
@@ -75,6 +75,7 @@ Op de server zijn geen back-ups van databases te zien: geen cron-taken, geen tim
 | Stap | Wat | Controle | Datum |
 | --- | --- | --- | --- |
 | 1 | Systeemgebruiker `hanuman` (uid 104), zonder wachtwoord (`L`) en zonder inlog (`/usr/sbin/nologin`). Mappen `/srv/hanumanchalisa/{prod,test,backups}`, eigenaar `hanuman`, rechten 750; `ubuntu` komt er alleen met `sudo` in | `id hanuman`, `passwd -S`, `stat`; alle Kindstem-containers draaien nog | 4 december 2026 |
+| 2 | SSH alleen met sleutels: `/etc/ssh/sshd_config.d/10-hanumanchalisa.conf` met `PasswordAuthentication no`, `KbdInteractiveAuthentication no` en `PermitRootLogin no`. Het gaat voor `50-cloud-init.conf`, waar wachtwoorden nog aan stonden. Vooraf waren er 9.908 mislukte wachtwoordpogingen in 24 uur | `sshd -t` en `sshd -T`; inloggen met sleutel lukt; met wachtwoord en als root: "Permission denied (publickey)"; kindstem.nl en git.kindstem.nl geven 200 | 4 december 2026 |
 
 ## Risico's
 
