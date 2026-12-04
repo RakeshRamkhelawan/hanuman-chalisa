@@ -1,6 +1,6 @@
 # 0026. Werken met issues, een kanbanbord en iteraties van maximaal 5 dagen
 
-- **Status:** Geaccepteerd
+- **Status:** Geaccepteerd; iteratieplanning gewijzigd door [0028](0028-iteraties-kritieke-pad.md)
 - **Datum:** 2026-12-04
 - **Besloten door:** Loes
 - **Vervangt:** 0012

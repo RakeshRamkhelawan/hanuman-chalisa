@@ -1,7 +1,7 @@
 # P01 — Werkwijze per issue
 
 **Doel:** elk issue verloopt op dezelfde, controleerbare manier, en Loes ziet op het bord waar alles staat.
-**Eigenaar:** Loes · **Uitvoerder:** Claude · **Hoort bij:** ADR 0011, 0026
+**Eigenaar:** Loes · **Uitvoerder:** Claude · **Hoort bij:** ADR 0011, 0026, 0028
 
 ## Wanneer
 
@@ -12,7 +12,7 @@ Bij elk issue: de taken van de bouwstappen 3 t/m 10 en elke latere wijziging aan
 | Kolom | Wat er staat |
 | --- | --- |
 | Te doen | Open issues die nog niet zijn ingepland |
-| Deze iteratie | Wat Loes voor de lopende iteratie koos |
+| Deze iteratie | Wat in de lopende iteratie valt (gevuld door Claude, bijgestuurd door Loes) |
 | Bezig | Waar nu aan gewerkt wordt: **maximaal 2** tegelijk |
 | Ter beoordeling | Pull request staat open en wacht op test en akkoord van Loes |
 | Klaar | Samengevoegd, issue gesloten |
@@ -21,9 +21,10 @@ Beslispunten (`beslispunt`) en taken van Loes (`taak-loes`) lopen door dezelfde 
 
 ## Een iteratie (maximaal 5 dagen)
 
-1. **Begin.** Claude stelt een selectie voor uit Te doen, op volgorde van mijlpaal, prioriteit (`prio-M` eerst) en afhankelijkheden. Loes kiest; de gekozen issues gaan naar Deze iteratie.
-2. **Werken.** Issues volgen de stappen hieronder.
-3. **Einde.** Claude geeft een kort overzicht: wat klaar is, wat doorschuift en waarom, en de lessen voor het harnas. Een iteratie mag korter zijn als alles eerder klaar is.
+1. **Begin.** Claude zet de issues van de lopende mijlpaal in Deze iteratie, in volgorde van afhankelijkheid (ADR 0028); Loes stuurt bij als ze iets wil verschuiven. De beslispunten van de iteratie legt Claude meteen in één keer voor.
+2. **Werken in twee sporen.** Er lopen steeds twee issues: één dat Loes nodig heeft (server, DNS, beslissingen) en één dat niemand nodig heeft (lokaal bouwen). Wacht het ene op Loes, dan loopt het andere door. Pull requests die op elkaar bouwen worden pas geopend als de vorige is samengevoegd.
+3. **Testmoment.** Eén keer per dag loopt Loes de kolom Ter beoordeling in één keer door.
+4. **Einde.** Claude geeft een kort overzicht: wat klaar is, wat doorschuift en waarom, en de lessen voor het harnas. Een iteratie mag korter zijn als alles eerder klaar is.
 
 ## Stappen per issue
 
@@ -61,3 +62,4 @@ Als alle issues van een mijlpaal klaar zijn, loopt Loes de acceptatiecriteria va
 | 2026-12-04 | Startpunt vervangen door `CLAUDE.md` in de repository |
 | 2026-12-04 | Werkwijze per issue met kanbanbord en iteraties (ADR 0026); sjablonen naar `.github/` |
 | 2026-12-04 | "Closes #" in plaats van "Sluit #", zodat GitHub het issue zelf sluit |
+| 2026-12-04 | Claude vult de iteraties, twee sporen, één testmoment per dag (ADR 0028) |
