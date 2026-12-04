@@ -4,4 +4,4 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 
 ## Nog niet uitgebracht
 
-- Documentatie vooraf: blauwdruk, ADR's 0001–0017, procedures P01–P17.
+- Documentatie vooraf: blauwdruk, ADR's 0001–0017 en procedures P01–P17, goedgekeurd door Loes op 4 december 2026.
