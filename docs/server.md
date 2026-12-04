@@ -2,7 +2,7 @@
 
 Wat er op de server draait, waar, met welke poorten en versies. Zonder geheimen. Bijwerken bij elke wijziging (P07).
 
-**Laatst bijgewerkt:** 4 december 2026. Dit is de inventarisatie vooraf (#6). Er is alleen gelezen; er is niets gewijzigd.
+**Laatst bijgewerkt:** 4 december 2026: inventarisatie vooraf (#6, alleen gelezen), daarna de inrichting voor deze app (#8, zie onderaan).
 
 ## Server
 
@@ -55,11 +55,11 @@ Drie Compose-projecten, allemaal in de thuismap van `ubuntu`:
 
 | Onderdeel | Stand | Eis (P07, SEC-SRV) |
 | --- | --- | --- |
-| Firewall (ufw) | **Uit**; iptables laat alles binnen | Alleen 22, 80, 443 open |
+| Firewall (ufw) | Aan sinds #8 (was **uit**), met de poorten hieronder | Alleen 22, 80, 443 open, plus wat Kindstem nodig heeft |
 | Open poorten | 22 (SSH), 80, 443, 2222 (Forgejo), 25, 465, 587, 993 (mail) | De mailpoorten en 2222 horen bij Kindstem |
-| SSH met wachtwoord | **Aan** | Alleen sleutels |
-| SSH als root | Alleen met sleutel | Geen root-login |
-| fail2ban | **Niet actief** | Aan voor SSH en de site |
+| SSH met wachtwoord | Uit sinds #8 (was **aan**) | Alleen sleutels |
+| SSH als root | Uit sinds #8 (was: alleen met sleutel, maar root had geen sleutels) | Geen root-login |
+| fail2ban | Aan voor SSH sinds #8 (was **niet actief**); de site volgt met #13 | Aan voor SSH en de site |
 | Automatische beveiligingsupdates | Aan | Aan |
 
 ## Back-ups
@@ -70,14 +70,20 @@ Op de server zijn geen back-ups van databases te zien: geen cron-taken, geen tim
 
 `hanumanchalisa.nl` wijst nu naar 217.160.0.95 en een IPv6-adres van de registrar (parkeerpagina). Het wijst nog niet naar deze server. `test.hanumanchalisa.nl` bestaat nog niet. Dit is #14.
 
-## Nog niet aanwezig voor deze app
+## Inrichting voor deze app (#8)
 
-Er is nog geen gebruiker `hanuman` en geen map `/srv/hanumanchalisa/`. Beide komen met #8.
+| Stap | Wat | Controle | Datum |
+| --- | --- | --- | --- |
+| 1 | Systeemgebruiker `hanuman` (uid 104), zonder wachtwoord (`L`) en zonder inlog (`/usr/sbin/nologin`). Mappen `/srv/hanumanchalisa/{prod,test,backups}`, eigenaar `hanuman`, rechten 750; `ubuntu` komt er alleen met `sudo` in | `id hanuman`, `passwd -S`, `stat`; alle Kindstem-containers draaien nog | 4 december 2026 |
+| 2 | SSH alleen met sleutels: `/etc/ssh/sshd_config.d/10-hanumanchalisa.conf` met `PasswordAuthentication no`, `KbdInteractiveAuthentication no` en `PermitRootLogin no`. Het gaat voor `50-cloud-init.conf`, waar wachtwoorden nog aan stonden. Vooraf waren er 9.908 mislukte wachtwoordpogingen in 24 uur | `sshd -t` en `sshd -T`; inloggen met sleutel lukt; met wachtwoord en als root: "Permission denied (publickey)"; kindstem.nl en git.kindstem.nl geven 200 | 4 december 2026 |
+| 3 | fail2ban 1.1.0 uit de Ubuntu-pakketten, met de standaardinstelling van Ubuntu: jail `sshd` via het systemd-journaal, blokkeren met nftables. De jail voor de site komt met #13 | `systemctl is-active fail2ban`; `fail2ban-client status sshd`: binnen een minuut 2 adressen geblokkeerd | 4 december 2026 |
+| 4 | Firewall ufw aan, ook voor IPv6: inkomend standaard geweigerd, uitgaand vrij. Toegestaan zijn 22 (SSH), 80 en 443 (Caddy), 2222 (Forgejo) en 25, 465, 587 en 993 (Kindstem-mail). Tijdens het aanzetten stond er een automatische terugval (`ufw disable` na 5 minuten); die is na de controle opgeheven. Let op: poorten die Docker openzet, lopen langs ufw heen. De regels voor 80, 443, 2222 en de mail leggen vast wat open hoort te staan | Nieuwe SSH-verbinding lukt; kindstem.nl, git, portaal en webmail geven 200; 2222, 465, 587 en 993 open van buitenaf; 25 geeft de banner van de mailserver en ufw blokkeert er niets (het internet van Loes laat uitgaand 25 zelf niet door); alle containers draaien | 4 december 2026 |
+| 5 | Automatische beveiligingsupdates: stonden al aan, niets gewijzigd | `unattended-upgrades` actief; `20auto-upgrades` op 1 | 4 december 2026 |
 
 ## Risico's
 
-1. **Firewall uit.** Alles wat op een poort luistert, is van buitenaf bereikbaar. Let op: poorten die Docker openzet, gaan langs ufw heen. Een firewall aanzetten raakt ook Kindstem (mail, Forgejo).
-2. **SSH met wachtwoord aan, en geen fail2ban.** Daardoor zijn raadpogingen op wachtwoorden mogelijk.
+1. ~~**Firewall uit.**~~ Opgelost in #8. Wat overblijft: poorten die Docker openzet, gaan langs ufw heen. Een nieuwe container met een gepubliceerde poort is dus meteen open. Publiceer daarom alleen via Caddy.
+2. ~~**SSH met wachtwoord aan, en geen fail2ban.**~~ Opgelost in #8.
 3. **Geen zichtbare database-back-ups.** Dit geldt voor Kindstem. Voor deze app regelt P11 het (#16).
 4. **Eén Caddy voor alles.** Een fout in de Caddyfile kan alle sites van Kindstem tegelijk platleggen. Wijzigen kan alleen met een kopie vooraf en `caddy validate`.
 5. **Geen swap.** Bij een geheugenpiek stopt Linux een proces. Met 9 GiB vrij is de kans klein.
