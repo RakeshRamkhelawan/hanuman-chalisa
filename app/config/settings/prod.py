@@ -14,5 +14,15 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
 
-# Statische bestanden via WhiteNoise, direct na SecurityMiddleware (alleen hier: in ontwikkeling bestaat STATIC_ROOT niet).
+# WhiteNoise direct na SecurityMiddleware; alleen hier, want lokaal bestaat STATIC_ROOT niet.
 MIDDLEWARE = [MIDDLEWARE[0], "whitenoise.middleware.WhiteNoiseMiddleware", *MIDDLEWARE[1:]]  # noqa: F405
+
+# Beveiliging achter Caddy (E7 §11); headers en CSP volgen met #12.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = True
+SECURE_HSTS_SECONDS = 31_536_000
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+# Geen HSTS-preload: dat is een blijvende aanmelding bij de browsers, en E7 vraagt het niet.
+SILENCED_SYSTEM_CHECKS = ["security.W021"]

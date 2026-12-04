@@ -1,0 +1,211 @@
+# Dekking van de eisen
+
+Gemaakt met `make eisen` (E6); niet met de hand bewerken.
+
+**4 van 196 eisen hebben een test; 0 daarvan hebben een test die niet slaagt. Niet gedekt: 192.**
+
+## 🔴 Niet gedekt
+
+| Eis | Prio |
+| --- | --- |
+| FR-OPN-01 | M |
+| FR-OPN-02 | M |
+| FR-OPN-03 | S |
+| FR-OPN-05 | M |
+| FR-ACC-01 | M |
+| FR-ACC-02 | M |
+| FR-ACC-03 | M |
+| FR-ACC-04 | M |
+| FR-ACC-05 | M |
+| FR-ACC-06 | M |
+| FR-ACC-07 | M |
+| FR-ACC-08 | M |
+| FR-ACC-09 | S |
+| FR-ACC-10 | M |
+| FR-ACC-11 | M |
+| FR-ACC-12 | M |
+| FR-PAD-01 | M |
+| FR-PAD-02 | M |
+| FR-PAD-03 | M |
+| FR-PAD-04 | S |
+| FR-PAD-05 | S |
+| FR-VRS-01 | M |
+| FR-VRS-02 | M |
+| FR-VRS-03 | M |
+| FR-VRS-04 | S |
+| FR-VRS-05 |  |
+| FR-VRS-06 | M |
+| FR-VRS-07 | M |
+| FR-REF-01 | M |
+| FR-REF-02 | M |
+| FR-REF-03 | M |
+| FR-REF-04 | M |
+| FR-REF-05 | M |
+| FR-OEF-01 | M |
+| FR-OEF-02 | M |
+| FR-OEF-03 | S |
+| FR-WRD-01 | M |
+| FR-WRD-02 | S |
+| FR-REC-01 | M |
+| FR-REC-02 | M |
+| FR-REC-03 | S |
+| FR-GDS-01 | M |
+| FR-GDS-02 | M |
+| FR-GDS-03 | M |
+| FR-GDS-04 | M |
+| FR-GDS-05 | M |
+| FR-GDS-06 | M |
+| FR-GDS-07 | M |
+| FR-GDS-08 | M |
+| FR-GDS-09 | M |
+| FR-GDS-10 | C |
+| FR-GDS-11 | M |
+| FR-GDS-12 | M |
+| FR-GDS-13 | M |
+| FR-GDS-14 | M |
+| FR-KEN-01 | M |
+| FR-KEN-02 | M |
+| FR-KEN-03 | M |
+| FR-KEN-04 | M |
+| FR-KEN-05 | M |
+| FR-KEN-06 | S |
+| FR-KEN-07 | S |
+| FR-KEN-08 | M |
+| FR-KEN-09 | M |
+| FR-FBK-01 | M |
+| FR-FBK-02 | S |
+| FR-OPD-01 | M |
+| FR-OPD-02 | M |
+| FR-OPD-03 | M |
+| FR-OPD-04 | M |
+| FR-LER-01 | M |
+| FR-LER-02 | M |
+| FR-LER-03 | M |
+| FR-LER-04 | M |
+| FR-LER-05 | M |
+| FR-LER-06 | C |
+| FR-INH-01 | M |
+| FR-INH-02 | M |
+| FR-INH-03 | S |
+| FR-PRV-01 | M |
+| FR-PRV-02 | M |
+| FR-PRV-03 | M |
+| FR-PRV-04 | M |
+| FR-PRV-05 | M |
+| FR-MAIL-01 | M |
+| FR-MAIL-02 | M |
+| FR-MAIL-03 | M |
+| FR-MAIL-04 | M |
+| NFR-PRF-01 |  |
+| NFR-PRF-02 |  |
+| NFR-PRF-03 |  |
+| NFR-PRF-04 |  |
+| NFR-PRF-05 |  |
+| NFR-PRF-06 |  |
+| NFR-BES-01 |  |
+| NFR-BES-02 |  |
+| NFR-BES-03 |  |
+| NFR-BES-04 |  |
+| NFR-BES-05 |  |
+| NFR-GBR-01 |  |
+| NFR-GBR-02 |  |
+| NFR-GBR-03 |  |
+| NFR-GBR-04 |  |
+| NFR-GBR-05 |  |
+| NFR-GBR-06 |  |
+| NFR-ONH-01 |  |
+| NFR-ONH-02 |  |
+| NFR-ONH-03 |  |
+| NFR-ONH-04 |  |
+| NFR-ONH-05 |  |
+| NFR-ONH-06 |  |
+| NFR-PRV-01 |  |
+| NFR-PRV-02 |  |
+| NFR-PRV-03 |  |
+| NFR-PRV-04 |  |
+| NFR-PRV-05 |  |
+| NFR-KOS-01 |  |
+| NFR-KOS-02 |  |
+| NFR-KOS-03 |  |
+| SEC-AUT-01 |  |
+| SEC-AUT-02 |  |
+| SEC-AUT-03 |  |
+| SEC-AUT-04 |  |
+| SEC-AUT-05 |  |
+| SEC-AUT-09 |  |
+| SEC-AUT-10 |  |
+| SEC-AUT-11 |  |
+| SEC-AUT-12 |  |
+| SEC-AUT-06 |  |
+| SEC-AUT-07 |  |
+| SEC-AUT-08 |  |
+| SEC-SES-01 |  |
+| SEC-SES-02 |  |
+| SEC-SES-03 |  |
+| SEC-SES-04 |  |
+| SEC-SES-05 |  |
+| SEC-TOE-01 |  |
+| SEC-TOE-02 |  |
+| SEC-TOE-03 |  |
+| SEC-TOE-04 |  |
+| SEC-TOE-05 |  |
+| SEC-INV-01 |  |
+| SEC-INV-02 |  |
+| SEC-INV-03 |  |
+| SEC-INV-04 |  |
+| SEC-INV-05 |  |
+| SEC-INV-06 |  |
+| SEC-HDR-01 |  |
+| SEC-HDR-02 |  |
+| SEC-HDR-03 |  |
+| SEC-HDR-04 |  |
+| SEC-HDR-05 |  |
+| SEC-GDS-01 |  |
+| SEC-GDS-02 |  |
+| SEC-GDS-03 |  |
+| SEC-GDS-04 |  |
+| SEC-GDS-05 |  |
+| SEC-KEN-01 |  |
+| SEC-KEN-02 |  |
+| SEC-KEN-03 |  |
+| SEC-KEN-04 |  |
+| SEC-SRV-01 |  |
+| SEC-SRV-02 |  |
+| SEC-SRV-03 |  |
+| SEC-EXT-01 |  |
+| SEC-EXT-02 |  |
+| SEC-EXT-03 |  |
+| SEC-LOG-01 |  |
+| SEC-LOG-02 |  |
+| SEC-LOG-03 |  |
+| SEC-LOG-04 |  |
+| SEC-DAT-01 |  |
+| SEC-DAT-02 |  |
+| SEC-DAT-03 |  |
+| SEC-DAT-04 |  |
+| SEC-DAT-05 |  |
+| SEC-KET-01 |  |
+| SEC-KET-02 |  |
+| SEC-KET-03 |  |
+| SEC-KET-04 |  |
+| KWA-01 |  |
+| KWA-02 |  |
+| KWA-03 |  |
+| KWA-04 |  |
+| KWA-05 |  |
+| KWA-06 |  |
+| KWA-08 |  |
+| KWA-09 |  |
+| KWA-10 |  |
+| KWA-11 |  |
+| KWA-12 |  |
+| KWA-14 |  |
+
+## Gedekt
+
+| Eis | Prio | Uitkomst | Tests |
+| --- | --- | --- | --- |
+| FR-OPN-04 | M | ✅ | `app/kern/tests/test_gezond.py::test_gezond_geeft_ok_als_database_werkt` (passed)<br>`app/kern/tests/test_gezond.py::test_gezond_geeft_503_als_database_weg_is` (passed)<br>`app/kern/tests/test_gezond.py::test_gezond_weigert_post` (passed) |
+| FR-INH-04 | M | ✅ | `scripts/tests/test_vertaalcontrole.py::test_template_met_vaste_tekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_template_met_vertaalde_tekst_is_goed` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_vaste_gebruikerstekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_gettext_is_goed` (passed) |
+| KWA-07 |  | ✅ | `scripts/tests/test_eisen.py::test_lees_eisen_met_en_zonder_prioriteit` (passed)<br>`scripts/tests/test_eisen.py::test_overzicht_noemt_ongedekt_rood_en_onbekend` (passed) |
+| KWA-13 |  | ✅ | `scripts/tests/test_vertaalcontrole.py::test_template_met_vaste_tekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_template_met_vertaalde_tekst_is_goed` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_vaste_gebruikerstekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_gettext_is_goed` (passed) |
