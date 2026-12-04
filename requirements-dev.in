@@ -12,3 +12,5 @@ bandit
 pip-audit
 pip-licenses
 pip-tools
+pytest-playwright
+axe-playwright-python

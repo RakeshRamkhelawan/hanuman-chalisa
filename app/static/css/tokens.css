@@ -1,0 +1,55 @@
+/* Ontwerptokens uit E8 (richting A · Tempelboekje). Alleen hier staan kleurcodes (STD-12). */
+:root {
+  /* E8 §1 Kleuren */
+  --kleur-saffraan-diep: #B4380F;
+  --kleur-saffraan: #E89A2C;
+  --kleur-goud: #B7791F;
+  --kleur-goud-lijn: #D6A84A;
+  --kleur-goud-licht: #F2C14E;
+  --kleur-goud-zacht: #F7E7C4;
+  --kleur-creme: #FBF3E4;
+  --kleur-kaart: #FFFAF0;
+  --kleur-rand: #E4CFA6;
+  --kleur-scheiding: #EBDDBF;
+  --kleur-info: #F3E6CC;
+  --kleur-tekst: #2B1D14;
+  --kleur-tekst-zacht: #5C4535;
+  --kleur-tekst-midden: #4A3527;
+  --kleur-indigo: #1E2A78;
+  --kleur-indigo-hover: #121A55;
+  --kleur-invoerrand: #8C7656;
+  --kleur-fout: #9A2E0A;
+  --kleur-goed-vlak: #E3EEDB;
+  --kleur-goed-tekst: #2F5A1E;
+  --kleur-let-op-vlak: #FBE3D3;
+  --kleur-let-op-tekst: #8A2A08;
+  --kleur-nieuw-vlak: #E6E8F5;
+  --kleur-op-saffraan: #FBF3E4;
+
+  /* E8 §2 Typografie */
+  --letter-kop: "Cormorant Garamond", Georgia, serif;
+  --letter-tekst: "Source Serif 4", Georgia, serif;
+  --letter-devanagari: "Noto Serif Devanagari", serif;
+
+  /* E8 §3 Ruimte, vormen en maten */
+  --ruimte-1: 4px;
+  --ruimte-2: 8px;
+  --ruimte-3: 12px;
+  --ruimte-4: 16px;
+  --ruimte-5: 20px;
+  --ruimte-6: 24px;
+  --ruimte-7: 32px;
+  --afronding-kaart: 14px;
+  --afronding-knop: 12px;
+  --afronding-invoer: 10px;
+  --afronding-chip: 22px;
+  --afronding-badge: 12px;
+  --aanraakdoel: 44px;
+  --knop-hoogte: 52px;
+  --leesbreedte: 680px;
+  --breedte-leraar: 1040px;
+  --schaduw-boekrand: 0 2px 0 var(--kleur-rand);
+
+  /* E8 §6 Gedrag */
+  --overgang: 200ms;
+}
