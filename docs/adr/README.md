@@ -27,3 +27,4 @@ Elk technisch besluit voor hanumanchalisa.nl, met het waarom. Zie [0001](0001-we
 | 0021 | [Taal: Nederlands, voorbereid op Engels](0021-taal-en-vertaling.md) | Geaccepteerd |
 | 0022 | [Versies van Python, Django en PostgreSQL](0022-versiebeleid.md) | Geaccepteerd |
 | 0023 | [Tweestapsverificatie als keuze voor iedereen](0023-tweestapsverificatie-optioneel.md) | Geaccepteerd |
+| 0024 | [Ontwerp: richting A · Tempelboekje](0024-ontwerp-tempelboekje.md) | Geaccepteerd |

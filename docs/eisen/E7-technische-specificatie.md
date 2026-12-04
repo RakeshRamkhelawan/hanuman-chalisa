@@ -1,0 +1,256 @@
+# E7 — Technische specificatie
+
+De technische invulling van E1–E6 en E8, tot op het niveau waarop gebouwd wordt. Waar een exacte versie of instelling pas bij het inrichten vast te stellen is, staat dat erbij met de bouwstap; die wordt dan in dit document bijgewerkt (P06).
+
+## 1. Server en runtime
+
+| Onderdeel | Eis |
+| --- | --- |
+| Server | Bestaande OVH-VPS, naast Kindstem (ADR 0005) |
+| Besturingssysteem | Zoals nu op de server (vast te stellen in de inventarisatie, P07); moet een ondersteunde versie met beveiligingsupdates zijn |
+| Budget voor deze app | App ≤ 512 MB geheugen, database ≤ 512 MB, cron ≤ 128 MB; schijf ≤ 10 GB incl. 7 dagen lokale back-ups |
+| Minimum vrij op de server | Na inrichting nog ≥ 25% geheugen en ≥ 20% schijf vrij; anders eerst overleg met Loes (P07) |
+| Container-runtime | Docker Engine + Docker Compose v2 |
+| Webserver | Caddy (vóór de app; regelt https). Als er al een webserver voor Kindstem draait: beslispunt in P07 |
+| App-server | Gunicorn, 2 werkprocessen × 2 threads (bij 100 studenten ruim voldoende), time-out 60 s (AI-gids 30 s + marge) |
+| Python | 3.13 (ADR 0022) |
+| Database | PostgreSQL 17, eigen container, eigen volume, alleen intern netwerk |
+
+## 2. Docker Compose-opbouw
+
+Per omgeving (`test`, `prod`) een eigen Compose-project in `/srv/hanumanchalisa/<omgeving>/`:
+
+| Dienst | Image | Taak | Netwerk | Volume |
+| --- | --- | --- | --- | --- |
+| `app` | eigen image (Python 3.13-slim, niet-root gebruiker) | Django + Gunicorn | `intern`, `web` | `static` (alleen-lezen voor Caddy) |
+| `db` | postgres:17 (vaste patchversie) | Database | `intern` | `pgdata` |
+| `cron` | zelfde image als `app` | Beheercommando's volgens schema (§10) | `intern` | — |
+
+- Caddy (één voor de hele server) praat via het netwerk `web` met `app`; `db` is nooit op `web`.
+- Containers draaien als niet-root, met alleen-lezen bestandssysteem waar mogelijk, en herstarten automatisch.
+- Gezondheidscheck in Compose op `/gezond`.
+- Image wordt op de server gebouwd vanaf een Git-tag (P10); geen images van derden behalve de officiële basisimages.
+
+## 3. Bibliotheken
+
+Alleen wat nodig is (NFR-ONH-04). Exacte versies en hashes in `requirements.txt` / `requirements-dev.txt` (pip-tools), vastgesteld in bouwstap 3; per bibliotheek in stap 3 controleren: ondersteunt Django 5.2 en Python 3.13, actief onderhouden, toegestane licentie.
+
+**Productie**
+
+| Bibliotheek | Waarvoor | Eis |
+| --- | --- | --- |
+| Django 5.2 LTS | Framework | — |
+| psycopg 3 | PostgreSQL-koppeling | — |
+| gunicorn | App-server | — |
+| argon2-cffi | Wachtwoordhashing Argon2id | SEC-AUT-02 |
+| django-otp (+ qrcode) | Tweestapsverificatie (TOTP) en herstelcodes | FR-ACC-08, SEC-AUT-04 |
+| django-axes (of gelijkwaardig) | Afremmen en blokkeren bij foute inlogpogingen | SEC-AUT-03, SEC-AUT-11 |
+| django-csp (of Django-eigen CSP als beschikbaar) | Content-Security-Policy | SEC-HDR-02 |
+| django-htmx | Herkennen van HTMX-verzoeken in views | E2 §4 |
+| whitenoise | Statische bestanden met cache-headers | NFR-PRF-05 |
+| httpx | Aanroepen van Mistral met time-outs | FR-GDS, SEC-EXT-01 |
+| htmx (JavaScript, zelf gehost) | Interactie | ADR 0018 |
+
+**Ontwikkeling en controle**
+
+pytest, pytest-django, pytest-cov, factory-boy, Playwright + axe-core (routetests en toegankelijkheid), ruff, mypy, django-stubs, djLint, Bandit, pip-audit, pip-licenses, Gitleaks, pip-tools.
+
+**Toegestane licenties:** MIT, BSD, Apache-2.0, PSF, ISC, MPL-2.0, LGPL (als bibliotheek), OFL (lettertypen). Andere: eerst Loes.
+
+## 4. Configuratie (omgevingsvariabelen)
+
+Alles in `.env` op de server (P08); in de repository alleen `.env.example` zonder waarden.
+
+| Variabele | Voorbeeld / betekenis |
+| --- | --- |
+| `DJANGO_SETTINGS_MODULE` | `config.settings.prod` of `config.settings.test` |
+| `DJANGO_SECRET_KEY` | Willekeurig, ≥ 50 tekens, per omgeving anders |
+| `DJANGO_ALLOWED_HOSTS` | `hanumanchalisa.nl,www.hanumanchalisa.nl` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://hanumanchalisa.nl,https://www.hanumanchalisa.nl` |
+| `DATABASE_URL` | Verbinding met de eigen `db`-container |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | Brevo SMTP |
+| `EMAIL_FROM` | `Hanuman Chalisa <info@hanumanchalisa.nl>` |
+| `LERAAR_MELDING_EMAIL` | Adres van Loes voor meldingen |
+| `MISTRAL_API_KEY` | Per omgeving anders |
+| `MISTRAL_BASE_URL` | EU-endpoint (vast te stellen in stap 8 uit de documentatie van Mistral) |
+| `MISTRAL_MODEL` | Mistral Small 4 (exacte modelnaam in stap 8) |
+| `GIDS_DAGLIMIET` | `20` |
+| `GIDS_MAX_VRAAG_TEKENS` | `1000` |
+| `GIDS_TIMEOUT_SECONDEN` | `30` |
+| `DONATIE_URL` | Leeg = geen donatielink (FR-OPN-03) |
+| `BEHEER_PAD` | Niet-standaard pad voor het beheerscherm (SEC-TOE-04) |
+| `ONDERHOUDSMODUS` | `0` of `1` (NFR-BES-05) |
+| `LOG_LEVEL` | `INFO` |
+
+Instellingen in drie lagen: `base.py` (gedeeld), `test.py`, `prod.py`. Ontwikkeling gebruikt `dev.py` met verzonnen waarden.
+
+## 5. Datamodel (velden)
+
+Alle tabellen: `id` (automatisch), `aangemaakt` en `gewijzigd` (tijdstempel, UTC). "→ gebruiker (CASCADE)" = verwijzing die mee verdwijnt bij verwijderen van het account (FR-PRV-02).
+
+**accounts.Gebruiker** (eigen gebruikersmodel, e-mail als inlognaam)
+
+| Veld | Type | Regels |
+| --- | --- | --- |
+| `email` | e-mail, uniek, max. 254 | Kleine letters opgeslagen |
+| `naam` | tekst, max. 80 | Verplicht |
+| `rol` | keuze: student, leraar | Standaard student; alleen via beheercommando op de server te wijzigen (FR-ACC-10) |
+| `email_bevestigd` | datum/tijd, leeg = nee | — |
+| `herkomst` | keuze: sociale media, tempel of satsang, via een bekende, zoekmachine, anders | Verplicht |
+| `leeftijd_bevestigd` | ja/nee | Moet ja zijn |
+| `toestemming_op`, `toestemming_versie` | datum/tijd, tekst | Verplicht (FR-ACC-02) |
+| `gids_toestemming_op` | datum/tijd, leeg = geen | FR-GDS-02 |
+| `laatst_actief` | datum/tijd | Bijgewerkt hooguit eens per uur |
+| `inactief_gewaarschuwd_op` | datum/tijd, leeg | FR-PRV-03 |
+| `geblokkeerd` | ja/nee | FR-LER-04 |
+| `laatst_geopend_vers` | → inhoud.Vers, leeg | FR-PAD-05 |
+| `wachtwoord` | hash (Argon2id) | Django |
+
+**accounts.Token** (bevestigen, herstellen, e-mail wijzigen): gebruiker (CASCADE), soort, hash van token, verloopt_op, gebruikt_op. Alleen de hash wordt opgeslagen (SEC-AUT-06).
+
+**accounts.BekendApparaat** (leraar, FR-ACC-11): gebruiker (CASCADE), hash van apparaatkenmerk, eerst_gezien.
+
+**inhoud.Vers**: `code` (D1, D2, 1–40, SD; uniek), `volgorde` (1–43), `station` (1–6), `devanagari`, `transliteratie`, `vertaling`, `titel`, `taal` (nu `nl`, ADR 0021).
+
+**inhoud.Laag**: vers (→ Vers), `soort` (klank, woord, verhaal, stemmen, binnenkant, stilte), `tekst` (Markdown, beperkt: alinea's, nadruk, lijst), `bronnen`, `taal`. Uniek: vers + soort + taal.
+
+**inhoud.Woord**: `woord`, `devanagari` (leeg), `betekenis`, `verzen` (lijst). **inhoud.Oefenvraag**: station, vraag, opties (lijst van 3–5), juist (index), uitleg.
+
+**leerpad.Voortgang**: gebruiker (CASCADE), vers, laag-soort, `gelezen_op`; uniek per gebruiker + vers + laag. **leerpad.VersAfgerond**: gebruiker (CASCADE), vers, `afgerond_op`.
+
+**reflecties.Reflectie**: gebruiker (CASCADE), vers, `tekst` (max. 5.000), `gedeeld` (standaard nee), `gedeeld_op`.
+
+**oefenen.Resultaat**: gebruiker (CASCADE), oefenvraag, gekozen (index), goed (ja/nee). **oefenen.Leerkaart**: gebruiker (CASCADE), woord, status (ken ik / oefenen).
+
+**reciteren.Logregel**: gebruiker (CASCADE), datum, aantal (1–1.008), notitie (max. 500).
+
+**gids.Gesprek**: gebruiker (CASCADE), vers. **gids.Bericht**: gesprek (CASCADE), rol (student/gids), tekst, tokens_in, tokens_uit, model. **gids.Dagteller**: gebruiker (CASCADE), datum, aantal; uniek per gebruiker + datum.
+
+**begeleiding.Opdracht**: student (CASCADE), vers of station, toelichting, streefdatum, afgerond_op, gelezen_op. **begeleiding.Reactie**: reflectie (CASCADE) of opdracht (CASCADE), tekst, gelezen_op. **begeleiding.Notitie**: student (CASCADE), tekst.
+
+**feedback.Feedback**: gebruiker (CASCADE), vers (leeg = algemeen), tekst (max. 2.000), status (nieuw/verwerkt/niet verwerkt), notitie_leraar.
+
+**privacy.Verwijderd**: willekeurig intern kenmerk, verwijderd_op (geen persoonsgegevens; FR-PRV-05).
+
+**meldingen.Uitgaand**: aan (e-mail), sjabloon, context (alleen ID's, geen inhoud), pogingen, verstuurd_op, laatste_fout. Wordt na versturen 30 dagen bewaard.
+
+**kern.Beveiligingslog**: tijd, gebeurtenis, gebruiker-ID (leeg), IP (ingekort), extra (zonder geheimen of inhoud); 90 dagen (SEC-LOG).
+
+Indexen op alle verwijzingen en op (gebruiker, vers) waar opgevraagd. Database-beperkingen (`CHECK`, `UNIQUE`) waar hierboven "uniek" of een bereik staat.
+
+## 6. Routes en rechten
+
+| Pad | Scherm / actie | Rechten | HTMX |
+| --- | --- | --- | --- |
+| `/` | Welkom | iedereen | — |
+| `/aanmelden/`, `/bevestig/<token>/` | Aanmelden, e-mail bevestigen | niet ingelogd | — |
+| `/inloggen/`, `/uitloggen/`, `/inloggen/code/` | In-/uitloggen, tweede stap | — | — |
+| `/wachtwoord/vergeten/`, `/wachtwoord/nieuw/<token>/` | Herstel | niet ingelogd | — |
+| `/pad/` | Mijn pad | student, bevestigd | — |
+| `/pad/station/<1–6>/` | Station | student | — |
+| `/vers/<code>/` | Versscherm | student | — |
+| `/vers/<code>/laag/<soort>/` | Laag openen + als gelezen opslaan | student | deel: laaginhoud + chips |
+| `/vers/<code>/afgerond/` | Vers afronden | student, POST | deel |
+| `/vers/<code>/reflectie/` | Reflectie opslaan | student, POST | deel: lijst |
+| `/reflecties/`, `/reflecties/<id>/…` | Overzicht, wijzigen, delen, verwijderen | eigenaar | deel: kaart |
+| `/vers/<code>/gids/` | Gids-gesprek, vraag stellen | student, toestemming gids | deel: nieuw bericht |
+| `/oefenen/station/<n>/` | Oefenen | student | deel: vraag/uitleg |
+| `/woordenlijst/`, `/woordenlijst/kaarten/` | Woordenlijst, leerkaarten | student | deel: kaart |
+| `/reciteren/` | Reciteren + logboek | student | deel: logboek |
+| `/berichten/` | Opdrachten en reacties | student | — |
+| `/feedback/` | Feedback geven | student, POST | deel |
+| `/account/…` | Gegevens, wachtwoord, e-mail, tweestapsverificatie, gids-toestemming, downloaden, verwijderen | eigenaar; wijzigingen met wachtwoord | — |
+| `/leraar/` | Overzicht | leraar | — |
+| `/leraar/student/<id>/` | Student-detail | leraar | — |
+| `/leraar/student/<id>/opdracht/`, `/notitie/` | Opdracht, notitie | leraar, POST | deel |
+| `/leraar/reflectie/<id>/reactie/` | Reageren op gedeelde reflectie | leraar | deel |
+| `/leraar/feedback/`, `/leraar/aanmeldingen/` | Feedback, aanmeldingen, blokkeren | leraar | deel |
+| `/<BEHEER_PAD>/` | Django-beheer (inhoud) | leraar + wachtwoordbevestiging | — |
+| `/privacy/`, `/voorwaarden/`, `/toegankelijkheid/` | Openbare teksten | iedereen | — |
+| `/gezond` | Gezondheidscheck | iedereen | — |
+
+- Alle `POST`-acties met CSRF-token; geen wijzigingen via `GET`.
+- `<id>` van reflecties, berichten en studenten in URL's: willekeurig kenmerk (UUID), geen oplopend nummer.
+- "Niet van jou" → 404 (SEC-TOE-02).
+
+## 7. E-mail
+
+| Sjabloon | Aan | Inhoud (nooit reflectie- of gesprekstekst) |
+| --- | --- | --- |
+| `bevestigen` | Student | Link (24 u) |
+| `wachtwoord_herstel` | Student | Link (1 u) |
+| `email_wijzigen` | Nieuw adres; melding aan oud adres | Link / melding |
+| `reactie_leraar`, `nieuwe_opdracht` | Student | "Je hebt een reactie/opdracht" + link |
+| `reflectie_gedeeld`, `nieuwe_feedback` | Loes | Naam student + link |
+| `nieuw_apparaat` | Loes | Tijd en soort browser/apparaat, link om wachtwoord te wijzigen (geen locatiebepaling) |
+| `inactief_waarschuwing` | Student | Na 12 maanden; nog 1 maand |
+| `account_verwijderd` | Student | Bevestiging |
+
+Via de wachtrij (`meldingen.Uitgaand`), verstuurd door cron elke minuut, max. 5 pogingen met oplopende wachttijd. Platte tekst + eenvoudige HTML in de huisstijl (E8). Alle teksten via vertaalbestanden.
+
+## 8. AI-gids (Mistral)
+
+| Onderdeel | Specificatie |
+| --- | --- |
+| Aanroep | Chat-completion via httpx naar `MISTRAL_BASE_URL`, model `MISTRAL_MODEL` |
+| Meegestuurd | 1) vaste systeemopdracht (`app/gids/opdracht.md`, met versie); 2) de inhoud van dit vers: tekst, transliteratie, vertaling en de zes lagen; 3) de laatste max. 6 berichten van dit gesprek; 4) de nieuwe vraag, duidelijk gemarkeerd als tekst van de student |
+| Niet meegestuurd | Naam, e-mail, ID of andere gegevens van de student (SEC-EXT-03) |
+| Instellingen | Temperatuur laag (0,3); max. ca. 600 tokens antwoord |
+| Time-out en fouten | 30 s; één nieuwe poging bij netwerkfout; daarna nette melding (FR-GDS-09); geen teller opgehoogd bij mislukking |
+| Volgorde | Toestemming → daglimiet → lengte → aanroep → opslaan → teller +1 |
+| Uitvoer | Platte tekst, ontdaan van HTML; Markdown alleen alinea's en nadruk |
+| Gebruik | Tokens per bericht opgeslagen; maandtotaal en kosten in leraarsoverzicht |
+| Evaluatie | 20 vaste vragen (P16) als test in stap 8; in `make check` met een nep-Mistral (geen echte aanroepen in tests) |
+
+## 9. Logging en bewaking
+
+- Logformaat: één regel JSON per gebeurtenis (tijd, niveau, module, gebeurtenis, gebruiker-ID, verzoek-ID); geen persoonsgegevens of inhoud (NFR-PRV-02).
+- Applicatielog via Docker naar bestand met rotatie; 90 dagen bewaard.
+- Beveiligingsgebeurtenissen ook in `kern.Beveiligingslog` (SEC-LOG-01), zichtbaar voor de leraar.
+- Fouten van niveau ERROR: e-mail aan Loes, max. één per soort per uur.
+- `/gezond` controleert: app draait, database bereikbaar. Externe uptime-dienst (P12) controleert elke 5 minuten.
+
+## 10. Achtergrondtaken (cron)
+
+| Taak | Wanneer | Commando |
+| --- | --- | --- |
+| Mailwachtrij versturen | elke minuut | `manage.py verstuur_mail` |
+| Verlopen tokens opruimen | dagelijks 02:00 | `manage.py ruim_tokens_op` |
+| Inactieve accounts waarschuwen / verwijderen | dagelijks 02:30 | `manage.py inactieve_accounts` |
+| Oude logs en verstuurde mails opruimen | dagelijks 03:00 | `manage.py ruim_logs_op` |
+| Database-back-up | dagelijks 03:30 | back-upscript (P11) |
+| Schijfruimte controleren | dagelijks 04:00 | script (P12) |
+
+Elke taak logt start, einde en resultaat; een mislukte taak geeft een ERROR (e-mail aan Loes).
+
+## 11. Beveiligingsinstellingen Django (productie)
+
+`DEBUG=False`; `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS` (≥ 1 jaar, met subdomeinen), `SECURE_PROXY_SSL_HEADER` (achter Caddy), `SESSION_COOKIE_SECURE`, `SESSION_COOKIE_HTTPONLY`, `SESSION_COOKIE_SAMESITE="Lax"`, `CSRF_COOKIE_SECURE`, `X_FRAME_OPTIONS="DENY"`, `SECURE_REFERRER_POLICY="strict-origin-when-cross-origin"`, `SECURE_CROSS_ORIGIN_OPENER_POLICY="same-origin"`, `PASSWORD_HASHERS` met Argon2 eerst, wachtwoordvalidatie (min. 12, 16 voor leraar; lijst met veelgebruikte wachtwoorden, lokaal, geen externe dienst), sessieduur volgens SEC-SES. CSP volgens SEC-HDR-02. `manage.py check --deploy` schoon (KWA-11).
+
+## 12. Testinfrastructuur
+
+| Onderdeel | Specificatie |
+| --- | --- |
+| Testdatabase | PostgreSQL (zelfde versie als productie), nooit SQLite |
+| Testgegevens | factory-boy; vaste testinhoud (enkele verzen) voor snelle tests; volledige skill-import in één aparte test |
+| Externe diensten | Mail naar Django-testpostvak; Mistral via een nep-dienst in tests |
+| Browser-tests | Playwright (Chromium) voor routetests en axe-core |
+| Belastingtest | Eenvoudig script met 20 gelijktijdige gebruikers op test (NFR-PRF-04), vóór livegang |
+| Markering eisen | `@pytest.mark.eis(...)` → `make eisen` (E6) |
+| Commando's | `make check` (alles, P03), `make test` (alleen tests), `make eisen` (dekking) |
+
+## 13. Repository-indeling
+
+```
+app/                 Django-project
+  config/            instellingen (base, dev, test, prod), urls, wsgi
+  accounts/ inhoud/ leerpad/ reflecties/ oefenen/ reciteren/
+  gids/ begeleiding/ feedback/ privacy/ meldingen/ kern/
+  templates/         basissjabloon, includes, per app
+  static/            css/tokens.css, css/…, js/htmx.min.js, js/…, fonts/, svg/
+  locale/nl/         vertaalbestanden
+deploy/              Dockerfile, compose.test.yml, compose.prod.yml, Caddy-fragment, cron, back-upscript
+docs/                blauwdruk, eisen, adr, procedures
+skill/               leerinhoud
+Makefile, pyproject.toml, requirements*.txt, .env.example, CHANGELOG.md
+```

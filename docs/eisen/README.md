@@ -10,6 +10,8 @@ Alle eisen aan hanumanchalisa.nl versie 1, op elkaar afgestemd en genummerd. Sam
 | [E4 Beveiliging](E4-beveiliging.md) | OWASP ASVS 5.0 niveau 2, vertaald naar deze app | SEC-… (ADR 0020) |
 | [E5 Codekwaliteit](E5-codekwaliteit.md) | Automatische normen en afspraken | KWA-…, STD-… |
 | [E6 Traceerbaarheid](E6-traceerbaarheid.md) | Koppeling eis → bouwstap → test | — |
+| [E7 Technische specificatie](E7-technische-specificatie.md) | Server, Docker, bibliotheken, configuratie, datamodel op veldniveau, routes, e-mail, AI-gids, logging, cron, beveiligingsinstellingen, testinfrastructuur | — |
+| [E8 Ontwerpsysteem](E8-ontwerpsysteem.md) | Kleuren, typografie, maten, ornamenten en componenten van richting A · Tempelboekje | — (ADR 0024) |
 
 ## Uitgangspunten
 
