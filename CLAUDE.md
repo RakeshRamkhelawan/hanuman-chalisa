@@ -25,6 +25,6 @@ De issues op GitHub zijn de opdrachten; de mijlpalen zijn de bouwstappen uit de 
 - **Verwijderen of overschrijven** op de server (bestanden, database, containers) gebeurt pas na uitdrukkelijk akkoord van Loes in de chat, en altijd met eerst een database-back-up.
 - **De server is voor de draaiende app.** Ontwikkelen gebeurt in deze repository; op de server wordt alleen uitgerold volgens P10.
 - **Geheimen staan alleen in `.env` op de server.** Wachtwoorden, sleutels en tokens komen niet in de repository, in commits of in de chat; Loes zet ze daar zelf neer (P08).
-- **`main` bevat alleen wat Loes heeft goedgekeurd.** Werk op een eigen tak (P02) en voeg samen na haar akkoord.
+- **`main` bevat alleen wat Loes heeft goedgekeurd.** Werk op een eigen tak (P02); werk komt in `main` via een pull request na haar akkoord. De hook in `.githooks/pre-push` weigert elke push naar `main`; zet hem in een nieuwe kloon aan met `git config core.hooksPath .githooks`.
 - **Testen met testgegevens.** Echte gebruikersgegevens blijven op de server: reflecties kunnen iets zeggen over iemands geloof (AVG).
 - **Versteksten komen uit `skill/references/tekst.md`.** Commentaren van anderen staan er in eigen woorden met bron; beschermde vertalingen worden niet letterlijk overgenomen.
