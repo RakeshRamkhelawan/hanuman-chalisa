@@ -92,4 +92,4 @@ Er is nog geen gebruiker `hanuman` en geen map `/srv/hanumanchalisa/`. Beide kom
    3. ufw gaat aan, met alle poorten die nu open staan (22, 80, 443, 2222, 25, 465, 587, 993).
 
    Inloggen op de websites, de mail en Forgejo blijft zoals het is. De noodingang is de console in het OVH-paneel.
-3. **Back-ups van OVH:** heb je bij OVH back-ups of snapshots van de hele server aangezet?
+3. ~~**Back-ups van OVH**~~: Loes weet niet van back-ups of snapshots bij OVH (4 december 2026). We gaan ervan uit dat er geen zijn. Voor deze app regelen P11 en #16 dagelijkse database-back-ups, met een kopie buiten de server (beslispunt #3). Of Kindstem en de server als geheel een back-up krijgen, beslist Loes los van deze app; dat kan bijvoorbeeld met de back-upoptie in het OVH-paneel.
