@@ -7,7 +7,10 @@ requires-python = ">=3.13,<3.14"
 DJANGO_SETTINGS_MODULE = "config.settings.dev"
 pythonpath = ["app", "."]
 testpaths = ["app", "scripts"]
-markers = ["eis(*nummers): koppelt een test aan eisen (E6)"]
+markers = [
+    "eis(*nummers): koppelt een test aan eisen (E6)",
+    "browser: test in een echte browser (Playwright, axe-core); draait in make toegankelijkheid",
+]
 
 [tool.ruff]
 target-version = "py313"

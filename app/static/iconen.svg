@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Eigen lijnpictogrammen (E8 §4): 24 × 24, lijndikte 1,8, kleur via currentColor. -->
+  <symbol id="pad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="6" cy="19" r="2"/>
+    <circle cx="18" cy="5" r="2"/>
+    <path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16"/>
+  </symbol>
+  <symbol id="reflectie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 4h10a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/>
+    <path d="M9 8h4M9 12h4"/>
+    <path d="M20 8l-3 3"/>
+  </symbol>
+  <symbol id="reciteren" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="3" width="6" height="11" rx="3"/>
+    <path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/>
+  </symbol>
+  <symbol id="account" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="8" r="4"/>
+    <path d="M4 21a8 8 0 0 1 16 0"/>
+  </symbol>
+  <symbol id="gids" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 5h16v11H10l-5 4v-4H4z"/>
+    <path d="M8 9h8M8 12h5"/>
+  </symbol>
+  <symbol id="slot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="5" y="11" width="14" height="10" rx="2"/>
+    <path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+  </symbol>
+  <symbol id="vinkje" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12.5l4.5 4.5L19 7"/>
+  </symbol>
+  <symbol id="info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 11v6M12 7.5v.5"/>
+  </symbol>
+  <symbol id="waarschuwing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3.5l9.5 16.5h-19z"/>
+    <path d="M12 10v4.5M12 17.5v.5"/>
+  </symbol>
+  <symbol id="pijl-terug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19 12H5M11 6l-6 6 6 6"/>
+  </symbol>
+  <symbol id="pijl-verder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12h14M13 6l6 6-6 6"/>
+  </symbol>
+  <symbol id="versturen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>
+  </symbol>
+  <symbol id="lotus" viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 4c3 4 3 10 0 15-3-5-3-11 0-15z"/>
+    <path d="M20 19c-2-5-6-8-11-8 0 5 4 8 11 8z"/>
+    <path d="M20 19c2-5 6-8 11-8 0 5-4 8-11 8z"/>
+    <path d="M4 21h32"/>
+  </symbol>
+  <symbol id="stralenkrans" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="2">
+    <circle cx="100" cy="100" r="34"/>
+    <circle cx="100" cy="100" r="52"/>
+    <circle cx="100" cy="100" r="70" stroke-dasharray="2 6"/>
+    <path d="M100 4v22M100 174v22M4 100h22M174 100h22M32 32l16 16M152 152l16 16M168 32l-16 16M48 152l-16 16M63 11l6 20M131 169l6 20M11 137l20-6M169 69l20-6M137 11l-6 20M69 169l-6 20M11 63l20 6M169 131l20 6"/>
+  </symbol>
+</svg>

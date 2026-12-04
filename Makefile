@@ -8,9 +8,9 @@ PY ?= .venv/bin/python
 endif
 
 .PHONY: check test eisen opmaak foutpatronen typen templates vertaling deploy migraties dekking \
-	bandit lekken licenties geheimen
+	toegankelijkheid bandit lekken licenties geheimen
 
-check: opmaak foutpatronen typen templates vertaling deploy migraties dekking bandit lekken licenties geheimen
+check: opmaak foutpatronen typen templates vertaling deploy migraties dekking toegankelijkheid bandit lekken licenties geheimen
 	@echo make check: alles groen
 
 test:
@@ -34,7 +34,7 @@ TEMPLATEBESTANDEN = $(shell $(PY) -c "import pathlib; print(len(list(pathlib.Pat
 
 templates:  # KWA-06; djLint stopt met een fout als er nog geen enkele template is
 ifeq ($(TEMPLATEBESTANDEN),0)
-	@echo templates: nog geen templates, die komen met issue 11
+	@echo templates: nog geen templates
 else
 	$(PY) -m djlint app --lint
 	$(PY) -m djlint app --check
@@ -55,8 +55,11 @@ deploy:
 migraties:  # KWA-11
 	$(PY) app/manage.py makemigrations --check --dry-run
 
-dekking:  # KWA-07, KWA-14: alle tests en de dekkingsgrens uit pyproject.toml
-	$(PY) -m pytest --cov --cov-report=term
+dekking:  # KWA-07, KWA-14: alle tests behalve de browsertests, met de dekkingsgrens uit pyproject.toml
+	$(PY) -m pytest --cov --cov-report=term -m "not browser"
+
+toegankelijkheid:  # P17, NFR-GBR-03: axe-core, focus, beweging en externe bronnen in Chromium
+	$(PY) -m pytest -m browser -q
 
 bandit:  # KWA-08: geen bevindingen van niveau middel of hoog
 	$(PY) -m bandit -c pyproject.toml -r app scripts conftest.py -ll -q

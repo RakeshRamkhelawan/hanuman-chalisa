@@ -15,7 +15,7 @@ Eén commando in de hoofdmap van de repository, dat in deze volgorde draait en s
 | 4 | Vaste teksten buiten vertaalbestanden (KWA-13) | eigen controle | geen meldingen |
 | 5 | Django-configuratie (KWA-11) | `manage.py check --deploy` (met productie-instellingen) | geen waarschuwingen |
 | 6 | Ontbrekende databasemigraties (KWA-11) | `manage.py makemigrations --check` | niets ontbreekt |
-| 7 | Alle tests, inclusief toegangstests en axe-core (KWA-14) | pytest | 100% geslaagd |
+| 7 | Alle tests, inclusief toegangstests (KWA-14); browsertests met axe-core apart in `make toegankelijkheid` (P17) | pytest, Playwright | 100% geslaagd; axe zonder serious of critical |
 | 8 | Testdekking (KWA-07) | pytest-cov | minstens 80%; rechtenlogica 100% |
 | 9 | Beveiliging in de code (KWA-08) | Bandit | geen bevindingen van niveau middel of hoog |
 | 10 | Bekende lekken in bibliotheken (KWA-09) | pip-audit | geen bekende lekken |
@@ -24,7 +24,7 @@ Eén commando in de hoofdmap van de repository, dat in deze volgorde draait en s
 
 De normen zelf staan in `docs/eisen/E5-codekwaliteit.md`. Daarnaast maakt `make eisen` het dekkingsoverzicht (E6).
 
-De exacte commando's staan in de `Makefile` (#10); de instellingen van de hulpmiddelen in `pyproject.toml` en `.gitleaks.toml`. Versies van de hulpmiddelen staan vast in `requirements-dev.txt`. Zolang er geen templates zijn, slaat `make check` djLint over; de 100%-dekking voor rechtenlogica geldt zodra `kern.rechten` bestaat (stap 4).
+De exacte commando's staan in de `Makefile` (#10); de instellingen van de hulpmiddelen in `pyproject.toml` en `.gitleaks.toml`. Versies van de hulpmiddelen staan vast in `requirements-dev.txt`. De browsertests (marker `browser`) tellen niet mee in de dekking; ze draaien in Chromium, dat je eenmalig installeert met `.venv\Scripts\python -m playwright install chromium`. De 100%-dekking voor rechtenlogica geldt zodra `kern.rechten` bestaat (stap 4).
 
 ## Regels
 

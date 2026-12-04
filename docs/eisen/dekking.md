@@ -2,7 +2,7 @@
 
 Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 
-**4 van 196 eisen hebben een test; 0 daarvan hebben een test die niet slaagt. Niet gedekt: 192.**
+**7 van 196 eisen hebben een test; 0 daarvan hebben een test die niet slaagt. Niet gedekt: 189.**
 
 ## 🔴 Niet gedekt
 
@@ -109,7 +109,6 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | NFR-BES-05 |  |
 | NFR-GBR-01 |  |
 | NFR-GBR-02 |  |
-| NFR-GBR-03 |  |
 | NFR-GBR-04 |  |
 | NFR-GBR-05 |  |
 | NFR-GBR-06 |  |
@@ -121,7 +120,6 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | NFR-ONH-06 |  |
 | NFR-PRV-01 |  |
 | NFR-PRV-02 |  |
-| NFR-PRV-03 |  |
 | NFR-PRV-04 |  |
 | NFR-PRV-05 |  |
 | NFR-KOS-01 |  |
@@ -159,7 +157,6 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | SEC-HDR-02 |  |
 | SEC-HDR-03 |  |
 | SEC-HDR-04 |  |
-| SEC-HDR-05 |  |
 | SEC-GDS-01 |  |
 | SEC-GDS-02 |  |
 | SEC-GDS-03 |  |
@@ -207,5 +204,8 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | --- | --- | --- | --- |
 | FR-OPN-04 | M | ✅ | `app/kern/tests/test_gezond.py::test_gezond_geeft_ok_als_database_werkt` (passed)<br>`app/kern/tests/test_gezond.py::test_gezond_geeft_503_als_database_weg_is` (passed)<br>`app/kern/tests/test_gezond.py::test_gezond_weigert_post` (passed) |
 | FR-INH-04 | M | ✅ | `scripts/tests/test_vertaalcontrole.py::test_template_met_vaste_tekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_template_met_vertaalde_tekst_is_goed` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_vaste_gebruikerstekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_gettext_is_goed` (passed) |
+| NFR-GBR-03 |  | ✅ | `app/kern/tests/test_browser.py::test_axe_vindt_geen_ernstige_fouten[chromium]` (passed)<br>`app/kern/tests/test_browser.py::test_focus_is_zichtbaar[chromium]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_beweging_bij_verminderde_beweging[chromium]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_horizontaal_scrollen[chromium-320]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_horizontaal_scrollen[chromium-375]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_horizontaal_scrollen[chromium-768]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_horizontaal_scrollen[chromium-1280]` (passed) |
+| NFR-PRV-03 |  | ✅ | `app/kern/tests/test_browser.py::test_alles_komt_van_de_eigen_site[chromium]` (passed)<br>`app/kern/tests/test_browser.py::test_eigen_lettertypen_zijn_geladen[chromium]` (passed)<br>`app/kern/tests/test_ontwerp.py::test_geen_externe_bronnen_in_templates_en_statische_bestanden` (passed) |
+| SEC-HDR-05 |  | ✅ | `app/kern/tests/test_browser.py::test_alles_komt_van_de_eigen_site[chromium]` (passed)<br>`app/kern/tests/test_ontwerp.py::test_geen_externe_bronnen_in_templates_en_statische_bestanden` (passed) |
 | KWA-07 |  | ✅ | `scripts/tests/test_eisen.py::test_lees_eisen_met_en_zonder_prioriteit` (passed)<br>`scripts/tests/test_eisen.py::test_overzicht_noemt_ongedekt_rood_en_onbekend` (passed) |
 | KWA-13 |  | ✅ | `scripts/tests/test_vertaalcontrole.py::test_template_met_vaste_tekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_template_met_vertaalde_tekst_is_goed` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_vaste_gebruikerstekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_gettext_is_goed` (passed) |
