@@ -16,6 +16,10 @@
 3. Voortgang van studenten blijft staan; een gewijzigde laag wordt niet opnieuw als "ongelezen" gemarkeerd, tenzij Loes dat wil.
 4. Wijziging komt mee in de maandelijkse export naar de skill.
 
+## Kennis voor de gids
+
+Aanvullende documenten voor de AI-gids (commentaren, essays, eigen lesteksten) gaan via P18 in de map `kennis/`, niet via het beheerscherm.
+
 ## Kwaliteitsregels voor inhoud
 
 - Toon: mystieke diepgang in natuurlijke, toegankelijke taal.

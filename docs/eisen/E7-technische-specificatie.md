@@ -14,7 +14,7 @@ De technische invulling van E1–E6 en E8, tot op het niveau waarop gebouwd word
 | Webserver | Caddy (vóór de app; regelt https). Als er al een webserver voor Kindstem draait: beslispunt in P07 |
 | App-server | Gunicorn, 2 werkprocessen × 2 threads (bij 100 studenten ruim voldoende), time-out 60 s (AI-gids 30 s + marge) |
 | Python | 3.13 (ADR 0022) |
-| Database | PostgreSQL 17, eigen container, eigen volume, alleen intern netwerk |
+| Database | PostgreSQL 17 met de extensie pgvector (officieel pgvector-image of postgres:17 met pgvector), eigen container, eigen volume, alleen intern netwerk |
 | Serverbescherming | fail2ban (of gelijkwaardig) voor SSH en Caddy-logs; snelheidslimieten in Caddy (SEC-SRV) |
 
 ## 2. Docker Compose-opbouw
@@ -24,7 +24,7 @@ Per omgeving (`test`, `prod`) een eigen Compose-project in `/srv/hanumanchalisa/
 | Dienst | Image | Taak | Netwerk | Volume |
 | --- | --- | --- | --- | --- |
 | `app` | eigen image (Python 3.13-slim, niet-root gebruiker) | Django + Gunicorn | `intern`, `web` | `static` (alleen-lezen voor Caddy) |
-| `db` | postgres:17 (vaste patchversie) | Database | `intern` | `pgdata` |
+| `db` | pgvector/pgvector op PostgreSQL 17 (vaste versie) | Database met vectorzoeken | `intern` | `pgdata` |
 | `cron` | zelfde image als `app` | Beheercommando's volgens schema (§10) | `intern` | — |
 
 - Caddy (één voor de hele server) praat via het netwerk `web` met `app`; `db` is nooit op `web`.
@@ -50,6 +50,8 @@ Alleen wat nodig is (NFR-ONH-04). Exacte versies en hashes in `requirements.txt`
 | django-htmx | Herkennen van HTMX-verzoeken in views | E2 §4 |
 | whitenoise | Statische bestanden met cache-headers | NFR-PRF-05 |
 | httpx | Aanroepen van Mistral met time-outs | FR-GDS, SEC-EXT-01 |
+| pgvector (Python) | Vectorveld en zoeken in Django | FR-KEN, ADR 0027 |
+| PyYAML | Kop van kennisdocumenten lezen | FR-KEN-01 |
 | htmx (JavaScript, zelf gehost) | Interactie | ADR 0018 |
 
 **Ontwikkeling en controle**
@@ -82,6 +84,9 @@ Alles in `.env` op de server (P08); in de repository alleen `.env.example` zonde
 | `GIDS_NIEUW_DAGLIMIET`, `GIDS_NIEUW_DAGEN` | `5`, `3` |
 | `GIDS_SCHORS_NA`, `GIDS_SCHORS_UREN` | `3` geweigerde vragen binnen 24 u, `24` uur |
 | `MODERATIE_MODEL` | Mistral Moderation (exacte naam in stap 8) |
+| `EMBED_MODEL` | Mistral Embed (`mistral-embed`, 1024 dimensies; bevestigen in stap 5) |
+| `KENNIS_TOP_N` | `6` blokken per vraag |
+| `KENNIS_BLOK_TOKENS`, `KENNIS_OVERLAP_TOKENS` | `600`, `80` |
 | `AANMELD_MAX_PER_UUR_PER_IP` | `5` |
 | `DONATIE_URL` | Leeg = geen donatielink (FR-OPN-03) |
 | `BEHEER_PAD` | Niet-standaard pad voor het beheerscherm (SEC-TOE-04) |
@@ -133,6 +138,8 @@ Alle tabellen: `id` (automatisch), `aangemaakt` en `gewijzigd` (tijdstempel, UTC
 **gids.Gesprek**: gebruiker (CASCADE), vers. **gids.Bericht**: gesprek (CASCADE), rol (student/gids), tekst, tokens_in, tokens_uit, model, geweigerd (leeg of categorie). **gids.Dagteller**: gebruiker (CASCADE, leeg = totaal), datum, aantal; uniek per gebruiker + datum. **gids.Schorsing**: gebruiker (CASCADE), tot, aantal_geweigerd, categorieën (alleen soorten, geen tekst).
 
 **begeleiding.Opdracht**: student (CASCADE), vers of station, toelichting, streefdatum, afgerond_op, gelezen_op. **begeleiding.Reactie**: reflectie (CASCADE) of opdracht (CASCADE), tekst, gelezen_op. **begeleiding.Notitie**: student (CASCADE), tekst.
+
+**kennis.Document**: `pad` (uniek, relatief aan `kennis/`), titel, bron, auteur_traditie, soort, licentie (keuze uit FR-KEN-08), status (concept/goedgekeurd/ingetrokken), goedgekeurd_door, goedgekeurd_op, inhoud_hash, geimporteerd_op. **kennis.Blok**: document (CASCADE), volgnummer, tekst, tokens, `embedding` vector(1024) met HNSW-index (cosine). **kennis.Koppeling**: blok (CASCADE), soort (vers/persoon/episode/thema), waarde; index op (soort, waarde).
 
 **feedback.Feedback**: gebruiker (CASCADE), vers (leeg = algemeen), tekst (max. 2.000), status (nieuw/verwerkt/niet verwerkt), notitie_leraar.
 
@@ -205,6 +212,7 @@ Via de wachtrij (`meldingen.Uitgaand`), verstuurd door cron elke minuut, max. 5 
 | Instellingen | Temperatuur laag (0,3); max. ca. 600 tokens antwoord |
 | Time-out en fouten | 30 s; één nieuwe poging bij netwerkfout; daarna nette melding (FR-GDS-09); geen teller opgehoogd bij mislukking |
 | Volgorde | Volgens SEC-GDS-01: toestemming → schorsing → limieten (student, nieuw account, totaal) → lengte → moderatie vraag → hoofdmodel → moderatie antwoord → opslaan → tellers +1 |
+| Kennis zoeken | Vraag → vector (Mistral Embed) → top `KENNIS_TOP_N` blokken uit goedgekeurde documenten (cosine), blokken gekoppeld aan het huidige vers eerst; meegestuurd als gemarkeerd bronmateriaal met titel en auteur (SEC-KEN-01); bronnen onder het antwoord (FR-KEN-05) |
 | Moderatie | Mistral Moderation op vraag en antwoord; afgekeurd → vriendelijke weigering, categorie opgeslagen; moderatie onbereikbaar → geen aanroep hoofdmodel (SEC-GDS-02) |
 | Onderwerp | Systeemopdracht beperkt de gids tot de Chalisa; vriendelijke vaste weigertekst voor andere verzoeken (FR-GDS-11) |
 | Uitvoer | Platte tekst, ontdaan van HTML; Markdown alleen alinea's en nadruk |
@@ -260,6 +268,7 @@ app/                 Django-project
   locale/nl/         vertaalbestanden
 deploy/              Dockerfile, compose.test.yml, compose.prod.yml, Caddy-fragment, cron, back-upscript
 docs/                blauwdruk, eisen, adr, procedures
-skill/               leerinhoud
+skill/               leerinhoud (bron voor vers en lagen)
+kennis/              kennisdocumenten voor de gids (Markdown met kop; P18)
 Makefile, pyproject.toml, requirements*.txt, .env.example, CHANGELOG.md
 ```

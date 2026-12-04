@@ -29,3 +29,4 @@ Elk technisch besluit voor hanumanchalisa.nl, met het waarom. Zie [0001](0001-we
 | 0023 | [Tweestapsverificatie als keuze voor iedereen](0023-tweestapsverificatie-optioneel.md) | Geaccepteerd |
 | 0024 | [Ontwerp: richting A · Tempelboekje](0024-ontwerp-tempelboekje.md) | Geaccepteerd |
 | 0025 | [Bescherming tegen aanvallen en misbruik van de gids](0025-misbruik-en-aanvallen.md) | Geaccepteerd |
+| 0027 | [Kennisbank voor de gids met zoeken op betekenis (pgvector)](0027-kennisbank-pgvector.md) | Geaccepteerd |

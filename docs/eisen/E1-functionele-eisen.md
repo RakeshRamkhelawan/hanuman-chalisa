@@ -109,6 +109,20 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 | FR-GDS-13 | Limiet voor alle studenten samen (start 500 vragen per dag) en een lagere limiet voor nieuwe accounts (start 5 per dag in de eerste 3 dagen) | M | Boven de limiet geweigerd met nette melding |
 | FR-GDS-14 | Signalering zonder meelezen: na 3 geweigerde vragen binnen 24 uur wordt de gids voor dat account 24 uur uitgeschakeld en krijgt de leraar een melding met alleen soort en aantal, nooit de tekst | M | Melding bevat geen vraagtekst; gids na 24 uur weer beschikbaar |
 
+## KEN — Kennisbank voor de gids (ADR 0027)
+
+| Nr | Eis | Prio | Toetsbaar als |
+| --- | --- | --- | --- |
+| FR-KEN-01 | Kennisdocumenten staan als Markdown in de map `kennis/` van de repository, met een verplichte kop: titel, bron, auteur of traditie, soort, licentie, gekoppelde verzen, thema's, status, goedgekeurd door/op | M | Document zonder volledige kop wordt niet ingelezen (melding) |
+| FR-KEN-02 | Alleen documenten met status `goedgekeurd` worden door de gids gebruikt | M | Document met status `concept` komt nooit in een antwoord |
+| FR-KEN-03 | Importcommando knipt documenten in blokken, maakt vectoren met Mistral Embed en slaat ze op in PostgreSQL (pgvector); herhaalbaar: gewijzigde of verwijderde documenten worden bijgewerkt of verwijderd | M | Twee keer importeren verandert niets; gewijzigd document → alleen dat document opnieuw |
+| FR-KEN-04 | Bij een gidsvraag zoekt de app de best passende blokken op betekenis (start: 6), met voorrang voor blokken gekoppeld aan het huidige vers, en stuurt die mee naast de inhoud van het vers | M | Test: vraag over een thema elders in de kennisbank vindt het juiste blok |
+| FR-KEN-05 | De gids noemt bij zijn antwoord de bron (titel en auteur/traditie) van de gebruikte blokken | M | Bronregel onder elk antwoord |
+| FR-KEN-06 | Verbanden: blokken zijn gekoppeld aan verzen, personen, episodes en thema's uit de kop; zoeken kan daarop filteren | S | Filter op vers geeft alleen gekoppelde blokken |
+| FR-KEN-07 | De leraar ziet een overzicht van de kennisbank: documenten, status, licentie, aantal blokken, laatste import | S | Overzicht klopt met de map |
+| FR-KEN-08 | Licentie verplicht en beperkt tot: eigen tekst, samenvatting in eigen woorden met bronvermelding, publiek domein (vóór 1929), of met schriftelijke toestemming | M | Document met andere licentie wordt niet ingelezen |
+| FR-KEN-09 | De bestaande skill (`skill/`) is de eerste inhoud van de kennisbank | M | Alle referentiebestanden van de skill ingelezen |
+
 ## FBK — Feedback
 
 | Nr | Eis | Prio | Toetsbaar als |

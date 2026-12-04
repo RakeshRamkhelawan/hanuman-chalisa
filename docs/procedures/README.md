@@ -33,6 +33,7 @@ Hoe we elke handeling uitvoeren. De blauwdruk zegt **wat** we bouwen, de ADR's *
 | P15 | [Inhoudsbeheer](P15-inhoudsbeheer.md) | Bij elke inhoudswijziging; feedback maandelijks |
 | P16 | [Beheer van de AI-gids](P16-ai-gids-beheer.md) | Bouwstap 8; maandelijks; bij wijziging |
 | P17 | [Toegankelijkheid toetsen](P17-toegankelijkheid.md) | Elk scherm; vóór livegang |
+| P18 | [Kennis toevoegen aan de gids](P18-kennis-toevoegen.md) | Bij elk nieuw kennisdocument |
 
 ## Nog vast te leggen (beslispunten)
 

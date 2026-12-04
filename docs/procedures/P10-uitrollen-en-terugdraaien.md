@@ -18,9 +18,10 @@ Alleen na **uitdrukkelijk startsein van Loes**, en alleen een versie die eerst o
 2. **Back-up van de productiedatabase** maken en controleren dat het bestand er is en niet leeg is (P11).
 3. Versie ophalen in `/srv/hanumanchalisa/prod`, containers bouwen.
 4. Databasewijzigingen doorvoeren.
-5. Containers herstarten.
-6. Gezondheidscheck: `/gezond`, inloggen met het leraarsaccount, één vers openen, de AI-gids één vraag stellen.
-7. Melden aan Loes: versie, tijdstip, uitkomst gezondheidscheck. `CHANGELOG.md` bijgewerkt.
+5. Kennisbank bijwerken: `manage.py importeer_kennis` (alleen gewijzigde documenten, P18).
+6. Containers herstarten.
+7. Gezondheidscheck: `/gezond`, inloggen met het leraarsaccount, één vers openen, de AI-gids één vraag stellen.
+8. Melden aan Loes: versie, tijdstip, uitkomst gezondheidscheck. `CHANGELOG.md` bijgewerkt.
 
 ## C. Terugdraaien
 
