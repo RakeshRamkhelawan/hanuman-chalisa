@@ -1,0 +1,23 @@
+# App-image (E7 §1–2): Python 3.13-slim, niet-root, Gunicorn. Gebouwd op de server vanaf een Git-tag (P10).
+FROM python:3.13.18-slim-trixie
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    DJANGO_SETTINGS_MODULE=config.settings.prod
+
+WORKDIR /app
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir --require-hashes -r /tmp/requirements.txt
+
+COPY app/ /app/
+# Statische bestanden komen in het image; WhiteNoise serveert ze. De waarden hier zijn alleen voor het bouwen.
+RUN DJANGO_SECRET_KEY=alleen-voor-het-bouwen DJANGO_ALLOWED_HOSTS=bouw \
+    DJANGO_CSRF_TRUSTED_ORIGINS=https://bouw DATABASE_URL=postgres://bouw@bouw/bouw \
+    python manage.py collectstatic --noinput
+
+RUN useradd --system --uid 10001 --no-create-home app
+USER app
+
+EXPOSE 8000
+# Databasewijzigingen en de cachetabel bij elke start (P10), daarna Gunicorn: 2 werkprocessen × 2 threads.
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py createcachetable && exec gunicorn config.wsgi --bind 0.0.0.0:8000 --workers 2 --threads 2 --timeout 60 --access-logfile - --no-control-socket"]
