@@ -9,7 +9,7 @@ Django-webapp waarin studenten de Hanuman Chalisa leren en de leraar, Loes, hen 
 | Je begint aan een issue of wijziging | `docs/procedures/P01-werkwijze-per-bouwstap.md`, daarna de index `docs/procedures/README.md` voor de procedure van die handeling |
 | Een issue noemt eisnummers (`FR-`, `SEC-`, `NFR-`) | `docs/eisen/`: E6 zegt hoe een test naar een eis verwijst |
 | Je maakt of twijfelt over een technische keuze | `docs/adr/README.md`; een nieuw besluit krijgt een nieuw ADR (P06) |
-| Je raakt de server | P07 (inrichten), P10 (uitrollen), `docs/server.md` (wat er draait; komt met issue #6) |
+| Je raakt de server | P07 (inrichten), P10 (uitrollen), `docs/server.md` (wat er draait). Stuur een script naar de server via Bash (`ssh … 'bash -s' < bestand`), niet via PowerShell: die zet er een BOM en CRLF in |
 | Je werkt aan leerinhoud of de gids | `skill/` (bron van de inhoud), P15, P16, P18 |
 | Je wilt weten wat er gebouwd moet worden en waarom | `docs/blauwdruk.md` |
 

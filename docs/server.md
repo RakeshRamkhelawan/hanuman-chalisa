@@ -1,0 +1,95 @@
+# De OVH-server
+
+Wat er op de server draait, waar, met welke poorten en versies. Zonder geheimen. Bijwerken bij elke wijziging (P07).
+
+**Laatst bijgewerkt:** 4 december 2026. Dit is de inventarisatie vooraf (#6). Er is alleen gelezen; er is niets gewijzigd.
+
+## Server
+
+| Onderdeel | Waarde |
+| --- | --- |
+| Naam | `vps-9a453a73` |
+| Adres | 57.128.203.163; SSH als `ubuntu@git.kindstem.nl`, poort 22 |
+| Besturingssysteem | Ubuntu 26.04 LTS, kernel 7.0 |
+| Processor | 6 kernen |
+| Geheugen | 11 GiB, waarvan ongeveer 9 GiB beschikbaar; geen swap |
+| Schijf | 96 GB, waarvan 82 GB vrij (16% gebruikt) |
+| Docker | Docker Engine 29.1.3, Docker Compose 2.40.3 |
+| Gebruiker `ubuntu` | In de groep `docker`; `sudo` werkt zonder wachtwoord |
+
+**Budget van E7 §1:** de app, de database en cron samen ≤ 1,2 GB geheugen en ≤ 10 GB schijf. Daarna blijft ongeveer 70% van het geheugen en ruim 70% van de schijf vrij. Dat is ruim boven de ondergrens van 25% en 20%.
+
+## Wat er draait (alles van Kindstem en Forgejo)
+
+Drie Compose-projecten, allemaal in de thuismap van `ubuntu`:
+
+| Project | Map | Containers |
+| --- | --- | --- |
+| `forgejo` | `/home/ubuntu/forgejo/` | `forgejo` (Git-server, poort 2222), `forgejo-runner`, `forgejo-caddy-1` (de webserver) |
+| `kindstem` | `/home/ubuntu/kindstem/` | `kindstem-api`, `kindstem-taken`, `kindstem-evaluatie`, `kindstem-db` (PostgreSQL 17.11) |
+| `mail` | `/home/ubuntu/mail/` | `kindstem-mail` (mailserver, poorten 25, 465, 587, 993), `kindstem-webmail` |
+
+- **Docker-netwerken:** `forgejo_default` en `kindstem-netwerk`. De Kindstem-database zit alleen op `kindstem-netwerk` en staat niet open naar buiten.
+- **Volumes:** vier, van Kindstem en de runner.
+- **Geheugengebruik:** alle containers samen ongeveer 1,2 GB.
+
+## Webserver: één Caddy voor de hele server
+
+- Poort 80 en 443 zijn van de container `forgejo-caddy-1` (`caddy:2-alpine`). Er draait geen Caddy, Nginx of Apache als systeemdienst.
+- De configuratie staat in `/home/ubuntu/forgejo/Caddyfile`, met tien sites voor `*.kindstem.nl`. Er staat ook een `Caddyfile.bak` naast.
+- Caddy zit op beide netwerken (`forgejo_default` en `kindstem-netwerk`). Zo bereikt hij de Kindstem-containers. Statische Kindstem-sites zijn als mappen in de container gekoppeld.
+
+**Besluit #7 (Loes, 4 december 2026): de app komt achter deze bestaande Caddy.**
+
+- De container `app` sluit aan op het bestaande netwerk `forgejo_default`. Dat is het netwerk `web` uit E7 §2. Aan Caddy zelf en aan de Compose-bestanden van Forgejo en Kindstem verandert niets.
+- `db` en `cron` blijven op het eigen netwerk `intern` van de app.
+- Kindstem wordt maar op één plek geraakt: drie site-blokken komen erbij in `/home/ubuntu/forgejo/Caddyfile`, voor `test.hanumanchalisa.nl` (in #13/#15) en voor `hanumanchalisa.nl` met `www` (bij livegang). De bestaande blokken blijven ongewijzigd.
+- Elke wijziging aan de Caddyfile volgt deze volgorde:
+  1. Loes krijgt vooraf een melding;
+  2. er komt een kopie met datum naast het bestand;
+  3. `caddy validate` keurt de nieuwe versie goed;
+  4. `caddy reload` laadt haar zonder herstart. Is de nieuwe versie fout, dan blijft de oude draaien;
+  5. de Kindstem-sites worden daarna gecontroleerd.
+
+## Beveiliging
+
+| Onderdeel | Stand | Eis (P07, SEC-SRV) |
+| --- | --- | --- |
+| Firewall (ufw) | **Uit**; iptables laat alles binnen | Alleen 22, 80, 443 open |
+| Open poorten | 22 (SSH), 80, 443, 2222 (Forgejo), 25, 465, 587, 993 (mail) | De mailpoorten en 2222 horen bij Kindstem |
+| SSH met wachtwoord | **Aan** | Alleen sleutels |
+| SSH als root | Alleen met sleutel | Geen root-login |
+| fail2ban | **Niet actief** | Aan voor SSH en de site |
+| Automatische beveiligingsupdates | Aan | Aan |
+
+## Back-ups
+
+Op de server zijn geen back-ups van databases te zien: geen cron-taken, geen timers en geen back-upmappen. Er zijn alleen de standaardback-ups van Ubuntu in `/var/backups`. Misschien regelt OVH back-ups van de hele server; dat is van hieruit niet te zien.
+
+## Domein
+
+`hanumanchalisa.nl` wijst nu naar 217.160.0.95 en een IPv6-adres van de registrar (parkeerpagina). Het wijst nog niet naar deze server. `test.hanumanchalisa.nl` bestaat nog niet. Dit is #14.
+
+## Nog niet aanwezig voor deze app
+
+Er is nog geen gebruiker `hanuman` en geen map `/srv/hanumanchalisa/`. Beide komen met #8.
+
+## Risico's
+
+1. **Firewall uit.** Alles wat op een poort luistert, is van buitenaf bereikbaar. Let op: poorten die Docker openzet, gaan langs ufw heen. Een firewall aanzetten raakt ook Kindstem (mail, Forgejo).
+2. **SSH met wachtwoord aan, en geen fail2ban.** Daardoor zijn raadpogingen op wachtwoorden mogelijk.
+3. **Geen zichtbare database-back-ups.** Dit geldt voor Kindstem. Voor deze app regelt P11 het (#16).
+4. **Eén Caddy voor alles.** Een fout in de Caddyfile kan alle sites van Kindstem tegelijk platleggen. Wijzigen kan alleen met een kopie vooraf en `caddy validate`.
+5. **Geen swap.** Bij een geheugenpiek stopt Linux een proces. Met 9 GiB vrij is de kans klein.
+6. **Ruimte door oude images:** ongeveer 8 GB images en 4 GB bouwcache zijn op te ruimen. Dat laten we zoals het is: opruimcommando's raken alle containers (P07, Nooit).
+
+## Vragen aan Loes
+
+1. ~~**Caddy (beslispunt #7)**~~: besloten, de app komt achter de bestaande Caddy (zie hierboven).
+2. ~~**Firewall en SSH**~~: besloten (Loes, 4 december 2026). Loes logt alleen vanaf haar eigen computer in op de server, en de sleutel daarop werkt al. Bij #8 gebeurt daarom het volgende, met na elke stap een controle van Kindstem:
+   1. SSH met wachtwoord gaat uit;
+   2. fail2ban gaat aan;
+   3. ufw gaat aan, met alle poorten die nu open staan (22, 80, 443, 2222, 25, 465, 587, 993).
+
+   Inloggen op de websites, de mail en Forgejo blijft zoals het is. De noodingang is de console in het OVH-paneel.
+3. ~~**Back-ups van OVH**~~: Loes weet niet van back-ups of snapshots bij OVH (4 december 2026). We gaan ervan uit dat er geen zijn. Voor deze app regelen P11 en #16 dagelijkse database-back-ups, met een kopie buiten de server (beslispunt #3). Of Kindstem en de server als geheel een back-up krijgen, beslist Loes los van deze app; dat kan bijvoorbeeld met de back-upoptie in het OVH-paneel.
