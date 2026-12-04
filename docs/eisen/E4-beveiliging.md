@@ -1,0 +1,100 @@
+# E4 — Beveiligingseisen (OWASP ASVS 5.0, niveau 2)
+
+De app voldoet aan OWASP ASVS 5.0.0 niveau 2 (ADR 0020). Hieronder staat wat dat concreet voor deze app betekent. Vóór livegang wordt de volledige ASVS-lijst afgevinkt in `docs/eisen/asvs-checklist.md`: per eis *voldaan* (met test of bewijs), *niet van toepassing* (met reden) of *bewust afwijkend* (met reden en akkoord van Loes).
+
+## AUT — Inloggen en identiteit
+
+| Nr | Eis |
+| --- | --- |
+| SEC-AUT-01 | Wachtwoorden min. 12 tekens, max. minstens 64; geen eisen aan tekensoorten; vergelijken met een lijst van veelgebruikte en gelekte wachtwoorden |
+| SEC-AUT-02 | Wachtwoorden opgeslagen met Argon2id (via Django) |
+| SEC-AUT-03 | Afremmen: na 5 foute pogingen per account of per IP-adres oplopende wachttijd; na 10 tijdelijke blokkade (15 min) |
+| SEC-AUT-04 | Tweestapsverificatie (TOTP-app) verplicht voor het leraarsaccount; herstelcodes eenmalig getoond |
+| SEC-AUT-05 | Tweestapsverificatie beschikbaar voor studenten (C); als ASVS niveau 2 dit voor alle gebruikers vereist, wordt dit vóór livegang als bewuste afwijking of als verplichting vastgelegd |
+| SEC-AUT-06 | Bevestigings- en herstellinks: willekeurig, eenmalig, beperkt geldig (24 u / 1 u), alleen als hash opgeslagen |
+| SEC-AUT-07 | Geen verschil in melding of reactietijd tussen bestaand en niet-bestaand e-mailadres |
+| SEC-AUT-08 | Wachtwoord of e-mail wijzigen vraagt het huidige wachtwoord; bij wijziging een melding naar het (oude) adres |
+
+## SES — Sessies
+
+| Nr | Eis |
+| --- | --- |
+| SEC-SES-01 | Sessie alleen via cookie met `Secure`, `HttpOnly`, `SameSite=Lax`; geen sessiegegevens in URL's |
+| SEC-SES-02 | Nieuwe sessie-ID na inloggen en na rolwijziging |
+| SEC-SES-03 | Studenten: sessie verloopt na 14 dagen, of na 2 uur zonder activiteit als "ingelogd blijven" uit staat |
+| SEC-SES-04 | Leraar: sessie verloopt na 30 minuten zonder activiteit en na 8 uur in totaal |
+| SEC-SES-05 | Uitloggen beëindigt de sessie op de server; wachtwoord wijzigen beëindigt alle andere sessies |
+
+## TOE — Toegangscontrole
+
+| Nr | Eis |
+| --- | --- |
+| SEC-TOE-01 | Alles standaard dicht; elke view heeft een expliciete regel (E2) |
+| SEC-TOE-02 | Gegevens van een student alleen op te vragen via selectors die op eigenaar filteren; "niet van jou" geeft 404 |
+| SEC-TOE-03 | Leraar ziet nooit niet-gedeelde reflecties, gidsgesprekken of wachtwoordgegevens |
+| SEC-TOE-04 | Beheerscherm alleen voor de leraar, met tweestapsverificatie, op een niet-standaard adres |
+| SEC-TOE-05 | Alle toegangsregels uit de blauwdruk hebben een automatische test (100% dekking rechtenlogica) |
+
+## INV — Invoer en uitvoer
+
+| Nr | Eis |
+| --- | --- |
+| SEC-INV-01 | Alle invoer via Django-formulieren met lengte- en typecontrole op de server |
+| SEC-INV-02 | Alle uitvoer via de automatische escaping van Django-templates; geen `|safe` op tekst van gebruikers of de AI-gids |
+| SEC-INV-03 | Databasetoegang alleen via de ORM; geen zelfgebouwde SQL met invoer |
+| SEC-INV-04 | Geen bestandsuploads in versie 1 |
+| SEC-INV-05 | Antwoorden van de AI-gids worden behandeld als onbetrouwbare invoer: platte tekst, geen links of HTML uitgevoerd |
+| SEC-INV-06 | Bescherming tegen prompt-injectie: tekst van de student wordt in de opdracht aan het model duidelijk gescheiden van de instructies; de gids heeft geen toegang tot gegevens van andere studenten of tot tools |
+
+## HDR — Browserbeveiliging
+
+| Nr | Eis |
+| --- | --- |
+| SEC-HDR-01 | Alleen https; HSTS met lange geldigheid (na stabiele livegang ook `preload` overwegen) |
+| SEC-HDR-02 | Content-Security-Policy: alleen eigen domein (`default-src 'self'`), geen inline scripts of stijlen, `frame-ancestors 'none'`, `form-action 'self'`, `base-uri 'none'` |
+| SEC-HDR-03 | `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera, microfoon, locatie uit), `Cross-Origin-Opener-Policy: same-origin` |
+| SEC-HDR-04 | CSRF-bescherming op alle formulieren en HTMX-verzoeken |
+| SEC-HDR-05 | Geen externe bronnen (CDN, lettertypen, analytics) |
+
+## EXT — Externe koppelingen
+
+| Nr | Eis |
+| --- | --- |
+| SEC-EXT-01 | Mistral en Brevo alleen via https met certificaatcontrole en time-outs |
+| SEC-EXT-02 | Sleutels alleen in omgevingsvariabelen (P08); nooit in logs of foutmeldingen |
+| SEC-EXT-03 | Aan Mistral gaat alleen: de systeemopdracht, de inhoud van het vers en de vraag; geen naam, e-mail of andere gegevens van de student |
+
+## LOG — Logging en bewaking
+
+| Nr | Eis |
+| --- | --- |
+| SEC-LOG-01 | Beveiligingsgebeurtenissen gelogd: inloggen gelukt/mislukt, blokkade, wachtwoord/e-mail gewijzigd, tweestapsverificatie, toegang geweigerd, gegevens gedownload, account verwijderd, rol gewijzigd |
+| SEC-LOG-02 | Logregels met tijd, gebeurtenis, intern gebruikerskenmerk en IP-adres (ingekort); geen wachtwoorden, links, sleutels of inhoud |
+| SEC-LOG-03 | Logs 90 dagen bewaard, daarna automatisch verwijderd |
+| SEC-LOG-04 | Foutpagina's tonen geen technische details; details alleen in het logboek |
+
+## DAT — Gegevensbescherming
+
+| Nr | Eis |
+| --- | --- |
+| SEC-DAT-01 | Database alleen bereikbaar binnen het eigen Docker-netwerk |
+| SEC-DAT-02 | Back-ups versleuteld (P11) |
+| SEC-DAT-03 | Schijf of volume van de server versleuteld waar OVH dat ondersteunt; anders vastleggen als bewuste afwijking |
+| SEC-DAT-04 | Geen productiegegevens op test of in ontwikkeling |
+
+## KET — Toeleveringsketen
+
+| Nr | Eis |
+| --- | --- |
+| SEC-KET-01 | Alle Python-bibliotheken vastgezet met versie en hash; HTMX en lettertypen zelf gehost met vastgelegde versie |
+| SEC-KET-02 | pip-audit bij elke push en maandelijks (P03, P13) |
+| SEC-KET-03 | Docker-images van officiële bronnen, vaste versie, maandelijks bijgewerkt |
+| SEC-KET-04 | Geen bibliotheken die niet onderhouden worden (laatste release > 2 jaar geleden) zonder reden |
+
+## VER — Verificatie vóór livegang
+
+1. ASVS-checklist volledig ingevuld (zie boven).
+2. Alle SEC-eisen hebben een test of een bewijs (configuratie, schermafbeelding).
+3. OWASP ZAP-scan zonder bevindingen van niveau middel of hoog (P03).
+4. Header-controle (bijv. securityheaders-scan) met minimaal score A.
+5. AI-review volgens P05 afgerond.

@@ -1,0 +1,42 @@
+# E6 — Traceerbaarheid: van eis naar test
+
+Zo is op elk moment aan te tonen dat elke eis gebouwd én getest is.
+
+## Koppeling
+
+```
+Eis (E1–E5)  ──▶  Bouwstap (blauwdruk)  ──▶  Test(s)  ──▶  Stapverslag (P01)
+     │
+     └──▶  ADR (waarom) en procedure (hoe), waar van toepassing
+```
+
+## Regels
+
+1. **Elke eis met prioriteit M of S heeft minstens één automatische test**, of — als dat niet kan — een handmatig scenario (P04) of een vastgelegd bewijs (bijv. configuratie, meting).
+2. **Tests verwijzen naar de eis** met een markering:
+
+   ```python
+   @pytest.mark.eis("FR-REF-02", "SEC-TOE-03")
+   def test_leraar_ziet_geen_niet_gedeelde_reflectie(...):
+   ```
+
+3. **Overzicht wordt automatisch gemaakt:** het commando `make eisen` maakt `docs/eisen/dekking.md` met per eis: de tests die hem raken, en de uitkomst. Eisen zonder test staan bovenaan in rood.
+4. **Handmatige scenario's** krijgen ook de eisnummers (P04: veld "Eisen").
+5. **In elk stapverslag (P01)** staat welke eisen in die stap zijn opgeleverd en of ze allemaal gedekt zijn.
+6. **Vóór livegang:** alle M- en S-eisen gedekt en groen; ASVS-checklist (E4) compleet.
+
+## Eisen per bouwstap
+
+| Bouwstap | Eisen |
+| --- | --- |
+| 2 Prototype | Vorm en toon van OPN, PAD, VRS, GDS, LER (nog niet werkend); NFR-GBR-03/05 als richting |
+| 3 Server en geraamte | FR-OPN-04, NFR-BES-*, NFR-ONH-06, NFR-KOS-01, NFR-KOS-03, SEC-HDR-*, SEC-DAT-01/02/03/04, SEC-KET-*, KWA-* (gereedschap ingericht) |
+| 4 Accounts | FR-ACC-*, FR-MAIL-01/02/04 (accountmails), SEC-AUT-*, SEC-SES-*, SEC-TOE-01/04, SEC-LOG-* |
+| 5 Inhoud laden | FR-INH-01/02/04, FR-VRS-01, FR-WRD-01 |
+| 6 Leerpad | FR-PAD-*, FR-VRS-02/03/05/06/07, FR-VRS-04, FR-OPN-01/02 |
+| 7 Reflecties, oefenen, reciteren | FR-REF-*, FR-OEF-*, FR-REC-*, FR-WRD-02, FR-FBK-01, FR-MAIL-03 |
+| 8 AI-gids | FR-GDS-*, SEC-INV-05/06, SEC-EXT-*, NFR-PRF-03, NFR-KOS-02 |
+| 9 Leraarsomgeving | FR-LER-*, FR-OPD-*, FR-FBK-02, SEC-TOE-02/03 |
+| 10 Livegang | FR-PRV-*, FR-OPN-03, FR-INH-03, NFR-PRF-*, NFR-GBR-*, NFR-PRV-*, E4-verificatie, P14, P17 |
+
+Eisen die in elke stap spelen: SEC-INV-01/02/03/04 (invoer en uitvoer), SEC-TOE-05, KWA-*, STD-*, NFR-ONH-*. Zij worden in elke stap opnieuw gecontroleerd.

@@ -9,14 +9,20 @@ Eén commando in de hoofdmap van de repository, dat in deze volgorde draait en s
 
 | # | Controle | Hulpmiddel | Groen als |
 | --- | --- | --- | --- |
-| 1 | Codestijl en eenvoudige fouten | Ruff | geen meldingen |
-| 2 | Django-configuratie | `manage.py check --deploy` (met productie-instellingen) | geen waarschuwingen |
-| 3 | Ontbrekende databasemigraties | `manage.py makemigrations --check` | niets ontbreekt |
-| 4 | Alle tests, inclusief toegangstests | pytest | 100% geslaagd |
-| 5 | Testdekking | pytest-cov | minstens 80% van de code; toegangsregels 100% |
-| 6 | Beveiliging in de code | Bandit | geen bevindingen van niveau middel of hoog |
-| 7 | Bekende lekken in bibliotheken | pip-audit | geen bekende lekken |
-| 8 | Geheimen | Gitleaks (werkmap + geschiedenis) | niets gevonden |
+| 1 | Opmaak en foutpatronen (KWA-01/02/04) | Ruff format + Ruff | geen meldingen |
+| 2 | Typeaanduidingen (KWA-03) | mypy + django-stubs | geen fouten |
+| 3 | Templates (KWA-06) | djLint | geen meldingen |
+| 4 | Vaste teksten buiten vertaalbestanden (KWA-13) | eigen controle | geen meldingen |
+| 5 | Django-configuratie (KWA-11) | `manage.py check --deploy` (met productie-instellingen) | geen waarschuwingen |
+| 6 | Ontbrekende databasemigraties (KWA-11) | `manage.py makemigrations --check` | niets ontbreekt |
+| 7 | Alle tests, inclusief toegangstests en axe-core (KWA-14) | pytest | 100% geslaagd |
+| 8 | Testdekking (KWA-07) | pytest-cov | minstens 80%; rechtenlogica 100% |
+| 9 | Beveiliging in de code (KWA-08) | Bandit | geen bevindingen van niveau middel of hoog |
+| 10 | Bekende lekken in bibliotheken (KWA-09) | pip-audit | geen bekende lekken |
+| 11 | Licenties (KWA-12) | pip-licenses | alleen toegestane licenties |
+| 12 | Geheimen (KWA-10) | Gitleaks (werkmap + geschiedenis) | niets gevonden |
+
+De normen zelf staan in `docs/eisen/E5-codekwaliteit.md`. Daarnaast maakt `make eisen` het dekkingsoverzicht (E6).
 
 De exacte commando's komen in de `Makefile` (bouwstap 3). Versies van de hulpmiddelen staan vast in `requirements-dev.txt`.
 
