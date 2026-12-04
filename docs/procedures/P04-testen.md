@@ -28,6 +28,7 @@
 
 ```text
 Nr:         [S-stap-volgnummer, bijv. S04-03]
+Eisen:      [eisnummers, bijv. FR-ACC-03]
 Als:        [student / leraar], ingelogd als [testaccount]
 Doe:        [stappen, genummerd]
 Verwacht:   [wat je moet zien]

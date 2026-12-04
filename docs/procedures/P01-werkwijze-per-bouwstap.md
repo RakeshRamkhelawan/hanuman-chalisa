@@ -26,7 +26,8 @@ Bij elke bouwstap uit de blauwdruk (stap 2 t/m 10) en bij elke latere wijziging 
 Stap:            [nummer en naam uit de bouwvolgorde]
 Context:         [wat er al is, welke ADR's gelden]
 Taak:            [wat er gebouwd wordt, concreet]
-Eisen:           [beveiliging, privacy, toegankelijkheid, stijl]
+Eisen:          [eisnummers uit docs/eisen, zie E6 per bouwstap]
+Randvoorwaarden: [beveiliging, privacy, toegankelijkheid, stijl]
 Klaar als:       [acceptatiecriteria uit de blauwdruk + testscenario's]
 Niet veranderen: [wat buiten deze stap valt; altijd: Kindstem]
 Oplevering:      [code + tests + testscenario's + verslag]
@@ -38,6 +39,7 @@ Oplevering:      [code + tests + testscenario's + verslag]
 Stap:                 [nummer en naam]
 Tak / commits:        [naam tak, korte lijst commits]
 Wat is gebouwd:       [in gewone taal]
+Eisen gedekt:         [uit make eisen: x van y, ontbrekende genoemd]
 Uitkomst make check:  [tests x/x geslaagd; Bandit, pip-audit, Gitleaks: geen bevindingen / bevindingen + besluit]
 Testomgeving:         [adres, testaccounts]
 Testscenario's Loes:  [lijst met uitkomst]
@@ -49,6 +51,7 @@ Vraag aan Loes:       akkoord om samen te voegen?
 ## Definitie van klaar (voor elke stap)
 
 - [ ] Acceptatiecriteria uit de blauwdruk gehaald
+- [ ] Alle eisen van deze stap (E6) hebben een test of bewijs en zijn groen
 - [ ] Alle tests groen, nieuwe functies hebben tests
 - [ ] `make check` volledig groen
 - [ ] Draait op de testomgeving

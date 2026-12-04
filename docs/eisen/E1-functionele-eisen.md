@@ -1,0 +1,163 @@
+# E1 — Functionele eisen
+
+Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit en een toetsbaar criterium.
+
+**Prioriteit (MoSCoW):** **M** = moet in versie 1 · **S** = zou in versie 1 moeten, mag schuiven bij tijdgebrek (alleen met akkoord van Loes) · **C** = kan, als er ruimte is · **W** = niet in versie 1.
+
+**Rollen:** *bezoeker* (niet ingelogd), *student*, *leraar* (Loes, tevens beheerder).
+
+---
+
+## OPN — Openbare pagina's
+
+| Nr | Eis | Prio | Toetsbaar als |
+| --- | --- | --- | --- |
+| FR-OPN-01 | Welkomstpagina legt in gewone taal uit wat de app is, met knoppen Aanmelden en Inloggen | M | Pagina bereikbaar zonder inlog; beide knoppen werken |
+| FR-OPN-02 | Privacyverklaring, voorwaarden en toegankelijkheidsverklaring zijn vanaf elke pagina bereikbaar | M | Link in de voettekst van elke pagina |
+| FR-OPN-03 | Link voor een vrijwillige donatie, alleen zichtbaar als Loes een donatie-adres heeft ingesteld | S | Zonder instelling geen link; met instelling wel |
+| FR-OPN-04 | Pagina `/gezond` voor de bewaking, zonder persoonsgegevens | M | Geeft "ok" en status 200 als app en database werken |
+
+## ACC — Account
+
+| Nr | Eis | Prio | Toetsbaar als |
+| --- | --- | --- | --- |
+| FR-ACC-01 | Aanmelden met naam (roepnaam mag), e-mail, wachtwoord, herkomstkanaal (sociale media, tempel of satsang, via een bekende, zoekmachine, anders) | M | Account wordt aangemaakt met deze velden |
+| FR-ACC-02 | Bij aanmelden bevestigt de student 16 jaar of ouder te zijn en geeft uitdrukkelijke toestemming (vinkje, niet vooraf aangevinkt); datum en versie van de privacyverklaring worden opgeslagen | M | Zonder beide vinkjes geen account; toestemming staat in de database |
+| FR-ACC-03 | E-mailbevestiging: na aanmelden een mail met bevestigingslink (24 uur geldig); zonder bevestiging geen toegang tot het pad | M | Onbevestigd inloggen geeft melding; link na 24 uur ongeldig |
+| FR-ACC-04 | Inloggen met e-mail en wachtwoord; uitloggen | M | Werkt; na uitloggen geen toegang meer |
+| FR-ACC-05 | Wachtwoord vergeten: herstellink per mail (1 uur geldig, één keer bruikbaar) | M | Link werkt één keer; daarna en na 1 uur ongeldig |
+| FR-ACC-06 | Meldingen verraden niet of een e-mailadres al een account heeft (aanmelden, inloggen, herstel) | M | Zelfde melding voor bestaand en niet-bestaand adres |
+| FR-ACC-07 | Mijn account: naam en wachtwoord wijzigen; e-mail wijzigen met bevestiging op het nieuwe adres | M | Wijzigingen werken; nieuw adres pas actief na bevestiging |
+| FR-ACC-08 | Tweestapsverificatie (app-code) is een keuze voor iedereen, ook voor de leraar; aan- en uitzetten in Mijn account, met eenmalige herstelcodes (ADR 0023) | M | Aanzetten, inloggen met code en uitzetten werken voor student en leraar |
+| FR-ACC-09 | Leraar zonder tweestapsverificatie ziet bij elke keer inloggen een herinnering om het aan te zetten | S | Herinnering zichtbaar zolang het uit staat |
+| FR-ACC-10 | De leraarsrol kan alleen op de server worden toegekend, nooit via de app | M | Geen enkel formulier of verzoek kan de rol wijzigen |
+| FR-ACC-11 | E-mail aan de leraar bij inloggen op het leraarsaccount vanaf een nieuw apparaat of nieuwe browser (ADR 0023) | M | Mail komt aan bij eerste login op nieuw apparaat |
+
+## PAD — Leerpad
+
+| Nr | Eis | Prio | Toetsbaar als |
+| --- | --- | --- | --- |
+| FR-PAD-01 | Mijn pad toont de 6 stations met per station de voortgang (aantal verzen gelezen / totaal) | M | Juiste aantallen per station |
+| FR-PAD-02 | Stations: 1 De poort (D1–D2), 2 Wie hij is (1–10), 3 Wat hij deed (11–20), 4 Toevlucht (21–30), 5 De vrucht (31–40), 6 Inwoning (SD) | M | Indeling klopt met de inhoud |
+| FR-PAD-03 | Opdrachten van de leraar staan bovenaan Mijn pad, met streefdatum | M | Nieuwe opdracht verschijnt direct |
+| FR-PAD-04 | Vers van de dag: elke dag een ander vers, voor iedereen hetzelfde | S | Wisselt om middernacht (Nederlandse tijd) |
+| FR-PAD-05 | "Verder waar je was": link naar het laatst geopende vers | S | Na inloggen zichtbaar en correct |
+
+## VRS — Vers en lagen
+
+| Nr | Eis | Prio | Toetsbaar als |
+| --- | --- | --- | --- |
+| FR-VRS-01 | Versscherm toont Devanagari, transliteratie en Nederlandse vertaling | M | Alle 43 verzen compleet |
+| FR-VRS-02 | Zes lagen per vers: klank, woord, verhaal, stemmen, binnenkant, stilte; vrij te openen in elke volgorde | M | Elke laag opent; volgorde niet afgedwongen |
+| FR-VRS-03 | Het openen van een laag wordt opgeslagen als "gelezen" (met datum); de student kan een vers als "afgerond" markeren | M | Voortgang blijft na uitloggen bewaard |
+| FR-VRS-04 | Laag Woord: tik op een woord toont de betekenis (uit de woordenlijst) | S | Woorden met een lemma zijn aanklikbaar |
+| FR-VRS-05 | Laag Klank: uitspraakhulp in Nederlandse spelling met lettergrepen; meezingmodus licht per halve regel op | M / S | Uitspraakhulp M; meezingmodus S |
+| FR-VRS-06 | Laag Stilte: vraag om bij stil te staan, regel om te herhalen, reflectieveld (zie REF) | M | Aanwezig bij elk vers |
+| FR-VRS-07 | Navigatie vorig/volgend vers en terug naar het station | M | Werkt bij eerste en laatste vers |
+
+## REF — Reflecties
+
+| Nr | Eis | Prio | Toetsbaar als |
+| --- | --- | --- | --- |
+| FR-REF-01 | Student schrijft een reflectie per vers (meerdere mogelijk), max. 5.000 tekens | M | Opslaan en terugzien werkt |
+| FR-REF-02 | Een reflectie is standaard privé; de student kan per reflectie "deel met leraar" aan- en weer uitzetten | M | Leraar ziet alleen gedeelde reflecties |
+| FR-REF-03 | Bij delen krijgt Loes direct een e-mail (zonder de inhoud van de reflectie in de mail, alleen een link) | M | Mail komt aan; bevat geen reflectietekst |
+| FR-REF-04 | Mijn reflecties: overzicht van alle eigen reflecties, met eventuele feedback van de leraar | M | Compleet en gesorteerd op datum |
+| FR-REF-05 | Student kan eigen reflectie wijzigen en verwijderen | M | Verwijderd = weg uit database |
+
+## OEF — Oefenen
+
+| Nr | Eis | Prio | Toetsbaar als |
+| --- | --- | --- | --- |
+| FR-OEF-01 | Per station 5–10 meerkeuzevragen, met uitleg na het antwoorden | M | Vragen en uitleg verschijnen |
+| FR-OEF-02 | Resultaten worden opgeslagen; de student ziet de eigen score per station | M | Score klopt met antwoorden |
+| FR-OEF-03 | Oefenen mag opnieuw; het beste en het laatste resultaat worden getoond | S | Beide zichtbaar |
+
+## WRD — Woordenlijst
+
+| Nr | Eis | Prio | Toetsbaar als |
+| --- | --- | --- | --- |
+| FR-WRD-01 | Doorzoekbare woordenlijst (namen, begrippen) uit de skill | M | Zoeken op woord geeft resultaat |
+| FR-WRD-02 | Leerkaarten: woord voorkant, betekenis achterkant, met "ken ik / nog oefenen" | S | Status per woord wordt bewaard |
+
+## REC — Reciteren
+
+| Nr | Eis | Prio | Toetsbaar als |
+| --- | --- | --- | --- |
+| FR-REC-01 | Reciteerscherm: de hele Chalisa regel voor regel, met transliteratie | M | Alle 43 verzen in volgorde |
+| FR-REC-02 | Logboek: student noteert datum en aantal keer gereciteerd (optioneel notitie) | M | Wordt bewaard en getoond |
+| FR-REC-03 | Leerschema van vier weken (blokken uit de skill) als hulp | S | Schema zichtbaar met huidige week |
+
+## GDS — AI-gids
+
+| Nr | Eis | Prio | Toetsbaar als |
+| --- | --- | --- | --- |
+| FR-GDS-01 | Bij elk vers kan de student een vraag stellen aan de gids | M | Vraag stellen en antwoord krijgen werkt |
+| FR-GDS-02 | Vóór het eerste gebruik geeft de student aparte toestemming (met uitleg dat vragen naar Mistral in de EU gaan); intrekken kan in Mijn account | M | Zonder toestemming geen vraag mogelijk |
+| FR-GDS-03 | De gids antwoordt op basis van de inhoud van dat vers uit de skill, zegt het als iets niet in de bron staat, en verzint geen versteksten | M | Evaluatieset P16: geen "fout" |
+| FR-GDS-04 | Daglimiet per student (instelbaar, start 20); bij bereiken een vriendelijke melding | M | 21e vraag geweigerd zonder aanroep naar Mistral |
+| FR-GDS-05 | Vraag max. 1.000 tekens; antwoord max. ca. 400 woorden | M | Langere vraag geweigerd |
+| FR-GDS-06 | Gesprekken per vers worden bewaard en zijn alleen voor de student zichtbaar | M | Toegangstest |
+| FR-GDS-07 | Bij kwetsbare of medische vragen verwijst de gids naar passende hulp en geeft geen advies | M | Evaluatievraag hierover goed beoordeeld |
+| FR-GDS-08 | Tip in de gids: typ geen namen of gezondheidsgegevens | M | Zichtbaar bij het invoerveld |
+| FR-GDS-09 | Als Mistral niet bereikbaar is of het budget op is: nette melding, de rest van de app werkt door | M | Test met uitgeschakelde sleutel |
+| FR-GDS-10 | Antwoord verschijnt stap voor stap (streaming) | C | — |
+
+## FBK — Feedback
+
+| Nr | Eis | Prio | Toetsbaar als |
+| --- | --- | --- | --- |
+| FR-FBK-01 | Knop "Geef feedback" bij elk vers en op Mijn pad; max. 2.000 tekens | M | Feedback komt bij de leraar binnen |
+| FR-FBK-02 | Leraar markeert feedback als verwerkt / niet verwerkt met korte notitie | S | Status wordt bewaard |
+
+## OPD — Opdrachten en berichten
+
+| Nr | Eis | Prio | Toetsbaar als |
+| --- | --- | --- | --- |
+| FR-OPD-01 | Leraar geeft een student een opdracht: vers of station, toelichting, streefdatum | M | Verschijnt bij de student |
+| FR-OPD-02 | Student kan een opdracht als afgerond markeren | M | Leraar ziet de status |
+| FR-OPD-03 | Leraar reageert op een gedeelde reflectie; de student krijgt een e-mail (zonder inhoud, met link) en ziet de reactie bij de reflectie | M | Mail en weergave werken |
+| FR-OPD-04 | Berichten: overzicht van opdrachten en feedback, ongelezen gemarkeerd | M | Ongelezen-teller klopt |
+
+## LER — Leraarsomgeving
+
+| Nr | Eis | Prio | Toetsbaar als |
+| --- | --- | --- | --- |
+| FR-LER-01 | Overzicht van alle studenten: naam, huidig station, laatste activiteit, markering "staat stil" (14 dagen geen activiteit) | M | Gegevens kloppen |
+| FR-LER-02 | Per student: pad met gelezen lagen, oefenresultaten, gedeelde reflecties, opdrachten | M | Geen niet-gedeelde reflecties of gidsgesprekken zichtbaar |
+| FR-LER-03 | Eigen notitie per student, nooit zichtbaar voor de student | M | Toegangstest |
+| FR-LER-04 | Aanmeldingen: nieuwe studenten met herkomstkanaal; student blokkeren en deblokkeren | M | Geblokkeerde student kan niet inloggen |
+| FR-LER-05 | Feedback-overzicht (zie FBK) | M | Alle feedback zichtbaar |
+| FR-LER-06 | Lagen of verzen voor een student als aandachtspunt markeren | C | — |
+
+## INH — Inhoudsbeheer
+
+| Nr | Eis | Prio | Toetsbaar als |
+| --- | --- | --- | --- |
+| FR-INH-01 | Importcommando laadt verzen, lagen, woordenlijst en oefenvragen uit `skill/` in de database; opnieuw draaien overschrijft niets wat Loes heeft aangepast zonder bevestiging | M | Import is herhaalbaar en veilig |
+| FR-INH-02 | Loes bewerkt verzen, lagen, woordenlijst en oefenvragen via het beheerscherm | M | Wijziging direct zichtbaar voor studenten |
+| FR-INH-03 | Exportcommando schrijft de inhoud terug naar `skill/` (P15) | S | Export is gelijk aan de database |
+| FR-INH-04 | Teksten van de app (knoppen, meldingen) staan in vertaalbestanden, zodat Engels later kan | M | Geen vaste Nederlandse teksten in code of templates |
+
+## PRV — Privacyfuncties
+
+| Nr | Eis | Prio | Toetsbaar als |
+| --- | --- | --- | --- |
+| FR-PRV-01 | Gegevens downloaden: alle eigen gegevens als bestand (JSON en leesbaar overzicht) | M | Bevat alle tabellen met gegevens van de student, niets van anderen |
+| FR-PRV-02 | Account verwijderen: na bevestiging met wachtwoord direct alles verwijderd (reflecties, gesprekken, voortgang, logboek, feedback) | M | Geen rijen van de student meer in de database |
+| FR-PRV-03 | Inactieve accounts: na 12 maanden zonder inloggen een e-mail; na nog 1 maand zonder inloggen automatisch verwijderd | M | Test met verschoven datum |
+| FR-PRV-04 | Toestemming AI-gids intrekken; bestaande gesprekken kunnen dan ook verwijderd worden | M | Na intrekken geen gidsvragen meer mogelijk |
+| FR-PRV-05 | Lijst van verwijderde accounts (alleen intern kenmerk + datum, geen inhoud), om na een back-upherstel opnieuw te verwijderen (P11) | M | Lijst bevat geen persoonsgegevens |
+
+## MAIL — E-mails
+
+| Nr | Eis | Prio | Toetsbaar als |
+| --- | --- | --- | --- |
+| FR-MAIL-01 | Mails: bevestiging, wachtwoordherstel, wijziging e-mail, feedback/opdracht van leraar (aan student), gedeelde reflectie en nieuwe feedback (aan Loes), waarschuwing inactiviteit | M | Elke mail heeft een test |
+| FR-MAIL-02 | Afzender info@hanumanchalisa.nl; Nederlandstalig; platte tekst + eenvoudige HTML-versie | M | Beide versies aanwezig |
+| FR-MAIL-03 | Mails bevatten nooit inhoud van reflecties, gesprekken of feedback, alleen een link | M | Test op inhoud van de mail |
+| FR-MAIL-04 | Mislukte mails worden opnieuw geprobeerd (wachtrij) en gelogd | M | Test met tijdelijk onbereikbare mailserver |
+
+## W — Bewust niet in versie 1
+
+Eigen audio-opnames · betalingen · meerdere leraren of groepen · mobiele app · contact tussen studenten · inloggen met Google/Facebook · Engelse vertaling (wel voorbereid, FR-INH-04).

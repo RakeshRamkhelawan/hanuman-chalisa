@@ -14,6 +14,7 @@ iedereen en stuurt bij met feedback en opdrachten.
 | --- | --- |
 | `docs/blauwdruk.md` | Kopie van de blauwdruk: scope, rollen, schermen, datamodel, toegangsregels, privacy, techniek, beveiliging, bouwvolgorde, ontwikkelprocedure, stijl, besluiten |
 | `docs/adr/` | Architectuurbesluiten (ADR's): per technisch onderwerp het besluit, het waarom en de alternatieven |
+| `docs/eisen/` | Eisen E1–E6: functioneel, architectuur backend/frontend, niet-functioneel, beveiliging (ASVS 5.0 niveau 2), codekwaliteit, traceerbaarheid |
 | `docs/procedures/` | Procedures P01–P17: hoe we bouwen, testen, uitrollen, beheren, privacy en inhoud regelen |
 | `CHANGELOG.md` | Wat er per versie veranderd is |
 | `skill/` | De Hanuman Chalisa-skill: tekst (Devanagari, transliteratie, Nederlandse vertaling), woordenlijst, commentaren, episodes, recitatie, contemplatie, bronnen. Dit is de bron voor de leerinhoud van de app |

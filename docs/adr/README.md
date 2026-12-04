@@ -21,3 +21,9 @@ Elk technisch besluit voor hanumanchalisa.nl, met het waarom. Zie [0001](0001-we
 | 0015 | [Stijl en toegankelijkheid (WCAG 2.1 AA)](0015-stijl-toegankelijkheid.md) | Geaccepteerd |
 | 0016 | [AI-gids in versie 1 met Mistral Small 4 via het EU-endpoint](0016-ai-gids-mistral.md) | Geaccepteerd |
 | 0017 | [Code-review door een tweede AI-model](0017-code-review-door-ai.md) | Geaccepteerd |
+| 0018 | [Frontend: server-side pagina's met HTMX](0018-frontend-server-side-htmx.md) | Geaccepteerd |
+| 0019 | [Backend: modulaire monoliet met service-laag en cron](0019-modulaire-monoliet.md) | Geaccepteerd |
+| 0020 | [Beveiligingsnorm: OWASP ASVS 5.0, niveau 2](0020-beveiligingsnorm-asvs-l2.md) | Geaccepteerd |
+| 0021 | [Taal: Nederlands, voorbereid op Engels](0021-taal-en-vertaling.md) | Geaccepteerd |
+| 0022 | [Versies van Python, Django en PostgreSQL](0022-versiebeleid.md) | Geaccepteerd |
+| 0023 | [Tweestapsverificatie als keuze voor iedereen](0023-tweestapsverificatie-optioneel.md) | Geaccepteerd |
