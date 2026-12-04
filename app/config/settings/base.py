@@ -48,6 +48,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "csp.middleware.CSPMiddleware",
     "kern.middleware.permissions_policy",
+    "kern.middleware.snelheidslimiet",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -95,6 +96,12 @@ TEMPLATES = [
 
 DATABASES = {"default": database_uit_url(os.environ.get("DATABASE_URL", "postgres://"))}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Gedeelde cache voor alle werkprocessen (snelheidslimiet, ADR 0029); tabel via createcachetable.
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache"}
+}
+SNELHEIDSLIMIET_PER_MINUUT = 300
 
 # Taal (ADR 0021): alle teksten via vertaalbestanden, nu alleen Nederlands.
 LANGUAGE_CODE = "nl"

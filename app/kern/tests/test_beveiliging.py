@@ -8,6 +8,9 @@ from django.test import Client
 
 TEMPLATES = Path(__file__).resolve().parents[2] / "templates"
 
+# Elke pagina telt mee in de snelheidslimiet, en die staat in de databasecache.
+pytestmark = pytest.mark.django_db
+
 
 @pytest.mark.eis("SEC-HDR-02")
 def test_csp_alleen_eigen_site_zonder_inline(client):

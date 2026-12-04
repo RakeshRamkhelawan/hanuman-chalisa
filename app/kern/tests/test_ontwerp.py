@@ -6,6 +6,9 @@ import pytest
 APP = Path(__file__).resolve().parents[2]
 E8 = APP.parent / "docs" / "eisen" / "E8-ontwerpsysteem.md"
 
+# Elke pagina telt mee in de snelheidslimiet, en die staat in de databasecache.
+pytestmark = pytest.mark.django_db
+
 # Een bron van buiten: http(s):// of // in src, href, action of url(...). Een xmlns is geen bron.
 EXTERN = re.compile(
     r"""(?:\b(?:src|href|action)\s*=\s*["']|url\(\s*["']?)\s*(?:https?:)?//""", re.I
