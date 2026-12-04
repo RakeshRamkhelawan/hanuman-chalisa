@@ -15,6 +15,8 @@
 - Back-ups worden **versleuteld** vóór ze de server verlaten (sleutel in de kluis + offline kopie).
 - De opslag heeft **versiebeheer en verwijderbeveiliging**: back-ups zijn gedurende de bewaartermijn niet te wissen of te overschrijven, ook niet vanaf de server. De server heeft alleen rechten om toe te voegen (SEC-DAT-05).
 - Opslag: **OVH Object Storage (S3), in een andere regio dan de server** (besluit #3, Loes, 4 december 2026). De bucket krijgt versiebeheer en Object Lock in de modus "compliance", met 30 dagen bewaartermijn. De toegangssleutel van de server mag alleen toevoegen. Loes maakt de opslag aan volgens een stappenplan van Claude; de sleutel gaat in de kluis (#2).
+  - Bucket `hanumanchalisa-backups`, regio Frankfurt (`de`), endpoint `https://s3.de.io.cloud.ovh.net/`.
+  - S3-gebruiker `backup` voor de server, met een beleid dat alleen `s3:PutObject` op deze bucket toestaat. De sleutels staan alleen in de kluis en in `.env` op de server.
 - Een kopie van de laatste dump blijft ook op de server in `/srv/hanumanchalisa/backups` (7 dagen).
 - De testomgeving wordt niet geback-upt.
 
