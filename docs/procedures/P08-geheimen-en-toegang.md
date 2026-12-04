@@ -18,7 +18,7 @@
 | SSH-sleutels | Server | Op het eigen apparaat, met wachtwoordzin |
 | Inloggegevens OVH, Strato, Brevo, Mistral, GitHub | Beheer | Kluis, met tweestapsverificatie aan |
 
-**Kluis:** een wachtwoordbeheerder van Loes (bijvoorbeeld Bitwarden of KeePassXC) — keuze vast te leggen vóór stap 3.
+**Kluis:** Bitwarden op de Europese server (`vault.bitwarden.eu`), met tweestapsverificatie en een map "hanumanchalisa" (besluit #2, Loes, 4 december 2026).
 
 ## Regels
 
