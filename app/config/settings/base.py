@@ -1,0 +1,84 @@
+"""Gedeelde instellingen (E7 §4). Geheimen en per-omgeving-waarden komen uit de omgeving."""
+
+import os
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from django.utils.translation import gettext_lazy as _
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+
+def database_uit_url(url: str) -> dict:
+    """Zet DATABASE_URL (postgres://gebruiker:wachtwoord@host:poort/naam) om naar Django-instellingen."""
+    delen = urlsplit(url)
+    if delen.scheme not in ("postgres", "postgresql"):
+        raise ValueError("DATABASE_URL moet met postgres:// beginnen")
+    return {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": unquote(delen.path.lstrip("/")),
+        "USER": unquote(delen.username or ""),
+        "PASSWORD": unquote(delen.password or ""),
+        "HOST": delen.hostname or "",
+        "PORT": str(delen.port or ""),
+    }
+
+
+# django.contrib.auth, admin en sessions komen pas mee met accounts.Gebruiker (stap 4):
+# eerder migreren legt auth.User vast, en overstappen op een eigen gebruikersmodel is dan lastig.
+INSTALLED_APPS = [
+    "django.contrib.staticfiles",
+    "accounts",
+    "inhoud",
+    "leerpad",
+    "reflecties",
+    "oefenen",
+    "reciteren",
+    "gids",
+    "kennis",
+    "begeleiding",
+    "feedback",
+    "privacy",
+    "meldingen",
+    "kern",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+WSGI_APPLICATION = "config.wsgi.application"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+            ],
+        },
+    },
+]
+
+DATABASES = {"default": database_uit_url(os.environ.get("DATABASE_URL", "postgres://"))}
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Taal (ADR 0021): alle teksten via vertaalbestanden, nu alleen Nederlands.
+LANGUAGE_CODE = "nl"
+LANGUAGES = [("nl", _("Nederlands"))]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+USE_I18N = True
+TIME_ZONE = "Europe/Amsterdam"
+USE_TZ = True
+
+STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+
+LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")

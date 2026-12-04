@@ -1,0 +1,14 @@
+# Productie (E7 §3). Vastzetten met: pip-compile --generate-hashes requirements.in
+Django>=5.2,<5.3
+psycopg[binary]
+gunicorn
+argon2-cffi
+django-otp
+qrcode
+django-axes
+django-csp
+django-htmx
+whitenoise
+httpx
+pgvector
+PyYAML
