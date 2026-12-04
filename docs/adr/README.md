@@ -1,0 +1,23 @@
+# Architectuurbesluiten (ADR's)
+
+Elk technisch besluit voor hanumanchalisa.nl, met het waarom. Zie [0001](0001-werken-met-adrs.md) voor de werkwijze.
+
+| Nr | Besluit | Status |
+| --- | --- | --- |
+| 0001 | [Werken met ADR's](0001-werken-met-adrs.md) | Geaccepteerd |
+| 0002 | [Zelfstandige webapp op eigen server in plaats van een artefact op claude.ai](0002-zelfstandige-webapp.md) | Geaccepteerd |
+| 0003 | [Django als framework](0003-django.md) | Geaccepteerd |
+| 0004 | [PostgreSQL als database](0004-postgresql.md) | Geaccepteerd |
+| 0005 | [Docker Compose en Caddy, naast Kindstem op één OVH-server](0005-docker-caddy-ovh.md) | Geaccepteerd |
+| 0006 | [Accounts: e-mail en wachtwoord, e-mailbevestiging, twee rollen](0006-accounts-en-rollen.md) | Geaccepteerd |
+| 0007 | [Autorisatie server-side, bewezen met toegangstests](0007-autorisatie-server-side.md) | Geaccepteerd |
+| 0008 | [Privacy by design](0008-privacy-by-design.md) | Geaccepteerd |
+| 0009 | [Leerinhoud gescheiden van gebruikersgegevens, met de skill als bron](0009-inhoud-gescheiden.md) | Geaccepteerd |
+| 0010 | [E-mail via Brevo, afzender info@hanumanchalisa.nl](0010-email-brevo.md) | Geaccepteerd |
+| 0011 | [Lokale controles in plaats van GitHub Actions](0011-lokale-controles.md) | Geaccepteerd |
+| 0012 | [Git-werkwijze: een tak per bouwstap, akkoord van Loes](0012-git-werkwijze.md) | Geaccepteerd |
+| 0013 | [Uitrollen, back-ups en terugdraaien](0013-uitrollen-backup-terugdraaien.md) | Geaccepteerd |
+| 0014 | [Bewaking via een externe uptime-dienst](0014-bewaking.md) | Geaccepteerd |
+| 0015 | [Stijl en toegankelijkheid (WCAG 2.1 AA)](0015-stijl-toegankelijkheid.md) | Geaccepteerd |
+| 0016 | [AI-gids in versie 1 met Mistral Small 4 via het EU-endpoint](0016-ai-gids-mistral.md) | Geaccepteerd |
+| 0017 | [Code-review door een tweede AI-model](0017-code-review-door-ai.md) | Geaccepteerd |

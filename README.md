@@ -13,6 +13,7 @@ iedereen en stuurt bij met feedback en opdrachten.
 | Map / bestand | Inhoud |
 | --- | --- |
 | `docs/blauwdruk.md` | Kopie van de blauwdruk: scope, rollen, schermen, datamodel, toegangsregels, privacy, techniek, beveiliging, bouwvolgorde, ontwikkelprocedure, stijl, besluiten |
+| `docs/adr/` | Architectuurbesluiten (ADR's): per technisch onderwerp het besluit, het waarom en de alternatieven |
 | `skill/` | De Hanuman Chalisa-skill: tekst (Devanagari, transliteratie, Nederlandse vertaling), woordenlijst, commentaren, episodes, recitatie, contemplatie, bronnen. Dit is de bron voor de leerinhoud van de app |
 | `app/` | (komt in bouwstap 3) De Django-applicatie |
 
