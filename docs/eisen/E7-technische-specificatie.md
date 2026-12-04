@@ -58,7 +58,7 @@ Alleen wat nodig is (NFR-ONH-04). Exacte versies en hashes in `requirements.txt`
 
 pytest, pytest-django, pytest-cov, factory-boy, Playwright + axe-core (routetests en toegankelijkheid), ruff, mypy, django-stubs, djLint, Bandit, pip-audit, pip-licenses, Gitleaks, pip-tools.
 
-**Toegestane licenties:** MIT, BSD, Apache-2.0, PSF, ISC, MPL-2.0, LGPL (als bibliotheek), OFL (lettertypen). Andere: eerst Loes.
+**Toegestane licenties:** MIT, BSD, Apache-2.0, PSF, ISC, MPL-2.0, LGPL (als bibliotheek), OFL (lettertypen), Unlicense, MIT-0 (toegestaan door Loes op 4 december 2026). Andere: eerst Loes.
 
 **Vastgestelde versies (stap 3, 4 december 2026).** Met hashes in `requirements.txt`; alle productiebibliotheken installeren onder Python 3.13, en de Django-uitbreidingen ondersteunen Django 5.2.
 
@@ -68,7 +68,7 @@ pytest, pytest-django, pytest-cov, factory-boy, Playwright + axe-core (routetest
 | psycopg (binary) | 3.3.9 | LGPL-3.0 (als bibliotheek) |
 | gunicorn | 27.0.1 | MIT |
 | argon2-cffi | 25.1.0 | MIT |
-| django-otp | 1.7.6 | Unlicense (ter beslissing aan Loes) |
+| django-otp | 1.7.6 | Unlicense |
 | qrcode | 8.2 | BSD |
 | django-axes | 9.1.0 | MIT |
 | django-csp | 4.0 | BSD (Django 5.2 heeft nog geen eigen CSP) |
@@ -78,7 +78,7 @@ pytest, pytest-django, pytest-cov, factory-boy, Playwright + axe-core (routetest
 | pgvector | 0.5.1 | MIT |
 | PyYAML | 6.0.4 | MIT |
 
-Onderliggende bibliotheken: MIT, BSD, Apache-2.0, PSF-2.0 en MPL-2.0 (certifi), plus cffi met MIT-0 (ter beslissing aan Loes). `colorama` en `tzdata` staan erin omdat pip-tools op Windows vastzet; op de server zijn ze overbodig maar onschadelijk.
+Onderliggende bibliotheken: MIT, BSD, Apache-2.0, PSF-2.0 en MPL-2.0 (certifi), plus cffi met MIT-0. `colorama` en `tzdata` staan erin omdat pip-tools op Windows vastzet; op de server zijn ze overbodig maar onschadelijk.
 
 ## 4. Configuratie (omgevingsvariabelen)
 
