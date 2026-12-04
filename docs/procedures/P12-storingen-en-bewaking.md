@@ -14,7 +14,7 @@
 | Back-up mislukt | Back-upscript (P11) | Loes |
 | AI-gids: maandbudget bijna op | Budgetwaarschuwing bij Mistral (P16) | Loes |
 
-Keuze van de uptime-dienst vast te leggen in stap 3; voorkeur voor een dienst die alleen het webadres nodig heeft.
+Uptime-dienst: **Better Stack**, gratis plan (besluit #4, Loes, 4 december 2026). Het account staat op naam van Loes, met tweestapsverificatie; de inloggegevens staan in de kluis (P08). De controles van `hanumanchalisa.nl/gezond` en `test.hanumanchalisa.nl/gezond` (elke 3 minuten, e-mail aan Loes) komen erbij zodra die adressen draaien (#15, #17).
 
 ## Ernst
 
