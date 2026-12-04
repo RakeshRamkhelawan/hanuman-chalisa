@@ -18,7 +18,7 @@ Bij elke bouwstap uit de blauwdruk (stap 2 t/m 10) en bij elke latere wijziging 
 7. **Verslag.** Claude levert het stapverslag (sjabloon hieronder).
 8. **Akkoord.** Loes zegt "akkoord" of geeft feedback. Bij feedback: terug naar stap 3.
 9. **Samenvoegen.** Na akkoord voegt Claude de tak samen met `main` (P02).
-10. **Documentatie bijwerken.** Volgens P06: blauwdruk, ADR's, procedures en `claude/startpunt.md` in het project.
+10. **Documentatie bijwerken.** Volgens P06: blauwdruk, ADR's, procedures en `CLAUDE.md`.
 
 ## Sjabloon: opdracht
 
@@ -58,3 +58,10 @@ Vraag aan Loes:       akkoord om samen te voegen?
 - [ ] Loes heeft de testscenario's doorlopen en akkoord gegeven
 - [ ] Documentatie bijgewerkt (P06)
 - [ ] Geen geheimen in code of commits
+
+## Wijzigingen
+
+| Datum | Wijziging |
+| --- | --- |
+| 2026-12-04 | Eerste versie |
+| 2026-12-04 | Startpunt vervangen door `CLAUDE.md` in de repository |

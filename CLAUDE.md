@@ -1,0 +1,30 @@
+# hanumanchalisa.nl
+
+Django-webapp waarin studenten de Hanuman Chalisa leren en de leraar, Loes, hen volgt. Loes is de enige eigenaar: zij beslist, test en geeft akkoord. Alle accounts van sanskritisetu.org zijn van haar. Schrijf documenten, commits en uitleg in het Nederlands.
+
+## Waar je zoekt
+
+| Wanneer | Lees |
+| --- | --- |
+| Je begint aan een issue of wijziging | `docs/procedures/P01-werkwijze-per-bouwstap.md`, daarna de index `docs/procedures/README.md` voor de procedure van die handeling |
+| Een issue noemt eisnummers (`FR-`, `SEC-`, `NFR-`) | `docs/eisen/`: E6 zegt hoe een test naar een eis verwijst |
+| Je maakt of twijfelt over een technische keuze | `docs/adr/README.md`; een nieuw besluit krijgt een nieuw ADR (P06) |
+| Je raakt de server | P07 (inrichten), P10 (uitrollen), `docs/server.md` (wat er draait; komt met issue #6) |
+| Je werkt aan leerinhoud of de gids | `skill/` (bron van de inhoud), P15, P16, P18 |
+| Je wilt weten wat er gebouwd moet worden en waarom | `docs/blauwdruk.md` |
+
+De levende blauwdruk is het Claude-document "Blauwdruk hanumanchalisa.nl"; `docs/blauwdruk.md` is een kopie. Pas je de kopie aan, meld dan aan Loes dat het Claude-document dezelfde wijziging nodig heeft.
+
+## Stand van zaken
+
+De issues op GitHub zijn de opdrachten; de mijlpalen zijn de bouwstappen uit de blauwdruk. Begin met `gh issue list --repo RakeshRamkhelawan/hanuman-chalisa` en lees het issue dat je oppakt volledig: daarin staan context, taak, eisen, wanneer klaar en wat niet mag veranderen.
+
+## Harde grenzen
+
+- **Kindstem draait op dezelfde server: alleen lezen.** Zijn map, containers, database, webserver en gebruiker blijven zoals ze zijn.
+- **Verwijderen of overschrijven** op de server (bestanden, database, containers) gebeurt pas na uitdrukkelijk akkoord van Loes in de chat, en altijd met eerst een database-back-up.
+- **De server is voor de draaiende app.** Ontwikkelen gebeurt in deze repository; op de server wordt alleen uitgerold volgens P10.
+- **Geheimen staan alleen in `.env` op de server.** Wachtwoorden, sleutels en tokens komen niet in de repository, in commits of in de chat; Loes zet ze daar zelf neer (P08).
+- **`main` bevat alleen wat Loes heeft goedgekeurd.** Werk op een eigen tak (P02) en voeg samen na haar akkoord.
+- **Testen met testgegevens.** Echte gebruikersgegevens blijven op de server: reflecties kunnen iets zeggen over iemands geloof (AVG).
+- **Versteksten komen uit `skill/references/tekst.md`.** Commentaren van anderen staan er in eigen woorden met bron; beschermde vertalingen worden niet letterlijk overgenomen.
