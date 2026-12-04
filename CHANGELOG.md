@@ -12,3 +12,4 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 - Kennisbank voor de gids met zoeken op betekenis (ADR 0027, P18).
 - Agentharnas: `CLAUDE.md`, grenzen voor Claude, plugins per project en een hook die elke push naar `main` weigert; goedgekeurd door Loes op 4 december 2026.
 - Werken met issues, een kanbanbord en iteraties van maximaal 5 dagen; per issue een tak en pull request (ADR 0026, P01, P02, sjablonen in `.github/`).
+- Iteraties op het kritieke pad in twee sporen, één testmoment per dag; planning 7–20 december (ADR 0028).

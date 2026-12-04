@@ -31,3 +31,4 @@ Elk technisch besluit voor hanumanchalisa.nl, met het waarom. Zie [0001](0001-we
 | 0025 | [Bescherming tegen aanvallen en misbruik van de gids](0025-misbruik-en-aanvallen.md) | Geaccepteerd |
 | 0026 | [Werken met issues, een kanbanbord en iteraties van maximaal 5 dagen](0026-issues-kanban-iteraties.md) | Geaccepteerd |
 | 0027 | [Kennisbank voor de gids met zoeken op betekenis (pgvector)](0027-kennisbank-pgvector.md) | Geaccepteerd |
+| 0028 | [Iteraties vullen op het kritieke pad, in twee sporen](0028-iteraties-kritieke-pad.md) | Geaccepteerd |
