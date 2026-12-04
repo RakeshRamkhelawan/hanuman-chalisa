@@ -1,0 +1,10 @@
+[project]
+name = "hanumanchalisa"
+version = "0.0.0"
+requires-python = ">=3.13,<3.14"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.dev"
+pythonpath = ["app"]
+testpaths = ["app"]
+markers = ["eis(*nummers): koppelt een test aan eisen (E6)"]

@@ -1,0 +1,7 @@
+# Ontwikkeling en controle (E7 §3); de overige controlegereedschappen komen met make check (#10).
+# Vastzetten met: pip-compile --generate-hashes requirements-dev.in
+-c requirements.txt
+pytest
+pytest-django
+pip-tools
+pip-licenses

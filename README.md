@@ -30,6 +30,18 @@ Django + PostgreSQL in Docker, achter Caddy (https), op de OVH-server naast
 Kindstem. E-mail via Brevo. Domein bij Strato. Testomgeving op
 `test.hanumanchalisa.nl`.
 
+## Lokaal draaien (alleen verzonnen gegevens)
+
+```powershell
+py -3.13 -m venv .venv
+.venv\Scripts\pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+docker run -d --name hanuman-dev-db -e POSTGRES_USER=hanuman -e POSTGRES_PASSWORD=hanuman -e POSTGRES_DB=hanuman -p 127.0.0.1:5432:5432 pgvector/pgvector:pg17
+.venv\Scripts\python -m pytest
+.venv\Scripts\python app\manage.py runserver
+```
+
+Daarna geeft `http://127.0.0.1:8000/gezond` "ok". Gebruik `127.0.0.1` en niet `localhost`: onder Windows kost elke databaseverbinding via `localhost` 5 seconden extra.
+
 ## Werkwijze
 
 De volledige werkwijze staat in `docs/procedures/` (begin bij P01). In het kort:

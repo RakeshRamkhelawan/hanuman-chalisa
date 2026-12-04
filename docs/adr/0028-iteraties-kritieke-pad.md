@@ -7,7 +7,7 @@
 
 ## Context
 
-Volgens ADR 0026 stelt Claude per iteratie een selectie voor en kiest Loes. De volgorde ligt echter al vast: de mijlpalen geven de bouwstappen, en binnen een stap bepalen afhankelijkheden de rest (#6 → #7 → #8). Loes wil in 14 dagen klaar zijn (7–20 december, ongeveer 8 uur per dag). De snelheid wordt niet bepaald door het bouwen, maar door de momenten waarop Loes nodig is: beslissen, testen, akkoord op de server.
+Volgens ADR 0026 stelt Claude per iteratie een selectie voor en kiest Loes. De volgorde ligt echter al vast: de mijlpalen geven de bouwstappen, en binnen een stap bepalen afhankelijkheden de rest (#6 → #7 → #8). Loes wil in 14 dagen klaar zijn (4–17 december, ongeveer 8 uur per dag). De snelheid wordt niet bepaald door het bouwen, maar door de momenten waarop Loes nodig is: beslissen, testen, akkoord op de server.
 
 ## Besluit
 
@@ -15,7 +15,7 @@ Volgens ADR 0026 stelt Claude per iteratie een selectie voor en kiest Loes. De v
 - **Twee sporen tegelijk**, zodat het maximum van 2 in Bezig altijd benut wordt: één spoor met werk dat Loes nodig heeft (server, DNS, beslissingen), één spoor met werk dat niemand nodig heeft (lokaal bouwen). Wacht het ene spoor op Loes, dan loopt het andere door.
 - **Beslispunten aan het begin** van een iteratie, in één keer voorgelegd, zodat geen beslissing later werk blokkeert.
 - **Eén vast testmoment per dag:** Loes loopt de kolom Ter beoordeling in één keer door. Claude werkt intussen aan een volgend, onafhankelijk issue.
-- **Indeling voor 7–20 december:** iteratie 1 (7–11 dec) stap 3; iteratie 2 (12–16 dec) stap 4 tot en met 6; iteratie 3 (17–20 dec) stap 7 tot en met 10.
+- **Indeling voor 4–17 december:** iteratie 1 (4–8 dec) stap 3; iteratie 2 (9–13 dec) stap 4 tot en met 6; iteratie 3 (14–17 dec) stap 7 tot en met 10.
 
 De rest van 0026 blijft gelden.
 
