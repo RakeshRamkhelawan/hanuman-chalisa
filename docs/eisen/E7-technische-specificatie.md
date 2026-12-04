@@ -15,7 +15,7 @@ De technische invulling van E1–E6 en E8, tot op het niveau waarop gebouwd word
 | App-server | Gunicorn, 2 werkprocessen × 2 threads (bij 100 studenten ruim voldoende), time-out 60 s (AI-gids 30 s + marge) |
 | Python | 3.13 (ADR 0022) |
 | Database | PostgreSQL 17 met de extensie pgvector (officieel pgvector-image of postgres:17 met pgvector), eigen container, eigen volume, alleen intern netwerk |
-| Serverbescherming | fail2ban (of gelijkwaardig) voor SSH en Caddy-logs; snelheidslimieten in Caddy (SEC-SRV) |
+| Serverbescherming | fail2ban (of gelijkwaardig) voor SSH en Caddy-logs; snelheidslimieten in de app (SEC-SRV-02, ADR 0029) |
 
 ## 2. Docker Compose-opbouw
 
