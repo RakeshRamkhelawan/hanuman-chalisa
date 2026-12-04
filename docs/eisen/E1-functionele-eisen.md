@@ -28,9 +28,10 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 | FR-ACC-05 | Wachtwoord vergeten: herstellink per mail (1 uur geldig, één keer bruikbaar) | M | Link werkt één keer; daarna en na 1 uur ongeldig |
 | FR-ACC-06 | Meldingen verraden niet of een e-mailadres al een account heeft (aanmelden, inloggen, herstel) | M | Zelfde melding voor bestaand en niet-bestaand adres |
 | FR-ACC-07 | Mijn account: naam en wachtwoord wijzigen; e-mail wijzigen met bevestiging op het nieuwe adres | M | Wijzigingen werken; nieuw adres pas actief na bevestiging |
-| FR-ACC-08 | Tweestapsverificatie (app-code) voor het leraarsaccount verplicht | M | Leraar kan niet inloggen zonder tweede stap |
-| FR-ACC-09 | Tweestapsverificatie optioneel voor studenten | C | Student kan het aanzetten in Mijn account |
+| FR-ACC-08 | Tweestapsverificatie (app-code) is een keuze voor iedereen, ook voor de leraar; aan- en uitzetten in Mijn account, met eenmalige herstelcodes (ADR 0023) | M | Aanzetten, inloggen met code en uitzetten werken voor student en leraar |
+| FR-ACC-09 | Leraar zonder tweestapsverificatie ziet bij elke keer inloggen een herinnering om het aan te zetten | S | Herinnering zichtbaar zolang het uit staat |
 | FR-ACC-10 | De leraarsrol kan alleen op de server worden toegekend, nooit via de app | M | Geen enkel formulier of verzoek kan de rol wijzigen |
+| FR-ACC-11 | E-mail aan de leraar bij inloggen op het leraarsaccount vanaf een nieuw apparaat of nieuwe browser (ADR 0023) | M | Mail komt aan bij eerste login op nieuw apparaat |
 
 ## PAD — Leerpad
 

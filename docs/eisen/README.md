@@ -28,8 +28,7 @@ Deze waarden zijn als redelijke startwaarde ingevuld:
 
 | Onderwerp | Startwaarde | Eis |
 | --- | --- | --- |
-| Tweestapsverificatie leraar verplicht | ja | FR-ACC-08, SEC-AUT-04 |
-| Tweestapsverificatie studenten | optioneel (C) | FR-ACC-09, SEC-AUT-05 |
+| Tweestapsverificatie | keuze voor iedereen, ook de leraar (besloten door Loes, ADR 0023) | FR-ACC-08, SEC-AUT-04/05 |
 | "Staat stil" na | 14 dagen zonder activiteit | FR-LER-01 |
 | Max. lengte reflectie / feedback / gidsvraag | 5.000 / 2.000 / 1.000 tekens | FR-REF-01, FR-FBK-01, FR-GDS-05 |
 | Sessieduur student / leraar | 14 dagen (of 2 uur zonder "ingelogd blijven") / 30 min inactief, 8 uur max. | SEC-SES-03/04 |

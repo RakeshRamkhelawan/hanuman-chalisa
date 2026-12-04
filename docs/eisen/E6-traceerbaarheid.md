@@ -31,7 +31,7 @@ Eis (E1–E5)  ──▶  Bouwstap (blauwdruk)  ──▶  Test(s)  ──▶  S
 | --- | --- |
 | 2 Prototype | Vorm en toon van OPN, PAD, VRS, GDS, LER (nog niet werkend); NFR-GBR-03/05 als richting |
 | 3 Server en geraamte | FR-OPN-04, NFR-BES-*, NFR-ONH-06, NFR-KOS-01, NFR-KOS-03, SEC-HDR-*, SEC-DAT-01/02/03/04, SEC-KET-*, KWA-* (gereedschap ingericht) |
-| 4 Accounts | FR-ACC-*, FR-MAIL-01/02/04 (accountmails), SEC-AUT-*, SEC-SES-*, SEC-TOE-01/04, SEC-LOG-* |
+| 4 Accounts | FR-ACC-* (incl. ADR 0023), FR-MAIL-01/02/04 (accountmails), SEC-AUT-*, SEC-SES-*, SEC-TOE-01/04, SEC-LOG-* |
 | 5 Inhoud laden | FR-INH-01/02/04, FR-VRS-01, FR-WRD-01 |
 | 6 Leerpad | FR-PAD-*, FR-VRS-02/03/05/06/07, FR-VRS-04, FR-OPN-01/02 |
 | 7 Reflecties, oefenen, reciteren | FR-REF-*, FR-OEF-*, FR-REC-*, FR-WRD-02, FR-FBK-01, FR-MAIL-03 |

@@ -9,8 +9,11 @@ De app voldoet aan OWASP ASVS 5.0.0 niveau 2 (ADR 0020). Hieronder staat wat dat
 | SEC-AUT-01 | Wachtwoorden min. 12 tekens, max. minstens 64; geen eisen aan tekensoorten; vergelijken met een lijst van veelgebruikte en gelekte wachtwoorden |
 | SEC-AUT-02 | Wachtwoorden opgeslagen met Argon2id (via Django) |
 | SEC-AUT-03 | Afremmen: na 5 foute pogingen per account of per IP-adres oplopende wachttijd; na 10 tijdelijke blokkade (15 min) |
-| SEC-AUT-04 | Tweestapsverificatie (TOTP-app) verplicht voor het leraarsaccount; herstelcodes eenmalig getoond |
-| SEC-AUT-05 | Tweestapsverificatie beschikbaar voor studenten (C); als ASVS niveau 2 dit voor alle gebruikers vereist, wordt dit vóór livegang als bewuste afwijking of als verplichting vastgelegd |
+| SEC-AUT-04 | Tweestapsverificatie (TOTP-app) beschikbaar voor iedereen, niet verplicht; herstelcodes eenmalig getoond en alleen als hash opgeslagen |
+| SEC-AUT-05 | Bewuste afwijking van ASVS niveau 2 voor zover dat tweestapsverificatie verplicht stelt (ADR 0023). Compenserende maatregelen voor het leraarsaccount: SEC-AUT-09 t/m 11, SEC-SES-04 |
+| SEC-AUT-09 | Leraarsaccount: wachtwoord min. 16 tekens |
+| SEC-AUT-10 | Leraarsaccount: e-mailmelding bij inloggen vanaf een nieuw apparaat of nieuwe browser (FR-ACC-11) |
+| SEC-AUT-11 | Leraarsaccount: strengere afremming — na 3 foute pogingen oplopende wachttijd, na 5 blokkade van 1 uur met e-mailmelding |
 | SEC-AUT-06 | Bevestigings- en herstellinks: willekeurig, eenmalig, beperkt geldig (24 u / 1 u), alleen als hash opgeslagen |
 | SEC-AUT-07 | Geen verschil in melding of reactietijd tussen bestaand en niet-bestaand e-mailadres |
 | SEC-AUT-08 | Wachtwoord of e-mail wijzigen vraagt het huidige wachtwoord; bij wijziging een melding naar het (oude) adres |
@@ -32,7 +35,7 @@ De app voldoet aan OWASP ASVS 5.0.0 niveau 2 (ADR 0020). Hieronder staat wat dat
 | SEC-TOE-01 | Alles standaard dicht; elke view heeft een expliciete regel (E2) |
 | SEC-TOE-02 | Gegevens van een student alleen op te vragen via selectors die op eigenaar filteren; "niet van jou" geeft 404 |
 | SEC-TOE-03 | Leraar ziet nooit niet-gedeelde reflecties, gidsgesprekken of wachtwoordgegevens |
-| SEC-TOE-04 | Beheerscherm alleen voor de leraar, met tweestapsverificatie, op een niet-standaard adres |
+| SEC-TOE-04 | Beheerscherm alleen voor de leraar, op een niet-standaard adres; extra wachtwoordbevestiging bij openen na 30 minuten |
 | SEC-TOE-05 | Alle toegangsregels uit de blauwdruk hebben een automatische test (100% dekking rechtenlogica) |
 
 ## INV — Invoer en uitvoer
