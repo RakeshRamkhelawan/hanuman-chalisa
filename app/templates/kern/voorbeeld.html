@@ -1,0 +1,93 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Voorbeeld van het ontwerp" %}
+{% endblock titel %}
+{% block terug %}
+    <a class="kopbalk__terug" href="#">
+        {% include "kern/icoon.html" with naam="pijl-terug" %}
+    {% translate "Station 1" %}</a>
+{% endblock terug %}
+{% block kop %}
+    {% translate "Vers 1" %}
+{% endblock kop %}
+{% block ondertitel %}
+    <p class="kopbalk__ondertitel">{% translate "Voorbeeld van het ontwerpsysteem (E8)" %}</p>
+{% endblock ondertitel %}
+{% block inhoud %}
+    <section class="kaart verskaart" aria-label="{% translate 'Vers' %}">
+        <p class="verskaart__devanagari" lang="hi">{{ vers.devanagari }}</p>
+        {% include "kern/icoon.html" with naam="lotus" klasse="verskaart__lotus" %}
+        <p class="verskaart__transliteratie" lang="sa-Latn">{{ vers.transliteratie }}</p>
+        <p>{{ vers.vertaling }}</p>
+    </section>
+    <h2>{% translate "Lagen" %}</h2>
+    <ul class="chips">
+        <li>
+            <a class="chip chip--gelezen" href="#">
+                {% include "kern/icoon.html" with naam="vinkje" %}
+            {% translate "Klank" %}<span class="verborgen">{% translate "(gelezen)" %}</span></a>
+        </li>
+        <li>
+            <a class="chip chip--actief" href="#" aria-current="true">{% translate "Woord" %}</a>
+        </li>
+        <li>
+            <a class="chip" href="#">{% translate "Verhaal" %}</a>
+        </li>
+        <li>
+            <a class="chip" href="#">{% translate "Stemmen" %}</a>
+        </li>
+        <li>
+            <a class="chip" href="#">{% translate "Binnenkant" %}</a>
+        </li>
+        <li>
+            <a class="chip" href="#">{% translate "Stilte" %}</a>
+        </li>
+    </ul>
+    <div class="tipvlak">
+        {% include "kern/icoon.html" with naam="info" %}
+        <p>{% translate "Lees het vers eerst hardop. De klank komt vóór de betekenis." %}</p>
+    </div>
+    <h2>{% translate "Knoppen" %}</h2>
+    <div class="knoppen kaart">
+        <a class="knop knop--primair" href="#">{% translate "Verder naar Woord" %}
+            {% include "kern/icoon.html" with naam="pijl-verder" %}
+        </a>
+        <a class="knop knop--secundair" href="#">
+            {% include "kern/icoon.html" with naam="reciteren" %}
+        {% translate "Luister" %}</a>
+    </div>
+    <h2>{% translate "Formulierveld" %}</h2>
+    <form class="kaart" action="#" method="get">
+        <div class="veld">
+            <label for="voorbeeld-naam">{% translate "Je voornaam" %}</label>
+            <input id="voorbeeld-naam"
+                   name="naam"
+                   type="text"
+                   autocomplete="given-name"
+                   aria-describedby="voorbeeld-naam-hulp">
+            <p class="hulptekst" id="voorbeeld-naam-hulp">{% translate "Zo spreekt Loes je aan." %}</p>
+        </div>
+    </form>
+    <h2>{% translate "Badges" %}</h2>
+    <div class="badges kaart">
+        <span class="badge badge--actief">
+            {% include "kern/icoon.html" with naam="vinkje" %}
+        {% translate "Actief" %}</span>
+        <span class="badge badge--stil">
+            {% include "kern/icoon.html" with naam="waarschuwing" %}
+        {% translate "Staat stil" %}</span>
+        <span class="badge badge--nieuw">
+            {% include "kern/icoon.html" with naam="info" %}
+        {% translate "Nieuw" %}</span>
+    </div>
+    <h2>{% translate "Pictogrammen" %}</h2>
+    <ul class="iconen kaart">
+        {% for naam, label in iconen %}
+            <li>{% include "kern/icoon.html" with naam=naam %}{{ label }}</li>
+        {% endfor %}
+    </ul>
+{% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="pad" %}
+{% endblock navigatie %}

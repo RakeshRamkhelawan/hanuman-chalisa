@@ -1,0 +1,51 @@
+{% load static i18n %}
+<!DOCTYPE html>
+{% get_current_language as taal %}
+<html lang="{{ taal }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>
+            {% block titel %}{% endblock %}
+            · {% translate "hanumanchalisa.nl" %}
+        </title>
+        <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+        <link rel="stylesheet" href="{% static 'css/basis.css' %}">
+    </head>
+    <body>
+        <a class="overslaan" href="#inhoud">{% translate "Naar de inhoud" %}</a>
+        <header class="kopbalk">
+            <svg class="kopbalk__krans" aria-hidden="true" focusable="false">
+                <use href="{% static 'iconen.svg' %}#stralenkrans"></use>
+            </svg>
+            <div class="kopbalk__binnen">
+                {% block terug %}{% endblock %}
+                <h1>
+                    {% block kop %}{% endblock %}
+                </h1>
+                {% block ondertitel %}{% endblock %}
+            </div>
+        </header>
+        <main id="inhoud" class="inhoud">
+            {% block inhoud %}{% endblock %}
+        </main>
+        {% block navigatie %}{% endblock %}
+        {% block voettekst %}
+            <footer class="voettekst">
+                {# shortcut: links wijzen nog nergens heen; ze krijgen een adres zodra de pagina's bestaan (stap 4 en 10). #}
+                {# Doneren komt erbij zodra er een doneerlink is ingesteld (E8 §5). #}
+                <ul>
+                    <li>
+                        <a href="#">{% translate "Privacy" %}</a>
+                    </li>
+                    <li>
+                        <a href="#">{% translate "Voorwaarden" %}</a>
+                    </li>
+                    <li>
+                        <a href="#">{% translate "Toegankelijkheid" %}</a>
+                    </li>
+                </ul>
+            </footer>
+        {% endblock %}
+    </body>
+</html>

@@ -1,0 +1,77 @@
+"""Browsertests met Playwright en axe-core (P17). Draaien met `make toegankelijkheid`."""
+
+import os
+
+import pytest
+from axe_playwright_python.sync_playwright import Axe
+
+# Playwright draait een eigen event-loop; Django weigert dan databasewerk zonder deze vlag.
+os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
+
+pytestmark = [pytest.mark.browser, pytest.mark.django_db(transaction=True)]
+
+
+@pytest.fixture
+def voorbeeld(page, live_server):
+    verzoeken: list[str] = []
+    page.on("request", lambda verzoek: verzoeken.append(verzoek.url))
+    page.goto(f"{live_server.url}/voorbeeld", wait_until="networkidle")
+    page.evaluate("document.fonts.ready")
+    return page, verzoeken, live_server.url
+
+
+@pytest.mark.eis("SEC-HDR-05", "NFR-PRV-03")
+def test_alles_komt_van_de_eigen_site(voorbeeld):
+    _, verzoeken, adres = voorbeeld
+    assert verzoeken
+    assert [url for url in verzoeken if not url.startswith(adres)] == []
+
+
+@pytest.mark.eis("NFR-PRV-03")
+def test_eigen_lettertypen_zijn_geladen(voorbeeld):
+    page, verzoeken, _ = voorbeeld
+    geladen = page.evaluate(
+        "[...document.fonts].filter(f => f.status === 'loaded')"
+        ".map(f => f.family.replaceAll('\"', ''))"
+    )
+    assert {"Cormorant Garamond", "Source Serif 4", "Noto Serif Devanagari"} <= set(geladen)
+    assert any(url.endswith(".woff2") for url in verzoeken)
+
+
+@pytest.mark.eis("NFR-GBR-03")
+def test_axe_vindt_geen_ernstige_fouten(voorbeeld):
+    page, _, _ = voorbeeld
+    fouten = [
+        f"{v['id']}: {v['help']}"
+        for v in Axe().run(page).response["violations"]
+        if v["impact"] in ("serious", "critical")
+    ]
+    assert fouten == []
+
+
+@pytest.mark.eis("NFR-GBR-03")
+def test_focus_is_zichtbaar(voorbeeld):
+    page, _, _ = voorbeeld
+    page.keyboard.press("Tab")
+    focus = page.evaluate(
+        "(() => { const s = getComputedStyle(document.activeElement);"
+        " return [document.activeElement.className, s.outlineStyle, s.outlineWidth]; })()"
+    )
+    assert focus == ["overslaan", "solid", "3px"]
+
+
+@pytest.mark.eis("NFR-GBR-03")
+def test_geen_beweging_bij_verminderde_beweging(voorbeeld):
+    page, _, _ = voorbeeld
+    duur = "getComputedStyle(document.querySelector('.chip')).transitionDuration"
+    assert page.evaluate(duur) != "0s"
+    page.emulate_media(reduced_motion="reduce")
+    assert page.evaluate(duur) == "0s"
+
+
+@pytest.mark.eis("NFR-GBR-03")
+@pytest.mark.parametrize("breedte", [320, 375, 768, 1280])
+def test_geen_horizontaal_scrollen(voorbeeld, breedte):
+    page, _, _ = voorbeeld
+    page.set_viewport_size({"width": breedte, "height": 800})
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
