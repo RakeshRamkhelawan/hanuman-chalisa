@@ -22,9 +22,9 @@ Alle eisen aan hanumanchalisa.nl versie 1, op elkaar afgestemd en genummerd. Sam
 
 Een eis wijzigen, toevoegen of schrappen gaat via P06: Loes beslist, Claude past eisen, blauwdruk, ADR's en procedures in één keer aan. Een eis verandert nooit stilzwijgend tijdens het bouwen.
 
-## Nog te bevestigen bij goedkeuring
+## Vastgestelde waarden
 
-Deze waarden zijn als redelijke startwaarde ingevuld:
+Deze waarden zijn door Loes bevestigd op 4 december 2026:
 
 | Onderwerp | Startwaarde | Eis |
 | --- | --- | --- |
