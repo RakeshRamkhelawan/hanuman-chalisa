@@ -1,0 +1,119 @@
+"""Gebruikers en links (E7 §5). De rol verandert alleen met `manage.py zet_rol` (FR-ACC-10)."""
+
+import hashlib
+import secrets
+from datetime import timedelta
+from typing import Any
+
+from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
+from django.db import models
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from kern.models import Tijdstempels
+
+
+class GebruikerManager(BaseUserManager["Gebruiker"]):
+    def create_user(self, email: str, wachtwoord: str | None = None, **velden: Any) -> "Gebruiker":
+        gebruiker = self.model(email=email, **velden)
+        gebruiker.set_password(wachtwoord)
+        gebruiker.save(using=self._db)
+        return gebruiker
+
+    def get_by_natural_key(self, username: str | None) -> "Gebruiker":
+        return self.get(email=(username or "").lower())
+
+
+class Gebruiker(Tijdstempels, AbstractBaseUser):
+    class Rol(models.TextChoices):
+        STUDENT = "student", _("Student")
+        LERAAR = "leraar", _("Leraar")
+
+    class Herkomst(models.TextChoices):
+        SOCIALE_MEDIA = "sociale_media", _("Sociale media")
+        TEMPEL = "tempel", _("Tempel of satsang")
+        BEKENDE = "bekende", _("Via een bekende")
+        ZOEKMACHINE = "zoekmachine", _("Zoekmachine")
+        ANDERS = "anders", _("Anders")
+
+    email = models.EmailField(_("e-mailadres"), max_length=254, unique=True)
+    naam = models.CharField(_("naam"), max_length=80)
+    # Niet bewerkbaar: geen enkel formulier kan dit veld tonen of opslaan (FR-ACC-10).
+    rol = models.CharField(max_length=10, choices=Rol.choices, default=Rol.STUDENT, editable=False)
+    email_bevestigd = models.DateTimeField(null=True, blank=True)
+    herkomst = models.CharField(_("hoe ken je ons"), max_length=20, choices=Herkomst.choices)
+    leeftijd_bevestigd = models.BooleanField(_("16 jaar of ouder"))
+    toestemming_op = models.DateTimeField()
+    toestemming_versie = models.CharField(max_length=20)
+    gids_toestemming_op = models.DateTimeField(null=True, blank=True)
+    laatst_actief = models.DateTimeField(default=timezone.now)
+    inactief_gewaarschuwd_op = models.DateTimeField(null=True, blank=True)
+    geblokkeerd = models.BooleanField(default=False)
+
+    objects = GebruikerManager()
+
+    USERNAME_FIELD = "email"
+    EMAIL_FIELD = "email"
+    REQUIRED_FIELDS = ["naam"]
+
+    class Meta:
+        verbose_name = _("gebruiker")
+        verbose_name_plural = _("gebruikers")
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(leeftijd_bevestigd=True), name="leeftijd_bevestigd"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(rol__in=["student", "leraar"]), name="geldige_rol"
+            ),
+        ]
+
+    @property
+    def is_active(self) -> bool:  # type: ignore[override]
+        """Een geblokkeerd account kan niet inloggen (FR-LER-04)."""
+        return not self.geblokkeerd
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.email = self.email.lower()
+        super().save(*args, **kwargs)
+
+
+def _hash(ruw: str) -> str:
+    return hashlib.sha256(ruw.encode()).hexdigest()
+
+
+class Token(Tijdstempels):
+    """Link voor bevestigen, herstellen of e-mail wijzigen; alleen de hash (SEC-AUT-06)."""
+
+    class Soort(models.TextChoices):
+        BEVESTIGEN = "bevestigen", _("E-mail bevestigen")
+        HERSTELLEN = "herstellen", _("Wachtwoord herstellen")
+        EMAIL_WIJZIGEN = "email_wijzigen", _("E-mail wijzigen")
+
+    gebruiker = models.ForeignKey(Gebruiker, on_delete=models.CASCADE, related_name="tokens")
+    soort = models.CharField(max_length=20, choices=Soort.choices)
+    token_hash = models.CharField(max_length=64, unique=True)
+    verloopt_op = models.DateTimeField()
+    gebruikt_op = models.DateTimeField(null=True, blank=True)
+
+    @classmethod
+    def maak(cls, gebruiker: Gebruiker, soort: str, geldig: timedelta) -> str:
+        """Geeft het token voor in de link; dat wordt nergens bewaard."""
+        ruw = secrets.token_urlsafe(32)
+        cls.objects.create(
+            gebruiker=gebruiker,
+            soort=soort,
+            token_hash=_hash(ruw),
+            verloopt_op=timezone.now() + geldig,
+        )
+        return ruw
+
+    @classmethod
+    def geldig(cls, ruw: str, soort: str) -> "Token | None":
+        """Niet gebruikt en niet verlopen; gebruik_op zetten doet de aanroeper bij gebruik."""
+        return cls.objects.filter(
+            token_hash=_hash(ruw),
+            soort=soort,
+            gebruikt_op__isnull=True,
+            verloopt_op__gt=timezone.now(),
+        ).first()

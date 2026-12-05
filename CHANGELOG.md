@@ -24,3 +24,4 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 - Dagelijkse back-up: versleuteld met age, naar onwisbare opslag bij OVH, 7 dagen lokaal, melding via Better Stack; script voor de hersteltest (ADR 0031, #16).
 - Bewaking: logboek in JSON zonder persoonsgegevens, 90 dagen bewaard; elk uur een controle op fouten en schijfruimte met melding via Better Stack; eigen foutpagina's zonder technische details; uptimecontrole van `/gezond` (ADR 0032, #17).
 - Achtergrondtaken als timers op de server in plaats van een cron-container (ADR 0033); onderhoudsmodus met een nette melding, aan en uit zonder code te wijzigen (#18).
+- Eigen gebruikersmodel met e-mail als inlognaam, rol student of leraar (alleen te wijzigen met `manage.py zet_rol` op de server), wachtwoorden met Argon2id, links waarvan alleen een hash wordt bewaard (#20).

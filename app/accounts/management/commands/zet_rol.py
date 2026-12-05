@@ -1,0 +1,25 @@
+"""De enige manier om een rol te wijzigen (FR-ACC-10): alleen op de server.
+
+docker compose exec -T app python manage.py zet_rol <e-mail> leraar
+"""
+
+from django.core.management.base import BaseCommand, CommandError, CommandParser
+from django.utils import timezone
+
+from accounts.models import Gebruiker
+
+
+class Command(BaseCommand):
+    help = "Zet de rol van een gebruiker (student of leraar)."
+
+    def add_arguments(self, parser: CommandParser) -> None:
+        parser.add_argument("email")
+        parser.add_argument("rol", choices=Gebruiker.Rol.values)
+
+    def handle(self, *args: object, email: str, rol: str, **opties: object) -> None:
+        bijgewerkt = Gebruiker.objects.filter(email=email.lower()).update(
+            rol=rol, gewijzigd=timezone.now()
+        )
+        if not bijgewerkt:
+            raise CommandError(f"Geen gebruiker met dit e-mailadres: {email}")
+        self.stdout.write(f"Rol van {email.lower()} is nu {rol}.")
