@@ -255,7 +255,7 @@ Via de wachtrij (`meldingen.Uitgaand`), verstuurd door cron elke minuut, max. 5 
 | Verlopen tokens opruimen | dagelijks 02:00 | `manage.py ruim_tokens_op` |
 | Inactieve accounts waarschuwen / verwijderen | dagelijks 02:30 | `manage.py inactieve_accounts` |
 | Oude logs en verstuurde mails opruimen | dagelijks 03:00 | `manage.py ruim_logs_op` |
-| Database-back-up | dagelijks 03:30 | back-upscript (P11) |
+| Database-back-up | dagelijks 03:30 | `app/backup.py` via de timer op de server, niet via cron (ADR 0031) |
 | Schijfruimte controleren | dagelijks 04:00 | script (P12) |
 
 Elke taak logt start, einde en resultaat; een mislukte taak geeft een ERROR (e-mail aan Loes).

@@ -1,0 +1,116 @@
+"""Dagelijkse back-up (P11, ADR 0031): dump → age → OVH-opslag (alleen toevoegen) + 7 dagen lokaal.
+
+Draait als `docker compose run --rm backup`, gestart door de timer op de server. Meldt zich bij
+Better Stack (heartbeat): bij succes op het adres zelf, bij een fout op `<adres>/fail`.
+"""
+
+import base64
+import contextlib
+import hashlib
+import os
+import subprocess  # noqa: S404 (vaste opdrachten zonder shell)
+import sys
+import time
+import urllib.request
+from datetime import UTC, datetime
+from pathlib import Path
+
+LOKAAL_BEWAREN = 7 * 24 * 3600  # seconden
+
+
+def omgeving(naam: str) -> str:
+    return os.environ[naam]
+
+
+def maak_dump(map_: Path, nu: datetime) -> Path:
+    """pg_dump (verbinding uit PGHOST e.d.) rechtstreeks door age; nooit onversleuteld op schijf."""
+    pad = map_ / f"{omgeving('OMGEVING')}-{nu:%Y%m%dT%H%M%SZ}.dump.age"
+    deel = map_ / f"{pad.name}.deel"
+    with deel.open("wb") as uit:
+        dump = subprocess.Popen(["/usr/bin/pg_dump", "--format=custom"], stdout=subprocess.PIPE)  # noqa: S603
+        versleuteld = subprocess.run(  # noqa: S603
+            ["/usr/bin/age", "--recipient", omgeving("BACKUP_AGE_ONTVANGER")],
+            stdin=dump.stdout,
+            stdout=uit,
+            check=False,
+        )
+        if dump.stdout:
+            dump.stdout.close()
+        mislukt = dump.wait() or versleuteld.returncode
+    if mislukt:
+        deel.unlink()  # een half bestand zou blijven staan: ruim_op kijkt alleen naar *.dump.age
+        raise RuntimeError("pg_dump of age mislukt")
+    deel.rename(pad)
+    return pad
+
+
+def upload(pad: Path) -> None:
+    """PUT naar de bucket; Object Lock vraagt Content-MD5. De sleutel gaat via stdin."""
+    # shortcut: leest de dump in één keer voor de MD5; prima tot honderden MB, daarna in blokken.
+    md5 = hashlib.md5(pad.read_bytes(), usedforsecurity=False).digest()
+    gebruiker = f"{omgeving('BACKUP_S3_SLEUTEL')}:{omgeving('BACKUP_S3_GEHEIM')}"
+    subprocess.run(  # noqa: S603
+        [
+            "/usr/bin/curl",
+            "--fail-with-body",
+            "--silent",
+            "--show-error",
+            "--max-time",
+            "600",
+            "--config",
+            "-",
+            "--aws-sigv4",
+            f"aws:amz:{omgeving('BACKUP_S3_REGIO')}:s3",
+            "--header",
+            f"Content-MD5: {base64.b64encode(md5).decode()}",
+            "--upload-file",
+            str(pad),
+            f"{omgeving('BACKUP_S3_URL')}/{pad.name}",
+        ],
+        input=f'user = "{gebruiker}"\n'.encode(),
+        check=True,
+    )
+
+
+def ruim_op(map_: Path, nu: float) -> list[Path]:
+    """Lokale kopieën ouder dan 7 dagen weg; alleen van deze omgeving, met het vaste patroon."""
+    weg = [
+        pad
+        for pad in map_.glob(f"{omgeving('OMGEVING')}-*.dump.age")
+        if nu - pad.stat().st_mtime > LOKAAL_BEWAREN
+    ]
+    for pad in weg:
+        pad.unlink()
+    return weg
+
+
+def meld(achtervoegsel: str = "") -> None:
+    adres = omgeving("BACKUP_HEARTBEAT_URL") + achtervoegsel
+    if not adres.startswith("https://"):
+        raise ValueError("BACKUP_HEARTBEAT_URL moet met https:// beginnen")
+    # Alleen https, hierboven gecontroleerd.
+    urllib.request.urlopen(adres, timeout=10).close()  # noqa: S310  # nosec B310
+
+
+def main() -> int:
+    map_ = Path(os.environ.get("BACKUP_MAP", "/backups"))
+    minimum = int(os.environ.get("BACKUP_MINIMUM_BYTES", "1000"))
+    try:
+        pad = maak_dump(map_, datetime.now(UTC))
+        grootte = pad.stat().st_size
+        if grootte < minimum:
+            raise RuntimeError(f"verdacht klein: {grootte} bytes (minimum {minimum})")
+        upload(pad)
+        ruim_op(map_, time.time())  # pas na een geslaagde upload
+    except Exception as fout:
+        print(f"Back-up mislukt: {fout}", file=sys.stderr)
+        with contextlib.suppress(OSError, ValueError, KeyError):
+            meld("/fail")
+        return 1
+    meld()
+    print(f"Back-up gelukt: {pad.name} ({grootte} bytes)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

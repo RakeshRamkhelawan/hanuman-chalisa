@@ -6,6 +6,8 @@ import yaml
 HOOFDMAP = Path(__file__).resolve().parents[3]
 COMPOSE = yaml.safe_load((HOOFDMAP / "compose.yml").read_text(encoding="utf-8"))
 DIENSTEN = COMPOSE["services"]
+# Diensten die altijd draaien; die met een profiel (backup) starten alleen op afroep.
+BLIJVEND = {naam: dienst for naam, dienst in DIENSTEN.items() if "profiles" not in dienst}
 
 
 @pytest.mark.eis("SEC-DAT-01")
@@ -25,11 +27,22 @@ def test_app_draait_niet_als_root_en_alleen_lezen():
 
 @pytest.mark.eis("NFR-ONH-06")
 def test_elke_dienst_herstart_heeft_geheugengrens_en_gezondheidscheck():
-    for naam, dienst in DIENSTEN.items():
+    for naam, dienst in BLIJVEND.items():
         assert dienst["restart"] == "unless-stopped", naam
         assert dienst["mem_limit"] == "512m", naam  # E7 §1: app en database elk ≤ 512 MB
         assert "healthcheck" in dienst, naam
     assert "/gezond" in " ".join(DIENSTEN["app"]["healthcheck"]["test"])
+
+
+@pytest.mark.eis("SEC-DAT-05")
+def test_backup_alleen_op_afroep_niet_als_root_en_met_beperkt_geheugen():
+    dienst = DIENSTEN["backup"]
+    assert dienst["profiles"] == ["beheer"]
+    assert dienst["image"] == DIENSTEN["app"]["image"]  # zelfde image, dus geen eigen Dockerfile
+    assert dienst["read_only"] is True
+    assert dienst["cap_drop"] == ["ALL"]
+    assert dienst["mem_limit"] == "256m"
+    assert "ports" not in dienst
 
 
 def test_basisimages_hebben_een_vaste_versie():

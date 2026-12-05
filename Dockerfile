@@ -5,6 +5,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     DJANGO_SETTINGS_MODULE=config.settings.prod
 
+# Voor de back-up (P11, ADR 0031): pg_dump 17, age om te versleutelen, curl om te uploaden.
+RUN apt-get update     && apt-get install -y --no-install-recommends postgresql-client-17 age curl     && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 COPY requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir --require-hashes -r /tmp/requirements.txt

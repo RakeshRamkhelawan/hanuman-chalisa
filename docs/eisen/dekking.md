@@ -2,7 +2,7 @@
 
 Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 
-**16 van 196 eisen hebben een test; 0 daarvan hebben een test die niet slaagt. Niet gedekt: 180.**
+**19 van 196 eisen hebben een test; 0 daarvan hebben een test die niet slaagt. Niet gedekt: 177.**
 
 ## 🔴 Niet gedekt
 
@@ -102,7 +102,6 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | NFR-PRF-05 |  |
 | NFR-PRF-06 |  |
 | NFR-BES-01 |  |
-| NFR-BES-02 |  |
 | NFR-BES-03 |  |
 | NFR-BES-04 |  |
 | NFR-BES-05 |  |
@@ -169,10 +168,8 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | SEC-LOG-02 |  |
 | SEC-LOG-03 |  |
 | SEC-LOG-04 |  |
-| SEC-DAT-02 |  |
 | SEC-DAT-03 |  |
 | SEC-DAT-04 |  |
-| SEC-DAT-05 |  |
 | SEC-KET-01 |  |
 | SEC-KET-02 |  |
 | SEC-KET-03 |  |
@@ -196,6 +193,7 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | FR-OPN-04 | M | ✅ | `app/kern/tests/test_gezond.py::test_gezond_geeft_ok_als_database_werkt` (passed)<br>`app/kern/tests/test_gezond.py::test_gezond_geeft_503_als_database_weg_is` (passed)<br>`app/kern/tests/test_testomgeving.py::test_gezondheidscheck_blijft_open_voor_de_bewaking` (passed)<br>`app/kern/tests/test_gezond.py::test_gezond_weigert_post` (passed) |
 | FR-KEN-03 | M | ✅ | `app/kennis/tests/test_vector.py::test_extensie_vector_staat_aan_na_de_migraties` (passed)<br>`app/kennis/tests/test_vector.py::test_vector_gaat_heel_heen_en_terug_en_zoeken_op_afstand_werkt` (passed) |
 | FR-INH-04 | M | ✅ | `scripts/tests/test_vertaalcontrole.py::test_template_met_vaste_tekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_template_met_vertaalde_tekst_is_goed` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_vaste_gebruikerstekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_gettext_is_goed` (passed) |
+| NFR-BES-02 |  | ✅ | `app/kern/tests/test_backup.py::test_opruimen_haalt_alleen_oude_kopieen_van_deze_omgeving_weg` (passed)<br>`app/kern/tests/test_backup.py::test_geslaagde_back_up_uploadt_ruimt_op_en_meldt_zich` (passed) |
 | NFR-GBR-03 |  | ✅ | `app/kern/tests/test_browser.py::test_axe_vindt_geen_ernstige_fouten[chromium]` (passed)<br>`app/kern/tests/test_browser.py::test_focus_is_zichtbaar[chromium]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_beweging_bij_verminderde_beweging[chromium]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_horizontaal_scrollen[chromium-320]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_horizontaal_scrollen[chromium-375]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_horizontaal_scrollen[chromium-768]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_horizontaal_scrollen[chromium-1280]` (passed) |
 | NFR-ONH-06 |  | ✅ | `app/kern/tests/test_compose.py::test_elke_dienst_herstart_heeft_geheugengrens_en_gezondheidscheck` (passed) |
 | NFR-PRV-03 |  | ✅ | `app/kern/tests/test_ontwerp.py::test_geen_externe_bronnen_in_templates_en_statische_bestanden` (passed)<br>`app/kern/tests/test_browser.py::test_alles_komt_van_de_eigen_site[chromium]` (passed)<br>`app/kern/tests/test_browser.py::test_eigen_lettertypen_zijn_geladen[chromium]` (passed) |
@@ -206,6 +204,8 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | SEC-HDR-05 |  | ✅ | `app/kern/tests/test_ontwerp.py::test_geen_externe_bronnen_in_templates_en_statische_bestanden` (passed)<br>`app/kern/tests/test_browser.py::test_alles_komt_van_de_eigen_site[chromium]` (passed) |
 | SEC-SRV-02 |  | ✅ | `app/kern/tests/test_snelheidslimiet.py::test_boven_de_limiet_volgt_429` (passed)<br>`app/kern/tests/test_snelheidslimiet.py::test_limiet_geldt_per_ip_adres_van_caddy` (passed)<br>`app/kern/tests/test_snelheidslimiet.py::test_vervalst_eerste_adres_helpt_niet` (passed)<br>`app/kern/tests/test_snelheidslimiet.py::test_ipv6_telt_per_blok_van_een_aansluiting` (passed)<br>`app/kern/tests/test_snelheidslimiet.py::test_gezondheidscheck_telt_niet_mee` (passed) |
 | SEC-DAT-01 |  | ✅ | `app/kern/tests/test_compose.py::test_database_alleen_op_het_interne_netwerk` (passed) |
+| SEC-DAT-02 |  | ✅ | `app/kern/tests/test_backup.py::test_mislukte_dump_laat_geen_back_up_achter` (passed) |
+| SEC-DAT-05 |  | ✅ | `app/kern/tests/test_backup.py::test_upload_met_content_md5_en_sleutel_niet_als_argument` (passed)<br>`app/kern/tests/test_compose.py::test_backup_alleen_op_afroep_niet_als_root_en_met_beperkt_geheugen` (passed) |
 | KWA-07 |  | ✅ | `scripts/tests/test_eisen.py::test_lees_eisen_met_en_zonder_prioriteit` (passed)<br>`scripts/tests/test_eisen.py::test_overzicht_noemt_ongedekt_rood_en_onbekend` (passed) |
 | KWA-11 |  | ✅ | `app/kern/tests/test_beveiliging.py::test_productie_alleen_https_met_lange_hsts` (passed) |
 | KWA-13 |  | ✅ | `scripts/tests/test_vertaalcontrole.py::test_template_met_vaste_tekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_template_met_vertaalde_tekst_is_goed` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_vaste_gebruikerstekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_gettext_is_goed` (passed) |

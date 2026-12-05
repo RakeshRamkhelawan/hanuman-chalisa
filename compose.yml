@@ -34,6 +34,31 @@ services:
       start_period: 30s
       retries: 3
 
+  backup:
+    # P11, ADR 0031: alleen op afroep, door de timer op de server: docker compose run --rm backup
+    image: hanumanchalisa-app:${OMGEVING}
+    profiles: [beheer]
+    command: [python, /app/backup.py]
+    env_file: .env
+    environment:
+      PGHOST: db
+      PGUSER: hanuman
+      PGDATABASE: hanuman
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_S3_URL: https://s3.de.io.cloud.ovh.net/hanumanchalisa-backups
+      BACKUP_S3_REGIO: de
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    volumes:
+      - /srv/hanumanchalisa/backups:/backups  # eigenaar uid 10001 (gebruiker app), rechten 700
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [intern, web]  # intern voor de database, web om de opslag bij OVH te bereiken
+
   db:
     image: pgvector/pgvector:0.8.2-pg17
     environment:
