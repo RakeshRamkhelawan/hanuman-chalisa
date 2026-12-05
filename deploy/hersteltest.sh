@@ -15,7 +15,15 @@ EXTENSIE="SELECT extname || ' ' || extversion FROM pg_extension WHERE extname = 
 
 BESTAND=$(ls -1t "$MAP/$OMGEVING"-*.dump.age | head -1)
 echo "Back-up: $(basename "$BESTAND") ($(stat -c %s "$BESTAND") bytes)"
-read -rs -p "Geheime back-upsleutel (begint met AGE-SECRET-KEY-): " SLEUTEL; echo
+# De hele notitie uit Bitwarden mag geplakt worden: alleen de regel met de sleutel telt.
+echo "Plak de notitie met de geheime back-upsleutel (je ziet niets) en druk op Enter:"
+SLEUTEL=""
+while IFS= read -rs REGEL; do
+  REGEL=$(printf '%s' "$REGEL" | tr -d '[:space:]')
+  case $REGEL in AGE-SECRET-KEY-1*) SLEUTEL=$REGEL; break ;; esac
+done
+[ -n "$SLEUTEL" ] || { echo "Geen regel met AGE-SECRET-KEY-1 gevonden."; exit 1; }
+echo "Sleutel ontvangen."
 begin=$(date +%s)
 
 trap 'docker rm -f "$TIJDELIJK" >/dev/null 2>&1 || true' EXIT
