@@ -1,0 +1,13 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Even geduld" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "We zijn even bezig" %}
+{% endblock kop %}
+{% block inhoud %}
+    <section class="kaart">
+        <p>{% translate "De site krijgt onderhoud en is zo weer terug. Probeer het over een paar minuten opnieuw. Je gegevens blijven bewaard." %}</p>
+    </section>
+{% endblock inhoud %}

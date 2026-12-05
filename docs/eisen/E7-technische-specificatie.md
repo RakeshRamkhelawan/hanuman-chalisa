@@ -247,18 +247,21 @@ Via de wachtrij (`meldingen.Uitgaand`), verstuurd door cron elke minuut, max. 5 
 - Fouten van niveau ERROR: elk uur gecontroleerd; melding via een heartbeat in Better Stack, die Loes één keer per storing mailt (ADR 0032). Een e-mail per soort fout kan erbij zodra Brevo werkt (#21).
 - `/gezond` controleert: app draait, database bereikbaar. Externe uptime-dienst (P12) controleert elke 3 minuten.
 
-## 10. Achtergrondtaken (cron)
+## 10. Achtergrondtaken (timers)
 
-| Taak | Wanneer | Commando |
-| --- | --- | --- |
-| Mailwachtrij versturen | elke minuut | `manage.py verstuur_mail` |
-| Verlopen tokens opruimen | dagelijks 02:00 | `manage.py ruim_tokens_op` |
-| Inactieve accounts waarschuwen / verwijderen | dagelijks 02:30 | `manage.py inactieve_accounts` |
-| Oude logs en verstuurde mails opruimen | dagelijks 03:00 | `manage.py ruim_logs_op` |
-| Database-back-up | dagelijks 03:30 | `app/backup.py` via de timer op de server, niet via cron (ADR 0031) |
-| Schijfruimte controleren | dagelijks 04:00 | script (P12) |
+Elke taak is een systemd-timer op de server (ADR 0033). Django-taken draaien in de app-container die al loopt: `docker compose exec -T app python manage.py <taak>`.
 
-Elke taak logt start, einde en resultaat; een mislukte taak geeft een ERROR (e-mail aan Loes).
+| Taak | Wanneer | Commando | Sinds |
+| --- | --- | --- | --- |
+| Mailwachtrij versturen | elke minuut | `manage.py verstuur_mail` | #21 |
+| Verlopen tokens opruimen | dagelijks 02:00 | `manage.py ruim_tokens_op` | stap 4 |
+| Inactieve accounts waarschuwen / verwijderen | dagelijks 02:30 | `manage.py inactieve_accounts` | stap 4 |
+| Verstuurde mails opruimen | dagelijks 03:00 | `manage.py ruim_mails_op` | #21 |
+| Database-back-up | dagelijks 03:30 | `hanuman-backup@.timer` → `app/backup.py` (ADR 0031) | #16 |
+| Fouten in het logboek en schijfruimte | elk uur | `hanuman-bewaking@.timer` → `app/bewaking.py` (ADR 0032) | #17 |
+| Oude logs opruimen | dagelijks | logrotate, 90 dagen (ADR 0032) | #17 |
+
+Systemd legt per run start, einde en uitkomst vast (`journalctl -u <timer>`). Een mislukte taak schrijft een ERROR in het logboek; de bewaking meldt die binnen een uur (ADR 0032).
 
 ## 11. Beveiligingsinstellingen Django (productie)
 

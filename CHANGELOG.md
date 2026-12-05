@@ -23,3 +23,4 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 - Database met de extensie pgvector voor de kennisbank (ADR 0027); back-up en herstel met vectoren geproefd (#58).
 - Dagelijkse back-up: versleuteld met age, naar onwisbare opslag bij OVH, 7 dagen lokaal, melding via Better Stack; script voor de hersteltest (ADR 0031, #16).
 - Bewaking: logboek in JSON zonder persoonsgegevens, 90 dagen bewaard; elk uur een controle op fouten en schijfruimte met melding via Better Stack; eigen foutpagina's zonder technische details; uptimecontrole van `/gezond` (ADR 0032, #17).
+- Achtergrondtaken als timers op de server in plaats van een cron-container (ADR 0033); onderhoudsmodus met een nette melding, aan en uit zonder code te wijzigen (#18).
