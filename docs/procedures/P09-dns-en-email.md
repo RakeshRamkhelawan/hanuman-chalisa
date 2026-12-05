@@ -30,6 +30,9 @@ Controle: na verwerking (kan tot enkele uren duren) geven `hanumanchalisa.nl`, `
    - **DMARC** (TXT op `_dmarc`): beginnen met `p=none` en een rapportadres; na een maand zonder problemen naar `p=quarantine`.
 3. In Brevo op "verifiëren" klikken tot alles groen is.
 4. Testmail vanuit de testomgeving naar een eigen adres; in de ontvangen mail controleren dat SPF, DKIM en DMARC "pass" zijn.
+5. In Brevo bij Transactional → Settings "Anonymous email tracking" op Yes: tracking helemaal uitzetten kan daar niet (zie `docs/server.md`, E-mail).
+
+Uitgevoerd op 5 december 2026 (#19); wat er staat, staat in `docs/server.md`, sectie E-mail.
 
 ## Vastleggen
 

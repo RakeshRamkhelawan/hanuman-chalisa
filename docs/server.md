@@ -113,7 +113,25 @@ Terugzetten met `student`. Alleen na een verzoek van Loes in de chat.
 
 De naamservers zijn die van Strato (`docks05.rzone.de`, `shades09.rzone.de`). `hanumanchalisa.nl` wijst nog naar 217.160.0.95 en een IPv6-adres van Strato (parkeerpagina); dat blijft zo tot de livegang. `test.hanumanchalisa.nl` wijst sinds 4 december 2026 naar deze server: A `57.128.203.163` en AAAA `2001:41d0:601:1100::5996` (#14, door Loes bij Strato).
 
-Let op: vanaf de computer van Loes geeft DNS opvragen soms antwoorden met "ziggo.nl", omdat de internetaanbieder zich met DNS bemoeit. Controleer DNS daarom vanaf de server (`dig @1.1.1.1`).
+Let op: vanaf de computer van Loes geeft DNS opvragen soms antwoorden met "ziggo.nl", omdat de internetaanbieder zich met DNS bemoeit. Controleer DNS daarom vanaf de server (`dig @1.1.1.1`), of met een naam die op een punt eindigt (`nslookup -type=TXT hanumanchalisa.nl. 1.1.1.1`).
+
+## E-mail (#19, P09, ADR 0010)
+
+Ingesteld door Loes op 5 december 2026, gecontroleerd in de openbare DNS:
+
+| Record | Waarde | Waarvoor |
+| --- | --- | --- |
+| MX | `smtp.rzone.de` (al aanwezig) | Mailbox `info@hanumanchalisa.nl` bij Strato (aangemaakt 5 december 2026; wachtwoord in Bitwarden) |
+| TXT `@` | `brevo-code:…` | Verificatie van het domein bij Brevo |
+| TXT `@` | `v=spf1 redirect=_spf.strato.com` | SPF voor mail via Strato ("Standaard STRATO mailserver"); Brevo heeft geen SPF nodig |
+| CNAME `brevo1._domainkey`, `brevo2._domainkey` | `b1`/`b2.hanumanchalisa-nl.dkim.brevo.com` | DKIM voor mail via Brevo |
+| TXT `_dmarc` | `v=DMARC1;p=reject;` (al aanwezig, "STRATO standaard DMARC-regel") | Strenger dan P09 (`p=none`); Brevo accepteert het, en de testmail kwam erdoor |
+
+Strato ondertekent mail vanuit de mailbox info@ zelf met DKIM (`strato-dkim-0002`, `d=hanumanchalisa.nl`); er is geen schakelaar voor. Testmail vanuit de webmail naar Gmail (5 december 2026): SPF, DKIM en DMARC pass, maar in Spam: een nieuw domein met een mail "test"/"test". Dat is reputatie en inhoud, geen instelling; "Geen spam" aanklikken helpt.
+
+- **Brevo:** domein geverifieerd, afzender `info@hanumanchalisa.nl` geverifieerd. SMTP-login en SMTP-sleutel ("hanumanchalisa test 2") in Bitwarden en als `EMAIL_*` in `.env` van test.
+- **Testmail** van test naar info@ (5 december 2026): SPF pass, DKIM pass (`d=hanumanchalisa.nl`, `s=brevo1`), DMARC pass (`p=REJECT`).
+- **Bevinding:** Brevo zet in elke mail een trackingplaatje en een afmeldlink, en maakt van platte tekst HTML. Per mail uitzetten kan niet. "Anonymous email tracking" staat aan, zodat opens niet aan een persoon gekoppeld worden. Of tracking helemaal uit kan (bij Brevo navragen) of een andere dienst beter past, beslist Loes; dat hoort bij de privacytoets (#53).
 
 ## Inrichting voor deze app (#8)
 
