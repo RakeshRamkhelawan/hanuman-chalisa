@@ -84,7 +84,7 @@ De app voldoet aan OWASP ASVS 5.0.0 niveau 2 (ADR 0020). Hieronder staat wat dat
 | Nr | Eis |
 | --- | --- |
 | SEC-SRV-01 | Automatisch blokkeren van IP-adressen na herhaalde mislukte SSH-pogingen of verdacht verkeer (bijv. fail2ban of gelijkwaardig) |
-| SEC-SRV-02 | Snelheidslimiet in Caddy voor de hele site (start: 300 verzoeken per minuut per IP) en strenger op inloggen, aanmelden en de gids |
+| SEC-SRV-02 | Snelheidslimiet in de app voor de hele site (start: 300 verzoeken per minuut per IP) en strenger op inloggen, aanmelden en de gids (ADR 0029) |
 | SEC-SRV-03 | Maandelijkse OWASP ZAP-scan op de testomgeving (P13), naast de scan vóór livegang |
 
 ## EXT — Externe koppelingen

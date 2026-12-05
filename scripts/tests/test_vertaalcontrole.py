@@ -35,5 +35,6 @@ def test_python_met_gettext_is_goed():
         "raise ValidationError(_('Fout'), code='fout')\n"
         "messages.success(request, _('Opgeslagen'))\n"
         "HttpResponse('ok')\n"
+        "logger.error('Gids reageert niet')\n"
     )
     assert controleer_python(bron) == []

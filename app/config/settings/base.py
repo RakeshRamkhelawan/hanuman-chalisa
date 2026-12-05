@@ -48,6 +48,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "csp.middleware.CSPMiddleware",
     "kern.middleware.permissions_policy",
+    "kern.middleware.snelheidslimiet",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -96,6 +97,12 @@ TEMPLATES = [
 DATABASES = {"default": database_uit_url(os.environ.get("DATABASE_URL", "postgres://"))}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Gedeelde cache voor alle werkprocessen (snelheidslimiet, ADR 0029); tabel via createcachetable.
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache"}
+}
+SNELHEIDSLIMIET_PER_MINUUT = 300
+
 # Taal (ADR 0021): alle teksten via vertaalbestanden, nu alleen Nederlands.
 LANGUAGE_CODE = "nl"
 LANGUAGES = [("nl", _("Nederlands"))]
@@ -108,4 +115,13 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
-LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
+# Alles naar stdout, zodat `docker logs` ook de fout achter een 500 toont; Django doet dat zelf
+# alleen met DEBUG. De logger "django" krijgt geen eigen handlers meer (er zijn geen ADMINS),
+# anders verschijnt lokaal alles twee keer.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": os.environ.get("LOG_LEVEL", "INFO")},
+    "loggers": {"django": {"handlers": []}},
+}

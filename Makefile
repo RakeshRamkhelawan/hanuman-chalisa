@@ -30,15 +30,9 @@ foutpatronen:  # KWA-02, KWA-04
 typen:  # KWA-03
 	$(PY) -m mypy app scripts conftest.py
 
-TEMPLATEBESTANDEN = $(shell $(PY) -c "import pathlib; print(len(list(pathlib.Path('app').rglob('*.html'))))")
-
-templates:  # KWA-06; djLint stopt met een fout als er nog geen enkele template is
-ifeq ($(TEMPLATEBESTANDEN),0)
-	@echo templates: nog geen templates
-else
+templates:  # KWA-06
 	$(PY) -m djlint app --lint
 	$(PY) -m djlint app --check
-endif
 
 vertaling:  # KWA-13
 	$(PY) scripts/vertaalcontrole.py

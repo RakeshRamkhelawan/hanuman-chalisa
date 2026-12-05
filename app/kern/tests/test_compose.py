@@ -1,0 +1,38 @@
+from pathlib import Path
+
+import pytest
+import yaml
+
+HOOFDMAP = Path(__file__).resolve().parents[3]
+COMPOSE = yaml.safe_load((HOOFDMAP / "compose.yml").read_text(encoding="utf-8"))
+DIENSTEN = COMPOSE["services"]
+
+
+@pytest.mark.eis("SEC-DAT-01")
+def test_database_alleen_op_het_interne_netwerk():
+    assert DIENSTEN["db"]["networks"] == ["intern"]
+    assert COMPOSE["networks"]["intern"]["internal"] is True
+    assert all("ports" not in dienst for dienst in DIENSTEN.values())
+
+
+def test_app_draait_niet_als_root_en_alleen_lezen():
+    regels = (HOOFDMAP / "Dockerfile").read_text(encoding="utf-8").splitlines()
+    gebruikers = [r.split()[1] for r in regels if r.startswith("USER ")]
+    assert gebruikers and gebruikers[-1] not in ("root", "0")
+    assert DIENSTEN["app"]["read_only"] is True
+    assert DIENSTEN["app"]["cap_drop"] == ["ALL"]
+
+
+@pytest.mark.eis("NFR-ONH-06")
+def test_elke_dienst_herstart_heeft_geheugengrens_en_gezondheidscheck():
+    for naam, dienst in DIENSTEN.items():
+        assert dienst["restart"] == "unless-stopped", naam
+        assert dienst["mem_limit"] == "512m", naam  # E7 §1: app en database elk ≤ 512 MB
+        assert "healthcheck" in dienst, naam
+    assert "/gezond" in " ".join(DIENSTEN["app"]["healthcheck"]["test"])
+
+
+def test_basisimages_hebben_een_vaste_versie():
+    dockerfile = (HOOFDMAP / "Dockerfile").read_text(encoding="utf-8")
+    assert "FROM python:3.13." in dockerfile
+    assert DIENSTEN["db"]["image"].startswith("pgvector/pgvector:0.")
