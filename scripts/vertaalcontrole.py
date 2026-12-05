@@ -22,9 +22,10 @@ _TEMPLATE_WEG = [
     re.compile(r"<[^>]*>", re.S),
     re.compile(r"&[a-z]+;|&#\d+;", re.I),
 ]
-# Gebruikerstekst als trefwoord of als eerste argument van deze aanroepen.
+# Gebruikerstekst als trefwoord, in ValidationError of als laatste argument van messages.*;
+# logger.error("...") is voor de beheerder en blijft onvertaald.
 _TREFWOORDEN = {"verbose_name", "verbose_name_plural", "help_text", "label", "empty_label"}
-_AANROEPEN = {"ValidationError", "success", "info", "warning", "error", "add_message"}
+_MELDINGEN = {"success", "info", "warning", "error", "add_message"}
 
 
 def controleer_template(tekst: str) -> list[str]:
@@ -47,10 +48,10 @@ def controleer_python(bron: str) -> list[int]:
         if not isinstance(knoop, ast.Call):
             continue
         naam = getattr(knoop.func, "attr", None) or getattr(knoop.func, "id", None)
-        if (
-            naam in _AANROEPEN
-            and knoop.args
-            and _is_tekst(knoop.args[-1 if naam != "ValidationError" else 0])
+        via_messages = getattr(getattr(knoop.func, "value", None), "id", None) == "messages"
+        if knoop.args and (
+            (naam == "ValidationError" and _is_tekst(knoop.args[0]))
+            or (naam in _MELDINGEN and via_messages and _is_tekst(knoop.args[-1]))
         ):
             regels.append(knoop.lineno)
         regels += [

@@ -33,6 +33,14 @@ def test_vervalst_eerste_adres_helpt_niet(client):
     assert antwoord.status_code == 429
 
 
+def test_ipv6_telt_per_blok_van_een_aansluiting(client):
+    """Een aansluiting kan elk adres uit haar /64-blok gebruiken; dat omzeilt de limiet niet."""
+    for eind in ("1", "2", "3"):
+        client.get("/voorbeeld", HTTP_X_FORWARDED_FOR=f"2001:db8:0:1::{eind}")
+    assert client.get("/voorbeeld", HTTP_X_FORWARDED_FOR="2001:db8:0:1::4").status_code == 429
+    assert client.get("/voorbeeld", HTTP_X_FORWARDED_FOR="2001:db8:0:2::1").status_code == 200
+
+
 def test_gezondheidscheck_telt_niet_mee(client):
     for _ in range(5):
         client.get("/gezond")

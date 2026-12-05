@@ -1,3 +1,5 @@
+import contextlib
+import ipaddress
 import time
 from collections.abc import Callable
 
@@ -18,6 +20,9 @@ def snelheidslimiet(
         # Caddy zet de laatste waarde van X-Forwarded-For; de app is alleen via Caddy bereikbaar.
         doorgestuurd = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[-1].strip()
         ip = doorgestuurd or request.META.get("REMOTE_ADDR", "")
+        if ":" in ip:  # IPv6: één aansluiting heeft een heel /64-blok, dus tel per blok
+            with contextlib.suppress(ValueError):
+                ip = str(ipaddress.ip_network(f"{ip}/64", strict=False))
         sleutel = f"snelheid:{ip}:{int(time.time() // 60)}"
         # shortcut: tellen in de databasecache is niet atomair; bij gelijktijdige verzoeken kan
         # een telling wegvallen. Goed genoeg voor een grens van 300; anders een eigen tabel met F().

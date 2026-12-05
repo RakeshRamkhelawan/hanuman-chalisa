@@ -37,6 +37,7 @@ py -3.13 -m venv .venv
 .venv\Scripts\pip install --require-hashes -r requirements.txt -r requirements-dev.txt
 docker run -d --name hanuman-dev-db -e POSTGRES_USER=hanuman -e POSTGRES_PASSWORD=hanuman -e POSTGRES_DB=hanuman -p 127.0.0.1:5432:5432 pgvector/pgvector:pg17
 .venv\Scripts\python -m pytest
+.venv\Scripts\python app\manage.py createcachetable
 .venv\Scripts\python app\manage.py runserver
 ```
 

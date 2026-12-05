@@ -115,4 +115,13 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
-LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
+# Alles naar stdout, zodat `docker logs` ook de fout achter een 500 toont; Django doet dat zelf
+# alleen met DEBUG. De logger "django" krijgt geen eigen handlers meer (er zijn geen ADMINS),
+# anders verschijnt lokaal alles twee keer.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": os.environ.get("LOG_LEVEL", "INFO")},
+    "loggers": {"django": {"handlers": []}},
+}
