@@ -20,6 +20,7 @@ def test_zonder_wachtwoord_vraagt_de_browser_erom(client, met_wachtwoord):
     assert antwoord.status_code == 401
     assert antwoord["WWW-Authenticate"].startswith('Basic realm="Testomgeving"')
     assert "Content-Security-Policy" in antwoord
+    assert antwoord["X-Frame-Options"] == "DENY"
 
 
 @pytest.mark.parametrize("kop", [basic("fout"), "Basic !!geen-base64!!", "Bearer x", basic("")])

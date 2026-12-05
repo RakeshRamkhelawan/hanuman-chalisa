@@ -47,12 +47,13 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "csp.middleware.CSPMiddleware",
+    # Vooraan, zodat ook 401 en 429 van de middleware hieronder de header krijgen.
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "kern.middleware.permissions_policy",
     "kern.middleware.snelheidslimiet",
     "kern.middleware.testomgeving_wachtwoord",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
-    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
 # Browserbeveiliging (SEC-HDR-02/03, E7 §11). Ook lokaal, zodat tests een inline script meteen zien.
