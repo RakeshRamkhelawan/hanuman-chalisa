@@ -14,7 +14,7 @@
 | Back-up mislukt | Back-upscript (P11) | Loes |
 | AI-gids: maandbudget bijna op | Budgetwaarschuwing bij Mistral (P16) | Loes |
 
-Uptime-dienst: **Better Stack**, gratis plan (besluit #4, Loes, 4 december 2026). Het account staat op naam van Loes, met tweestapsverificatie; de inloggegevens staan in de kluis (P08). De controles van `hanumanchalisa.nl/gezond` en `test.hanumanchalisa.nl/gezond` (elke 3 minuten, e-mail aan Loes) komen erbij zodra die adressen draaien (#15, #17).
+Uptime-dienst: **Better Stack**, gratis plan (besluit #4, Loes, 4 december 2026). Het account staat op naam van Loes, met tweestapsverificatie; de inloggegevens staan in de kluis (P08). Sinds 5 december 2026 controleert een monitor `test.hanumanchalisa.nl/gezond` (elke 3 minuten, e-mail aan Loes; testmelding ontvangen), met de heartbeats "Back-up hanumanchalisa (test)" en "Bewaking hanumanchalisa (test)" (#16, #17). Bij de livegang komen monitor en heartbeats voor `hanumanchalisa.nl` erbij.
 
 ## Ernst
 
