@@ -2,7 +2,7 @@
 
 Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 
-**15 van 196 eisen hebben een test; 0 daarvan hebben een test die niet slaagt. Niet gedekt: 181.**
+**16 van 196 eisen hebben een test; 0 daarvan hebben een test die niet slaagt. Niet gedekt: 180.**
 
 ## 🔴 Niet gedekt
 
@@ -65,7 +65,6 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | FR-GDS-14 | M |
 | FR-KEN-01 | M |
 | FR-KEN-02 | M |
-| FR-KEN-03 | M |
 | FR-KEN-04 | M |
 | FR-KEN-05 | M |
 | FR-KEN-06 | S |
@@ -195,6 +194,7 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | Eis | Prio | Uitkomst | Tests |
 | --- | --- | --- | --- |
 | FR-OPN-04 | M | ✅ | `app/kern/tests/test_gezond.py::test_gezond_geeft_ok_als_database_werkt` (passed)<br>`app/kern/tests/test_gezond.py::test_gezond_geeft_503_als_database_weg_is` (passed)<br>`app/kern/tests/test_testomgeving.py::test_gezondheidscheck_blijft_open_voor_de_bewaking` (passed)<br>`app/kern/tests/test_gezond.py::test_gezond_weigert_post` (passed) |
+| FR-KEN-03 | M | ✅ | `app/kennis/tests/test_vector.py::test_extensie_vector_staat_aan_na_de_migraties` (passed)<br>`app/kennis/tests/test_vector.py::test_vector_gaat_heel_heen_en_terug_en_zoeken_op_afstand_werkt` (passed) |
 | FR-INH-04 | M | ✅ | `scripts/tests/test_vertaalcontrole.py::test_template_met_vaste_tekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_template_met_vertaalde_tekst_is_goed` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_vaste_gebruikerstekst_wordt_gemeld` (passed)<br>`scripts/tests/test_vertaalcontrole.py::test_python_met_gettext_is_goed` (passed) |
 | NFR-GBR-03 |  | ✅ | `app/kern/tests/test_browser.py::test_axe_vindt_geen_ernstige_fouten[chromium]` (passed)<br>`app/kern/tests/test_browser.py::test_focus_is_zichtbaar[chromium]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_beweging_bij_verminderde_beweging[chromium]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_horizontaal_scrollen[chromium-320]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_horizontaal_scrollen[chromium-375]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_horizontaal_scrollen[chromium-768]` (passed)<br>`app/kern/tests/test_browser.py::test_geen_horizontaal_scrollen[chromium-1280]` (passed) |
 | NFR-ONH-06 |  | ✅ | `app/kern/tests/test_compose.py::test_elke_dienst_herstart_heeft_geheugengrens_en_gezondheidscheck` (passed) |
