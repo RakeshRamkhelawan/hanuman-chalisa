@@ -1,0 +1,10 @@
+# Elk uur (P12): fouten in het logboek van het afgelopen uur en de vrije schijfruimte.
+[Unit]
+Description=Bewaking hanumanchalisa elk uur (%i)
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

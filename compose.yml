@@ -9,6 +9,10 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgres://hanuman:${POSTGRES_PASSWORD:?zet POSTGRES_PASSWORD in .env}@db:5432/hanuman
+      LOG_BESTAND: /logs/app.jsonl
+    volumes:
+      # Logboek (E7 §9); eigenaar uid 10001, rechten 700; logrotate bewaart 90 dagen (SEC-LOG-03).
+      - /srv/hanumanchalisa/logs/${OMGEVING}:/logs
     restart: unless-stopped
     read_only: true
     tmpfs: [/tmp]
@@ -60,6 +64,21 @@ services:
       db:
         condition: service_healthy
     networks: [intern, web]  # intern voor de database, web om de opslag bij OVH te bereiken
+
+  bewaking:
+    # P12, ADR 0032: elk uur door de timer op de server: docker compose run --rm bewaking
+    image: hanumanchalisa-app:${OMGEVING}
+    profiles: [beheer]
+    command: [python, /app/bewaking.py]
+    env_file: .env
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    volumes:
+      - /srv/hanumanchalisa/logs/${OMGEVING}:/logs:ro
+    networks: [web]  # alleen om Better Stack te bereiken; geen database nodig
 
   db:
     image: pgvector/pgvector:0.8.2-pg17

@@ -1,0 +1,17 @@
+# Logboek van hanumanchalisa.nl (E7 §9, SEC-LOG-03): elke nacht een nieuw bestand, 90 dagen bewaard.
+# Naar /etc/logrotate.d/hanumanchalisa; zie docs/server.md, sectie Bewaking.
+# De app schrijft met WatchedFileHandler en opent zelf een nieuw bestand, dus nocreate.
+# su: logrotate kent alleen namen. hanuman-app is uid 10001 (de gebruiker in de container, eigenaar
+# van de logmap); groep hanuman mag /srv/hanumanchalisa in (750).
+# delaycompress: het bestand van gisteren blijft leesbaar voor de bewaking (app.jsonl.1).
+/srv/hanumanchalisa/logs/*/app.jsonl {
+    daily
+    rotate 90
+    maxage 90
+    missingok
+    notifempty
+    compress
+    delaycompress
+    nocreate
+    su hanuman-app hanuman
+}

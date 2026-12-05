@@ -82,6 +82,23 @@ Gecontroleerd op 5 december 2026: eerste back-up gelukt en versleuteld (5437 byt
 
 Herhalen van de wisproef: zie het stapverslag van #16; het script draait in de dienst `backup` en toont alleen statuscodes.
 
+## Bewaking en logboek (#17, P12, ADR 0032)
+
+| Onderdeel | Waarde |
+| --- | --- |
+| Logboek | `/srv/hanumanchalisa/logs/<omgeving>/app.jsonl`, één regel JSON per gebeurtenis; map eigenaar `hanuman-app`, rechten 700 |
+| Rotatie | `/etc/logrotate.d/hanumanchalisa` (uit `deploy/logrotate/`): elke nacht, 90 dagen, als `hanuman-app` met groep `hanuman` |
+| Gebruiker `hanuman-app` | Systeemgebruiker zonder login, uid en gid 10001: dezelfde uid als de gebruiker in de container. Aangemaakt op 5 december 2026, omdat logrotate alleen namen kent |
+| Timer | `hanuman-bewaking@test.timer`, elk uur; start `docker compose run --rm bewaking` (bestanden uit `deploy/systemd/`) |
+| Geheim | `BEWAKING_HEARTBEAT_URL` in `.env` van test |
+| Melding | Heartbeat "Bewaking hanumanchalisa (test)" in Better Stack; monitor op `test.hanumanchalisa.nl/gezond` |
+
+Een nieuwe omgeving (bijv. prod) krijgt eerst haar logmap: `sudo install -d -o 10001 -g 10001 -m 700 /srv/hanumanchalisa/logs/<omgeving>`. Zonder die map start de app niet.
+
+Gecontroleerd op 5 december 2026: logregels zijn JSON, zonder token, e-mailadres of volledig IP-adres; rotatie geforceerd, waarna de app zelf een nieuw bestand begon; Kindstem 200.
+
+**Bevinding:** bezoekers via IPv6 komen bij de app binnen met een adres uit het Docker-netwerk (172.18.x), via IPv4 met hun echte adres. Waarschijnlijk vertaalt Docker IPv6 naar IPv4 voor de gedeelde Caddy. Gevolg: alle IPv6-bezoekers delen één snelheidslimiet (#13), en het logboek ziet hun adres niet. Een oplossing raakt de gedeelde Caddy of Docker van Kindstem; dat beslist Loes.
+
 ## Domein
 
 De naamservers zijn die van Strato (`docks05.rzone.de`, `shades09.rzone.de`). `hanumanchalisa.nl` wijst nog naar 217.160.0.95 en een IPv6-adres van Strato (parkeerpagina); dat blijft zo tot de livegang. `test.hanumanchalisa.nl` wijst sinds 4 december 2026 naar deze server: A `57.128.203.163` en AAAA `2001:41d0:601:1100::5996` (#14, door Loes bij Strato).

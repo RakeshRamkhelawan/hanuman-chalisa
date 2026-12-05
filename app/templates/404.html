@@ -1,0 +1,17 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Pagina niet gevonden" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Pagina niet gevonden" %}
+{% endblock kop %}
+{% block inhoud %}
+    <section class="kaart">
+        <p>{% translate "Deze pagina bestaat niet (meer). Controleer het adres, of begin opnieuw op de startpagina." %}</p>
+        <p>
+            {# shortcut: de startpagina komt in stap 4; tot dan geeft deze link zelf een 404. #}
+            <a href="/">{% translate "Naar de startpagina" %}</a>
+        </p>
+    </section>
+{% endblock inhoud %}

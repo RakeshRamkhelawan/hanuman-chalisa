@@ -23,4 +23,5 @@ USER app
 
 EXPOSE 8000
 # Databasewijzigingen en de cachetabel bij elke start (P10), daarna Gunicorn: 2 werkprocessen × 2 threads.
-CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py createcachetable && exec gunicorn config.wsgi --bind 0.0.0.0:8000 --workers 2 --threads 2 --timeout 60 --access-logfile - --no-control-socket"]
+# Geen toegangslog van Gunicorn: daarin staan volledige IP-adressen en links (NFR-PRV-02).
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py createcachetable && exec gunicorn config.wsgi --bind 0.0.0.0:8000 --workers 2 --threads 2 --timeout 60 --no-control-socket"]

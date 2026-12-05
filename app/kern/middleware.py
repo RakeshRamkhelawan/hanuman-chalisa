@@ -3,12 +3,31 @@ import contextlib
 import hmac
 import ipaddress
 import time
+import uuid
 from collections.abc import Callable
 
 from django.conf import settings
 from django.core.cache import cache
 from django.http import HttpRequest, HttpResponse
 from django.utils.translation import gettext as _
+
+from kern.logboek import VERZOEK, klant_ip
+
+
+def verzoek_logboek(
+    get_response: Callable[[HttpRequest], HttpResponse],
+) -> Callable[[HttpRequest], HttpResponse]:
+    """SEC-LOG-02: elke logregel binnen een verzoek krijgt verzoeknummer, gebruiker en kort IP."""
+
+    def middleware(request: HttpRequest) -> HttpResponse:
+        request.logboek_nummer = uuid.uuid4().hex[:12]  # type: ignore[attr-defined]
+        teken = VERZOEK.set(request)
+        try:
+            return get_response(request)
+        finally:
+            VERZOEK.reset(teken)
+
+    return middleware
 
 
 def snelheidslimiet(
@@ -19,9 +38,7 @@ def snelheidslimiet(
     def middleware(request: HttpRequest) -> HttpResponse:
         if request.path == "/gezond":
             return get_response(request)
-        # Caddy zet de laatste waarde van X-Forwarded-For; de app is alleen via Caddy bereikbaar.
-        doorgestuurd = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[-1].strip()
-        ip = doorgestuurd or request.META.get("REMOTE_ADDR", "")
+        ip = klant_ip(request)
         if ":" in ip:  # IPv6: één aansluiting heeft een heel /64-blok, dus tel per blok
             with contextlib.suppress(ValueError):
                 ip = str(ipaddress.ip_network(f"{ip}/64", strict=False))

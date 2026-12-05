@@ -242,10 +242,10 @@ Via de wachtrij (`meldingen.Uitgaand`), verstuurd door cron elke minuut, max. 5 
 ## 9. Logging en bewaking
 
 - Logformaat: één regel JSON per gebeurtenis (tijd, niveau, module, gebeurtenis, gebruiker-ID, verzoek-ID); geen persoonsgegevens of inhoud (NFR-PRV-02).
-- Applicatielog via Docker naar bestand met rotatie; 90 dagen bewaard.
+- Applicatielog naar stdout en naar een bestand op de server; logrotate bewaart 90 dagen (ADR 0032).
 - Beveiligingsgebeurtenissen ook in `kern.Beveiligingslog` (SEC-LOG-01), zichtbaar voor de leraar.
-- Fouten van niveau ERROR: e-mail aan Loes, max. één per soort per uur.
-- `/gezond` controleert: app draait, database bereikbaar. Externe uptime-dienst (P12) controleert elke 5 minuten.
+- Fouten van niveau ERROR: elk uur gecontroleerd; melding via een heartbeat in Better Stack, die Loes één keer per storing mailt (ADR 0032). Een e-mail per soort fout kan erbij zodra Brevo werkt (#21).
+- `/gezond` controleert: app draait, database bereikbaar. Externe uptime-dienst (P12) controleert elke 3 minuten.
 
 ## 10. Achtergrondtaken (cron)
 
