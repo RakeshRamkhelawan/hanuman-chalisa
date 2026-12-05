@@ -29,7 +29,7 @@ Claude bekijkt en rapporteert aan Loes, vóór er iets verandert:
 | 6 | Docker en Docker Compose (als nog niet aanwezig) | `docker compose version` |
 | 7 | Twee Compose-projecten: `hanuman-test` en `hanuman-prod`, elk met eigen app- en databasecontainer en eigen netwerk | `docker ps` |
 | 8 | Databasepoort niet naar buiten | alleen bereikbaar binnen het eigen Docker-netwerk |
-| 9 | Caddy: `test.hanumanchalisa.nl` (met extra wachtwoord) en `hanumanchalisa.nl` + `www` | https werkt, certificaat geldig |
+| 9 | Caddy: `test.hanumanchalisa.nl` en `hanumanchalisa.nl` + `www`; het extra wachtwoord voor test zit in de app (ADR 0030) | https werkt, certificaat geldig; test geeft 401 zonder wachtwoord |
 | 10 | `.env`-bestanden per omgeving, rechten 600 (P08) | niet leesbaar voor anderen |
 | 11 | Back-up ingericht en één keer hersteld (P11) | hersteltest geslaagd |
 | 12 | Bewaking ingesteld (P12) | testmelding ontvangen |

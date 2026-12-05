@@ -49,6 +49,7 @@ MIDDLEWARE = [
     "csp.middleware.CSPMiddleware",
     "kern.middleware.permissions_policy",
     "kern.middleware.snelheidslimiet",
+    "kern.middleware.testomgeving_wachtwoord",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -102,6 +103,8 @@ CACHES = {
     "default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache"}
 }
 SNELHEIDSLIMIET_PER_MINUUT = 300
+# Extra wachtwoord voor de testomgeving (ADR 0030); leeg = uit, zoals op productie.
+TESTOMGEVING_WACHTWOORD = os.environ.get("TESTOMGEVING_WACHTWOORD", "")
 
 # Taal (ADR 0021): alle teksten via vertaalbestanden, nu alleen Nederlands.
 LANGUAGE_CODE = "nl"
