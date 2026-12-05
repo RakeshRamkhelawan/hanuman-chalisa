@@ -2,7 +2,7 @@
 
 Wat er op de server draait, waar, met welke poorten en versies. Zonder geheimen. Bijwerken bij elke wijziging (P07).
 
-**Laatst bijgewerkt:** 5 december 2026: inventarisatie vooraf (#6, alleen gelezen), de inrichting voor deze app (#8), het DNS-record voor test (#14), de containers van de testomgeving (#13) en test live achter Caddy (#15).
+**Laatst bijgewerkt:** 5 december 2026: inventarisatie vooraf (#6, alleen gelezen), de inrichting voor deze app (#8), het DNS-record voor test (#14), de containers van de testomgeving (#13) test live achter Caddy (#15), de extensie vector (#58) en de dagelijkse back-up (#16).
 
 ## Server
 
@@ -65,7 +65,22 @@ Drie Compose-projecten, allemaal in de thuismap van `ubuntu`:
 
 ## Back-ups
 
-Op de server zijn geen back-ups van databases te zien: geen cron-taken, geen timers en geen back-upmappen. Er zijn alleen de standaardback-ups van Ubuntu in `/var/backups`. Misschien regelt OVH back-ups van de hele server; dat is van hieruit niet te zien.
+Bij de inventarisatie (#6) waren op de server geen back-ups van databases te zien. Voor Kindstem is dat nog zo; misschien regelt OVH back-ups van de hele server.
+
+**Deze app (#16, P11, ADR 0031):**
+
+| Onderdeel | Waarde |
+| --- | --- |
+| Timer | `hanuman-backup@test.timer`, elke nacht 03:30 (Amsterdam), start `docker compose run --rm backup` in `/srv/hanumanchalisa/test`. Bestanden uit `deploy/systemd/`, geïnstalleerd in `/etc/systemd/system/` op 5 december 2026 |
+| Lokale kopieën | `/srv/hanumanchalisa/backups`, eigenaar uid 10001, rechten 700; 7 dagen |
+| Opslag | OVH, bucket `hanumanchalisa-backups` in Frankfurt, versiebeheer en Object Lock (Compliance, 30 dagen); eigenaar `beheer` (sleutels alleen in Bitwarden) |
+| Sleutel van de server | Gebruiker `backup`, beleid `deploy/ovh/backup-beleid.json`: alleen toevoegen |
+| Geheimen | `BACKUP_S3_SLEUTEL`, `BACKUP_S3_GEHEIM`, `BACKUP_HEARTBEAT_URL` in `.env` van test (door Loes, 5 december 2026) |
+| Melding | Heartbeat "Back-up hanumanchalisa (test)" in Better Stack: 1 dag, 2 uur extra |
+
+Gecontroleerd op 5 december 2026: eerste back-up gelukt en versleuteld (5437 bytes), ook via de timer; wisproef met de sleutel van `backup`: toevoegen 200, wissen 403, een versie wissen 403, lijsten 403, lezen 403; hersteltest geslaagd (`docs/hersteltests.md`); Kindstem vooraf en achteraf 200.
+
+Herhalen van de wisproef: zie het stapverslag van #16; het script draait in de dienst `backup` en toont alleen statuscodes.
 
 ## Domein
 

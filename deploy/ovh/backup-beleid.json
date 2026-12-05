@@ -1,0 +1,33 @@
+{
+  "Statement": [
+    {
+      "Sid": "AlleenToevoegen",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::hanumanchalisa-backups/*"
+      ]
+    },
+    {
+      "Sid": "NooitLezenWissenOfInstellingenWijzigen",
+      "Effect": "Deny",
+      "Action": [
+        "s3:GetObject",
+        "s3:ListBucket",
+        "s3:DeleteObject",
+        "s3:DeleteBucket",
+        "s3:PutBucketVersioning",
+        "s3:PutBucketObjectLockConfiguration",
+        "s3:PutLifecycleConfiguration",
+        "s3:PutObjectRetention",
+        "s3:BypassGovernanceRetention"
+      ],
+      "Resource": [
+        "arn:aws:s3:::hanumanchalisa-backups",
+        "arn:aws:s3:::hanumanchalisa-backups/*"
+      ]
+    }
+  ]
+}

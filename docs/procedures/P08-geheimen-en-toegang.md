@@ -12,7 +12,9 @@
 | Brevo SMTP/API-sleutel | E-mail | `.env` op de server + kluis |
 | Mistral API-sleutel (test en prod apart) | AI-gids | `.env` op de server + kluis |
 | Wachtwoord testomgeving (extra slot, `TESTOMGEVING_WACHTWOORD`) | App (ADR 0030) | `.env` van test + kluis |
-| Versleutelingssleutel back-ups | Back-up (P11) | Kluis + offline kopie (papier of USB) |
+| Versleutelingssleutel back-ups (geheime sleutel van age; de openbare staat in `compose.yml`) | Back-up (P11, ADR 0031) | Kluis + offline kopie (papier of USB) |
+| S3-sleutel `backup` (`BACKUP_S3_SLEUTEL`, `BACKUP_S3_GEHEIM`) | Back-up | `.env` + kluis |
+| Heartbeat-adres Better Stack (`BACKUP_HEARTBEAT_URL`) | Back-up | `.env` + kluis |
 | Leraarsaccount Loes | App | Kluis |
 | Testaccounts | Testomgeving | Kluis |
 | SSH-sleutels | Server | Op het eigen apparaat, met wachtwoordzin |

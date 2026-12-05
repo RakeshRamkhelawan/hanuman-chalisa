@@ -12,23 +12,26 @@
 | `.env` en Caddy-config | Bij elke wijziging | In de kluis (P08), niet in de back-up-opslag |
 | Code | Altijd | GitHub (P02) |
 
-- Back-ups worden **versleuteld** vóór ze de server verlaten (sleutel in de kluis + offline kopie).
+- Back-ups worden **versleuteld** met age vóór ze op schijf komen (ADR 0031). De openbare sleutel staat in `compose.yml`; de geheime sleutel alleen in de kluis + offline kopie. Wie die kwijtraakt, kan geen enkele back-up meer lezen.
+- Script `app/backup.py`, als dienst `backup` in `compose.yml`, gestart door de timer `hanuman-backup@<omgeving>.timer` op de server (03:30).
 - De opslag heeft **versiebeheer en verwijderbeveiliging**: back-ups zijn gedurende de bewaartermijn niet te wissen of te overschrijven, ook niet vanaf de server. De server heeft alleen rechten om toe te voegen (SEC-DAT-05).
 - Opslag: **OVH Object Storage (S3), in een andere regio dan de server** (besluit #3, Loes, 4 december 2026). De bucket krijgt versiebeheer en Object Lock in de modus "compliance", met 30 dagen bewaartermijn. De toegangssleutel van de server mag alleen toevoegen. Loes maakt de opslag aan volgens een stappenplan van Claude; de sleutel gaat in de kluis (#2).
   - Bucket `hanumanchalisa-backups`, regio Frankfurt (`de`), endpoint `https://s3.de.io.cloud.ovh.net/`.
   - S3-gebruiker `backup` voor de server, met een beleid dat alleen `s3:PutObject` op deze bucket toestaat. De sleutels staan alleen in de kluis en in `.env` op de server.
 - Een kopie van de laatste dump blijft ook op de server in `/srv/hanumanchalisa/backups` (7 dagen).
-- De testomgeving wordt niet geback-upt.
+- Tot de livegang wordt de testomgeving geback-upt (alleen testgegevens), zodat de keten al echt werkt (ADR 0031). Daarna alleen productie.
 
 ## Controle
 
-- Dagelijks: het back-upscript meldt een fout per e-mail aan Loes als de back-up mislukt of verdacht klein is.
+- Dagelijks: het back-upscript meldt zich bij een heartbeat in Better Stack; bij een fout, een verdacht kleine dump of als de melding uitblijft, mailt Better Stack Loes (ADR 0031).
 - Maandelijks (P13): controleren dat de back-ups er zijn en de juiste grootte hebben.
 
 ## Hersteltest (elk kwartaal)
 
+Loes start op de server `sudo bash /srv/hanumanchalisa/<omgeving>/deploy/hersteltest.sh <omgeving>` en geeft de geheime sleutel als daarom wordt gevraagd. Het script doet stap 1 tot en met 4.
+
 1. Nieuwste back-up ophalen en ontsleutelen.
-2. Terugzetten in een **tijdelijke, afgeschermde** database (niet productie, niet test).
+2. Terugzetten in een **tijdelijke, afgeschermde** database (niet productie, niet test; zonder netwerk).
 3. Controleren: aantal gebruikers, voortgang en reflecties kloppen met productie op dat moment.
 4. Tijdelijke database verwijderen.
 5. Uitkomst vastleggen in `docs/hersteltests.md` (datum, duur, uitkomst).
