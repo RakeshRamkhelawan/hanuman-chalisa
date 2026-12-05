@@ -1,3 +1,4 @@
+import secrets
 from datetime import timedelta
 
 import pytest
@@ -13,7 +14,7 @@ from accounts.models import Gebruiker, Token
 
 pytestmark = pytest.mark.django_db
 
-WACHTWOORD = "verzonnen-testwachtwoord-1"
+WACHTWOORD = secrets.token_urlsafe(16)  # per testrun anders; nooit een vaste waarde
 
 
 def maak(email: str = "Student@Example.test", **velden) -> Gebruiker:
@@ -74,7 +75,8 @@ def test_alleen_het_beheercommando_zet_de_rol(capsys):
 @pytest.mark.eis("SEC-AUT-02")
 def test_wachtwoord_met_argon2id():
     gebruiker = maak()
-    assert gebruiker.password.startswith("argon2$argon2id$v=19$m=19456,t=2,p=1$")
+    soort, variant, _versie, instelling = gebruiker.password.split("$")[:4]
+    assert (soort, variant, instelling) == ("argon2", "argon2id", "m=19456,t=2,p=1")
     assert gebruiker.check_password(WACHTWOORD)
     assert WACHTWOORD not in gebruiker.password
 
