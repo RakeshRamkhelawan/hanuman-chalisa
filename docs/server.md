@@ -2,7 +2,7 @@
 
 Wat er op de server draait, waar, met welke poorten en versies. Zonder geheimen. Bijwerken bij elke wijziging (P07).
 
-**Laatst bijgewerkt:** 4 december 2026: inventarisatie vooraf (#6, alleen gelezen), daarna de inrichting voor deze app (#8, zie onderaan).
+**Laatst bijgewerkt:** 5 december 2026: inventarisatie vooraf (#6, alleen gelezen), de inrichting voor deze app (#8), het DNS-record voor test (#14) en de containers van de testomgeving (#13).
 
 ## Server
 
@@ -68,7 +68,9 @@ Op de server zijn geen back-ups van databases te zien: geen cron-taken, geen tim
 
 ## Domein
 
-`hanumanchalisa.nl` wijst nu naar 217.160.0.95 en een IPv6-adres van de registrar (parkeerpagina). Het wijst nog niet naar deze server. `test.hanumanchalisa.nl` bestaat nog niet. Dit is #14.
+De naamservers zijn die van Strato (`docks05.rzone.de`, `shades09.rzone.de`). `hanumanchalisa.nl` wijst nog naar 217.160.0.95 en een IPv6-adres van Strato (parkeerpagina); dat blijft zo tot de livegang. `test.hanumanchalisa.nl` wijst sinds 4 december 2026 naar deze server: A `57.128.203.163` en AAAA `2001:41d0:601:1100::5996` (#14, door Loes bij Strato).
+
+Let op: vanaf de computer van Loes geeft DNS opvragen soms antwoorden met "ziggo.nl", omdat de internetaanbieder zich met DNS bemoeit. Controleer DNS daarom vanaf de server (`dig @1.1.1.1`).
 
 ## Inrichting voor deze app (#8)
 
@@ -76,9 +78,23 @@ Op de server zijn geen back-ups van databases te zien: geen cron-taken, geen tim
 | --- | --- | --- | --- |
 | 1 | Systeemgebruiker `hanuman` (uid 104), zonder wachtwoord (`L`) en zonder inlog (`/usr/sbin/nologin`). Mappen `/srv/hanumanchalisa/{prod,test,backups}`, eigenaar `hanuman`, rechten 750; `ubuntu` komt er alleen met `sudo` in | `id hanuman`, `passwd -S`, `stat`; alle Kindstem-containers draaien nog | 4 december 2026 |
 | 2 | SSH alleen met sleutels: `/etc/ssh/sshd_config.d/10-hanumanchalisa.conf` met `PasswordAuthentication no`, `KbdInteractiveAuthentication no` en `PermitRootLogin no`. Het gaat voor `50-cloud-init.conf`, waar wachtwoorden nog aan stonden. Vooraf waren er 9.908 mislukte wachtwoordpogingen in 24 uur | `sshd -t` en `sshd -T`; inloggen met sleutel lukt; met wachtwoord en als root: "Permission denied (publickey)"; kindstem.nl en git.kindstem.nl geven 200 | 4 december 2026 |
-| 3 | fail2ban 1.1.0 uit de Ubuntu-pakketten, met de standaardinstelling van Ubuntu: jail `sshd` via het systemd-journaal, blokkeren met nftables. De jail voor de site komt met #13 | `systemctl is-active fail2ban`; `fail2ban-client status sshd`: binnen een minuut 2 adressen geblokkeerd | 4 december 2026 |
+| 3 | fail2ban 1.1.0 uit de Ubuntu-pakketten, met de standaardinstelling van Ubuntu: jail `sshd` via het systemd-journaal, blokkeren met nftables. De jail voor de site komt met het inloggen in stap 4: pas dan zijn er mislukte pogingen om op te letten. De snelheidslimiet zit in de app (ADR 0029) | `systemctl is-active fail2ban`; `fail2ban-client status sshd`: binnen een minuut 2 adressen geblokkeerd | 4 december 2026 |
 | 4 | Firewall ufw aan, ook voor IPv6: inkomend standaard geweigerd, uitgaand vrij. Toegestaan zijn 22 (SSH), 80 en 443 (Caddy), 2222 (Forgejo) en 25, 465, 587 en 993 (Kindstem-mail). Tijdens het aanzetten stond er een automatische terugval (`ufw disable` na 5 minuten); die is na de controle opgeheven. Let op: poorten die Docker openzet, lopen langs ufw heen. De regels voor 80, 443, 2222 en de mail leggen vast wat open hoort te staan | Nieuwe SSH-verbinding lukt; kindstem.nl, git, portaal en webmail geven 200; 2222, 465, 587 en 993 open van buitenaf; 25 geeft de banner van de mailserver en ufw blokkeert er niets (het internet van Loes laat uitgaand 25 zelf niet door); alle containers draaien | 4 december 2026 |
 | 5 | Automatische beveiligingsupdates: stonden al aan, niets gewijzigd | `unattended-upgrades` actief; `20auto-upgrades` op 1 | 4 december 2026 |
+
+## Testomgeving (#13)
+
+| Onderdeel | Waarde |
+| --- | --- |
+| Map | `/srv/hanumanchalisa/test`, een kloon van de repository (eigenaar `hanuman`) |
+| Geheimen | `/srv/hanumanchalisa/test/.env`, rechten 600, door Loes aangemaakt op 5 december 2026 (P08) |
+| Starten | `sudo sh -c 'cd /srv/hanumanchalisa/test && docker compose up -d --build'` |
+| Containers | `hanuman-test-app-1` (Gunicorn, gebruiker `app`, alleen-lezen) en `hanuman-test-db-1` (`pgvector/pgvector:0.8.2-pg17`), elk maximaal 512 MB |
+| Netwerken | `hanuman-test_intern` (afgesloten, app en database) en `forgejo_default` (alleen de app, alias `hanuman-test-app`) |
+| Volume | `hanuman-test_pgdata` |
+| Poorten | Geen enkele poort open op de server; Caddy bereikt de app via het netwerk |
+
+Gecontroleerd op 5 december 2026: app en database gezond; `/voorbeeld` geeft 200 via het netwerk van Caddy; de database is vanaf dat netwerk niet te vinden en poort 5432 luistert nergens; geheugen 91 MB (app) en 24 MB (database); kindstem.nl, git, portaal, webmail en beheer geven vooraf en achteraf 200 en alle Kindstem-containers draaien. Caddy heeft nog geen site-blok voor `test.hanumanchalisa.nl`; dat komt met #15 (`deploy/caddy/test.hanumanchalisa.nl.caddy`).
 
 ## Risico's
 
