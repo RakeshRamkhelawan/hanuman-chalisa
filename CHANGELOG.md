@@ -20,3 +20,4 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 - Browserbeveiliging: CSP zonder inline scripts of stijlen, beveiligingsheaders (o.a. Permissions-Policy, Referrer-Policy, COOP), veilige cookies en een test op CSRF (#12).
 - Testomgeving in Docker: app-image (niet-root, alleen-lezen), PostgreSQL met pgvector op een afgesloten netwerk, één `compose.yml` per omgeving, Caddy-fragment; snelheidslimiet van 300 verzoeken per minuut per IP in de app (ADR 0029); de containers draaien op de server zonder open poorten (#13).
 - Testomgeving live op `test.hanumanchalisa.nl` met https en een extra wachtwoord in de app (ADR 0030); `/gezond` blijft open voor de bewaking (#15).
+- Database met de extensie pgvector voor de kennisbank (ADR 0027); back-up en herstel met vectoren geproefd (#58).
