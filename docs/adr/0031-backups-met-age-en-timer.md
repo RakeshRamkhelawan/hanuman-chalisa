@@ -26,4 +26,4 @@ P11 vraagt een dagelijkse, versleutelde back-up naar onwisbare opslag bij OVH (b
 
 ## Gevolgen
 
-Het app-image wordt ongeveer 15 MB groter. Zonder de geheime sleutel uit Bitwarden of de offline kopie is geen enkele back-up meer te lezen: die sleutel kwijtraken is hetzelfde als alle back-ups kwijtraken. De server kan back-ups toevoegen, maar niet lezen, lijsten of wissen; de maandelijkse controle (P13) kijkt in het OVH-paneel.
+Het app-image wordt ongeveer 15 MB groter. Zonder de geheime sleutel uit Bitwarden of de offline kopie is geen enkele back-up meer te lezen: die sleutel kwijtraken is hetzelfde als alle back-ups kwijtraken. De server kan back-ups toevoegen, maar niet lezen, lijsten of wissen. OVH telt alle gebruikers van het project als eigenaar, dus alleen een uitdrukkelijk verbod werkt: daarom verbiedt het beleid lezen en wissen met naam (`deploy/ovh/backup-beleid.json`); de maandelijkse controle (P13) kijkt in het OVH-paneel.

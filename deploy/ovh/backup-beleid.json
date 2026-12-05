@@ -11,9 +11,11 @@
       ]
     },
     {
-      "Sid": "NooitWissenOfInstellingenWijzigen",
+      "Sid": "NooitLezenWissenOfInstellingenWijzigen",
       "Effect": "Deny",
       "Action": [
+        "s3:GetObject",
+        "s3:ListBucket",
         "s3:DeleteObject",
         "s3:DeleteBucket",
         "s3:PutBucketVersioning",
