@@ -35,3 +35,4 @@ Elk technisch besluit voor hanumanchalisa.nl, met het waarom. Zie [0001](0001-we
 | 0029 | [Snelheidslimiet in de app in plaats van in Caddy](0029-snelheidslimiet-in-de-app.md) | Geaccepteerd |
 | 0030 | [Extra wachtwoord voor de testomgeving in de app](0030-extra-wachtwoord-in-de-app.md) | Geaccepteerd |
 | 0031 | [Back-ups: versleuteld met age, gestart door een timer, gemeld via Better Stack](0031-backups-met-age-en-timer.md) | Geaccepteerd |
+| 0032 | [Bewaking: logbestand met logrotate, fouten en schijfruimte via een heartbeat](0032-bewaking-met-heartbeat-en-logbestand.md) | Geaccepteerd |

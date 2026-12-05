@@ -7,10 +7,10 @@
 
 | Wat | Hoe | Melding aan |
 | --- | --- | --- |
-| Site bereikbaar (`hanumanchalisa.nl/gezond`) | Gratis externe uptime-dienst, elke 5 minuten | Loes, per e-mail |
+| Site bereikbaar (`hanumanchalisa.nl/gezond`) | Gratis externe uptime-dienst, elke 3 minuten | Loes, per e-mail |
 | Https-certificaat verloopt binnen 14 dagen | Zelfde dienst | Loes |
-| Fouten in de app | Foutlogboek op de server; bij een nieuwe soort fout een e-mail | Loes |
-| Schijfruimte < 15% vrij | Script op de server, dagelijks | Loes |
+| Fouten in de app | Logboek op de server (`/srv/hanumanchalisa/logs/<omgeving>/app.jsonl`, 90 dagen); elk uur gecontroleerd, melding via de heartbeat "Bewaking" in Better Stack (ADR 0032) | Loes, per e-mail van Better Stack |
+| Schijfruimte < 15% vrij | Zelfde controle, elk uur | Loes, idem |
 | Back-up mislukt | Back-upscript (P11) | Loes |
 | AI-gids: maandbudget bijna op | Budgetwaarschuwing bij Mistral (P16) | Loes |
 
@@ -26,7 +26,7 @@ Uptime-dienst: **Better Stack**, gratis plan (besluit #4, Loes, 4 december 2026)
 
 ## Stappen bij een storing
 
-1. **Vaststellen:** wat werkt niet, sinds wanneer, voor wie. Gezondheidscheck en foutlogboek bekijken.
+1. **Vaststellen:** wat werkt niet, sinds wanneer, voor wie. Gezondheidscheck en logboek bekijken: `sudo grep '"ERROR"' /srv/hanumanchalisa/logs/<omgeving>/app.jsonl` en `journalctl -u hanuman-bewaking@<omgeving>`.
 2. **Stabiliseren:** zo nodig onderhoudsmodus aan, of terugdraaien naar de vorige versie (P10-C).
 3. **Oplossen:** via een `fix/…`-tak en P01 (bij hoog niveau mag de handmatige test kort zijn, maar `make check` blijft verplicht).
 4. **Communiceren:** bij een storing die studenten merken langer dan een uur: korte melding op de welkomstpagina.

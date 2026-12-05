@@ -6,7 +6,7 @@ import yaml
 HOOFDMAP = Path(__file__).resolve().parents[3]
 COMPOSE = yaml.safe_load((HOOFDMAP / "compose.yml").read_text(encoding="utf-8"))
 DIENSTEN = COMPOSE["services"]
-# Diensten die altijd draaien; die met een profiel (backup) starten alleen op afroep.
+# Diensten die altijd draaien; die met een profiel (backup, bewaking) starten alleen op afroep.
 BLIJVEND = {naam: dienst for naam, dienst in DIENSTEN.items() if "profiles" not in dienst}
 
 
@@ -35,8 +35,9 @@ def test_elke_dienst_herstart_heeft_geheugengrens_en_gezondheidscheck():
 
 
 @pytest.mark.eis("SEC-DAT-05")
-def test_backup_alleen_op_afroep_niet_als_root_en_met_beperkt_geheugen():
-    dienst = DIENSTEN["backup"]
+@pytest.mark.parametrize("naam", ["backup", "bewaking"])
+def test_beheertaken_alleen_op_afroep_niet_als_root_en_met_beperkt_geheugen(naam):
+    dienst = DIENSTEN[naam]
     assert dienst["profiles"] == ["beheer"]
     assert dienst["image"] == DIENSTEN["app"]["image"]  # zelfde image, dus geen eigen Dockerfile
     assert dienst["read_only"] is True

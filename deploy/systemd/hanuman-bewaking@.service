@@ -1,0 +1,12 @@
+# Bewaking van hanumanchalisa.nl (P12, ADR 0032); %i is de omgeving (test of prod).
+# Installeren: zie docs/server.md, sectie Bewaking.
+[Unit]
+Description=Bewaking hanumanchalisa (%i)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/hanumanchalisa/%i
+ExecStart=/usr/bin/docker compose run --rm bewaking

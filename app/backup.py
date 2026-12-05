@@ -84,10 +84,11 @@ def ruim_op(map_: Path, nu: float) -> list[Path]:
     return weg
 
 
-def meld(achtervoegsel: str = "") -> None:
-    adres = omgeving("BACKUP_HEARTBEAT_URL") + achtervoegsel
+def meld(achtervoegsel: str = "", naam: str = "BACKUP_HEARTBEAT_URL") -> None:
+    """Heartbeat bij Better Stack; ook gebruikt door bewaking.py."""
+    adres = omgeving(naam) + achtervoegsel
     if not adres.startswith("https://"):
-        raise ValueError("BACKUP_HEARTBEAT_URL moet met https:// beginnen")
+        raise ValueError(f"{naam} moet met https:// beginnen")
     # Alleen https, hierboven gecontroleerd.
     urllib.request.urlopen(adres, timeout=10).close()  # noqa: S310  # nosec B310
 

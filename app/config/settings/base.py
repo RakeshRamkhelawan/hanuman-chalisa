@@ -46,6 +46,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "kern.middleware.verzoek_logboek",
     "csp.middleware.CSPMiddleware",
     # Vooraan, zodat ook 401 en 429 van de middleware hieronder de header krijgen.
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -119,13 +120,27 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
-# Alles naar stdout, zodat `docker logs` ook de fout achter een 500 toont; Django doet dat zelf
-# alleen met DEBUG. De logger "django" krijgt geen eigen handlers meer (er zijn geen ADMINS),
-# anders verschijnt lokaal alles twee keer.
+# Eén regel JSON per gebeurtenis (E7 §9, kern/logboek.py), naar stdout zodat `docker logs` ook de
+# fout achter een 500 toont; Django doet dat zelf alleen met DEBUG. De logger "django" krijgt geen
+# eigen handlers (er zijn geen ADMINS), anders verschijnt lokaal alles twee keer.
+# Op de server ook naar LOG_BESTAND; logrotate draait dat elke nacht, 90 dagen bewaard (SEC-LOG-03).
+LOG_BESTAND = os.environ.get("LOG_BESTAND", "")
+_BESTAND = {
+    "class": "logging.handlers.WatchedFileHandler",
+    "filename": LOG_BESTAND,
+    "formatter": "json",
+}
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "handlers": {"console": {"class": "logging.StreamHandler"}},
-    "root": {"handlers": ["console"], "level": os.environ.get("LOG_LEVEL", "INFO")},
+    "formatters": {"json": {"()": "kern.logboek.JsonOpmaak"}},
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "json"},
+        **({"bestand": _BESTAND} if LOG_BESTAND else {}),
+    },
+    "root": {
+        "handlers": ["console", *(["bestand"] if LOG_BESTAND else [])],
+        "level": os.environ.get("LOG_LEVEL", "INFO"),
+    },
     "loggers": {"django": {"handlers": []}},
 }
