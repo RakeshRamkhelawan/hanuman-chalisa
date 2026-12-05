@@ -33,6 +33,14 @@ Alleen na **uitdrukkelijk startsein van Loes**, en alleen een versie die eerst o
 4. Gezondheidscheck opnieuw.
 5. Oorzaak vastleggen (P12, storingsverslag) en via P01 herstellen.
 
+## D. Onderhoudsmodus (NFR-BES-05)
+
+Elke pagina toont dan "We zijn even bezig" (status 503); `/gezond` blijft werken, dus de bewaking gaat niet af.
+
+- **Aan:** `sudo sh -c "cd /srv/hanumanchalisa/<omgeving> && ONDERHOUDSMODUS=1 docker compose up -d app"`.
+- **Uit:** dezelfde opdracht zonder `ONDERHOUDSMODUS=1`.
+- Moet de modus een herstart van de server overleven, zet dan `ONDERHOUDSMODUS=1` in `.env` (Loes, P08).
+
 ## Regels
 
 - Databasewijzigingen zo maken dat de vorige versie er nog mee kan werken waar mogelijk (eerst toevoegen, pas in een latere versie verwijderen).

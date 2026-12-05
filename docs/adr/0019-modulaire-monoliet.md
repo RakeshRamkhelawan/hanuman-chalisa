@@ -1,6 +1,6 @@
 # 0019. Backend: modulaire monoliet met service-laag en cron
 
-- **Status:** Geaccepteerd
+- **Status:** Geaccepteerd; het deel over de cron-container is vervangen door ADR 0033
 - **Datum:** 2026-12-04
 - **Besloten door:** Loes
 

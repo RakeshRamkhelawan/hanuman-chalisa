@@ -9,6 +9,7 @@ from collections.abc import Callable
 from django.conf import settings
 from django.core.cache import cache
 from django.http import HttpRequest, HttpResponse
+from django.shortcuts import render
 from django.utils.translation import gettext as _
 
 from kern.logboek import VERZOEK, klant_ip
@@ -26,6 +27,21 @@ def verzoek_logboek(
             return get_response(request)
         finally:
             VERZOEK.reset(teken)
+
+    return middleware
+
+
+def onderhoudsmodus(
+    get_response: Callable[[HttpRequest], HttpResponse],
+) -> Callable[[HttpRequest], HttpResponse]:
+    """NFR-BES-05: nette melding met 503 zolang ONDERHOUDSMODUS aan staat, behalve /gezond."""
+
+    def middleware(request: HttpRequest) -> HttpResponse:
+        if not settings.ONDERHOUDSMODUS or request.path == "/gezond":
+            return get_response(request)
+        antwoord = render(request, "kern/onderhoud.html", status=503)
+        antwoord["Retry-After"] = "600"
+        return antwoord
 
     return middleware
 

@@ -51,6 +51,7 @@ MIDDLEWARE = [
     # Vooraan, zodat ook 401 en 429 van de middleware hieronder de header krijgen.
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "kern.middleware.permissions_policy",
+    "kern.middleware.onderhoudsmodus",
     "kern.middleware.snelheidslimiet",
     "kern.middleware.testomgeving_wachtwoord",
     "django.middleware.common.CommonMiddleware",
@@ -107,6 +108,8 @@ CACHES = {
 SNELHEIDSLIMIET_PER_MINUUT = 300
 # Extra wachtwoord voor de testomgeving (ADR 0030); leeg = uit, zoals op productie.
 TESTOMGEVING_WACHTWOORD = os.environ.get("TESTOMGEVING_WACHTWOORD", "")
+# NFR-BES-05: "1" = elke pagina toont de onderhoudsmelding (P10); /gezond blijft werken.
+ONDERHOUDSMODUS = os.environ.get("ONDERHOUDSMODUS", "0") == "1"
 
 # Taal (ADR 0021): alle teksten via vertaalbestanden, nu alleen Nederlands.
 LANGUAGE_CODE = "nl"

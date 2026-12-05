@@ -20,7 +20,7 @@ Browser ──https──▶ Caddy ──▶ Django-app (Gunicorn) ──▶ Pos
                                    │
                                    ├──▶ Brevo (SMTP)      e-mail
                                    └──▶ Mistral (EU)      AI-gids, moderatie, embeddings
-Cron-container ──▶ Django-beheercommando's (mailwachtrij, inactieve accounts, back-up)
+Timers op de server ──▶ Django-beheercommando's, back-up en bewaking (ADR 0031–0033)
 ```
 
 Alles draait in Docker Compose (ADR 0005). Test en productie zijn identiek opgebouwd, met eigen database en eigen geheimen.
@@ -61,7 +61,7 @@ Alles draait in Docker Compose (ADR 0005). Test en productie zijn identiek opgeb
 
 **Rechten:** één centrale manier van controleren (`kern.rechten`): elke view is standaard dicht; open alleen met expliciete regel (bijv. "ingelogd en bevestigd", "leraar"). Toegang tot een object (reflectie, gesprek) wordt in de selector op eigenaar gefilterd, zodat "niet van jou" hetzelfde is als "bestaat niet" (404).
 
-**Achtergrondtaken (ADR 0019):** geen aparte takenserver. Een cron-container draait Django-beheercommando's: mailwachtrij (elke minuut), inactieve accounts (dagelijks), back-up (dagelijks, P11), opschonen verlopen links (dagelijks).
+**Achtergrondtaken (ADR 0019, 0033):** geen aparte takenserver en geen cron-container. Systemd-timers op de server starten Django-beheercommando's in de draaiende app-container: mailwachtrij (elke minuut), inactieve accounts (dagelijks), opschonen verlopen links (dagelijks). Back-up (P11) en bewaking (P12) hebben elk een eigen timer.
 
 **AI-gids:** de `gids`-service stelt de opdracht samen (vaste systeemopdracht + inhoud van het vers + de best passende kennisblokken uit `kennis` + vraag), roept Mistral aan met een time-out (30 s), slaat vraag en antwoord op en telt het gebruik. De sleutel komt uit de omgeving. Antwoorden worden als platte tekst opgeslagen en getoond.
 

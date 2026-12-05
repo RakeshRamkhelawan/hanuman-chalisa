@@ -10,6 +10,8 @@ services:
     environment:
       DATABASE_URL: postgres://hanuman:${POSTGRES_PASSWORD:?zet POSTGRES_PASSWORD in .env}@db:5432/hanuman
       LOG_BESTAND: /logs/app.jsonl
+      # Aan zonder .env te wijzigen: ONDERHOUDSMODUS=1 docker compose up -d app (P10)
+      ONDERHOUDSMODUS: ${ONDERHOUDSMODUS:-0}
     volumes:
       # Logboek (E7 §9); eigenaar uid 10001, rechten 700; logrotate bewaart 90 dagen (SEC-LOG-03).
       - /srv/hanumanchalisa/logs/${OMGEVING}:/logs
