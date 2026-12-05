@@ -135,7 +135,7 @@ Alle tabellen: `id` (automatisch), `aangemaakt` en `gewijzigd` (tijdstempel, UTC
 | `inactief_gewaarschuwd_op` | datum/tijd, leeg | FR-PRV-03 |
 | `geblokkeerd` | ja/nee | FR-LER-04 |
 | `laatst_geopend_vers` | → inhoud.Vers, leeg | FR-PAD-05 |
-| `wachtwoord` | hash (Argon2id) | Django |
+| `wachtwoord` | hash (Argon2id, m=19 MiB, t=2, p=1: OWASP; `accounts/hashers.py`) | Django |
 
 **accounts.Token** (bevestigen, herstellen, e-mail wijzigen): gebruiker (CASCADE), soort, hash van token, verloopt_op, gebruikt_op. Alleen de hash wordt opgeslagen (SEC-AUT-06).
 

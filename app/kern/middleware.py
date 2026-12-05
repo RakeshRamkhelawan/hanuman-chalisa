@@ -41,6 +41,8 @@ def onderhoudsmodus(
             return get_response(request)
         antwoord = render(request, "kern/onderhoud.html", status=503)
         antwoord["Retry-After"] = "600"
+        # Gepland, geen fout: anders schrijft Django elke 503 als ERROR en gaat de bewaking af.
+        antwoord._has_been_logged = True  # type: ignore[attr-defined]
         return antwoord
 
     return middleware

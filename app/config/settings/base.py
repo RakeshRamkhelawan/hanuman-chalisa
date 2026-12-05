@@ -25,9 +25,10 @@ def database_uit_url(url: str) -> dict:
     }
 
 
-# django.contrib.auth, admin en sessions komen pas mee met accounts.Gebruiker (stap 4):
-# eerder migreren legt auth.User vast, en overstappen op een eigen gebruikersmodel is dan lastig.
+# Sessies komen met inloggen (#24), het beheerscherm met #27.
 INSTALLED_APPS = [
+    "django.contrib.contenttypes",
+    "django.contrib.auth",
     "django.contrib.staticfiles",
     "accounts",
     "inhoud",
@@ -100,6 +101,10 @@ TEMPLATES = [
 
 DATABASES = {"default": database_uit_url(os.environ.get("DATABASE_URL", "postgres://"))}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Eigen gebruikersmodel met e-mail als inlognaam (E7 §5); wachtwoorden met Argon2id (SEC-AUT-02).
+AUTH_USER_MODEL = "accounts.Gebruiker"
+PASSWORD_HASHERS = ["accounts.hashers.Argon2idHasher"]
 
 # Gedeelde cache voor alle werkprocessen (snelheidslimiet, ADR 0029); tabel via createcachetable.
 CACHES = {

@@ -99,6 +99,16 @@ Gecontroleerd op 5 december 2026: logregels zijn JSON, zonder token, e-mailadres
 
 **Bevinding:** bezoekers via IPv6 komen bij de app binnen met een adres uit het Docker-netwerk (172.18.x), via IPv4 met hun echte adres. Waarschijnlijk vertaalt Docker IPv6 naar IPv4 voor de gedeelde Caddy. Gevolg: alle IPv6-bezoekers delen één snelheidslimiet (#13), en het logboek ziet hun adres niet. Een oplossing raakt de gedeelde Caddy of Docker van Kindstem; dat beslist Loes.
 
+## Rol toekennen (#20, FR-ACC-10)
+
+De leraarsrol kan alleen hier, nooit via de app:
+
+```bash
+sudo sh -c "cd /srv/hanumanchalisa/<omgeving> && docker compose exec -T app python manage.py zet_rol <e-mail> leraar"
+```
+
+Terugzetten met `student`. Alleen na een verzoek van Loes in de chat.
+
 ## Domein
 
 De naamservers zijn die van Strato (`docks05.rzone.de`, `shades09.rzone.de`). `hanumanchalisa.nl` wijst nog naar 217.160.0.95 en een IPv6-adres van Strato (parkeerpagina); dat blijft zo tot de livegang. `test.hanumanchalisa.nl` wijst sinds 4 december 2026 naar deze server: A `57.128.203.163` en AAAA `2001:41d0:601:1100::5996` (#14, door Loes bij Strato).
