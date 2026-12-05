@@ -12,7 +12,7 @@
 | `.env` en Caddy-config | Bij elke wijziging | In de kluis (P08), niet in de back-up-opslag |
 | Code | Altijd | GitHub (P02) |
 
-- Back-ups worden **versleuteld** met age vóór ze op schijf komen (ADR 0031). De openbare sleutel staat in `.env`; de geheime sleutel alleen in de kluis + offline kopie. Wie die kwijtraakt, kan geen enkele back-up meer lezen.
+- Back-ups worden **versleuteld** met age vóór ze op schijf komen (ADR 0031). De openbare sleutel staat in `compose.yml`; de geheime sleutel alleen in de kluis + offline kopie. Wie die kwijtraakt, kan geen enkele back-up meer lezen.
 - Script `app/backup.py`, als dienst `backup` in `compose.yml`, gestart door de timer `hanuman-backup@<omgeving>.timer` op de server (03:30).
 - De opslag heeft **versiebeheer en verwijderbeveiliging**: back-ups zijn gedurende de bewaartermijn niet te wissen of te overschrijven, ook niet vanaf de server. De server heeft alleen rechten om toe te voegen (SEC-DAT-05).
 - Opslag: **OVH Object Storage (S3), in een andere regio dan de server** (besluit #3, Loes, 4 december 2026). De bucket krijgt versiebeheer en Object Lock in de modus "compliance", met 30 dagen bewaartermijn. De toegangssleutel van de server mag alleen toevoegen. Loes maakt de opslag aan volgens een stappenplan van Claude; de sleutel gaat in de kluis (#2).

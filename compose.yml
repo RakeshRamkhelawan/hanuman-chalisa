@@ -47,6 +47,8 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD}
       BACKUP_S3_URL: https://s3.de.io.cloud.ovh.net/hanumanchalisa-backups
       BACKUP_S3_REGIO: de
+      # Openbare sleutel van age (niet geheim); de geheime sleutel staat alleen bij Loes (P08).
+      BACKUP_AGE_ONTVANGER: age175uulj7uypepza5yvsyw4xh8mfyj7p0s33hpketam7v8zz0azqgqjaywl8
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]

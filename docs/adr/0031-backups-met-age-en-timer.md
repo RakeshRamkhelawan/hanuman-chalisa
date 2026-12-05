@@ -10,7 +10,7 @@ P11 vraagt een dagelijkse, versleutelde back-up naar onwisbare opslag bij OVH (b
 
 ## Besluit
 
-- **Versleutelen met age**, met een sleutelpaar. De openbare sleutel staat in `.env` en kan alleen versleutelen; de geheime sleutel staat alleen in Bitwarden en op een offline kopie. Een indringer op de server kan oude back-ups dus niet lezen. De dump gaat van `pg_dump` rechtstreeks door age en staat nooit onversleuteld op schijf.
+- **Versleutelen met age**, met een klassiek X25519-sleutelpaar (`age-keygen -pq=false`): age 1.2 uit Debian kent de post-kwantumsleutels van age 1.4 nog niet. De openbare sleutel staat in `compose.yml` (niet geheim) en kan alleen versleutelen; de geheime sleutel staat alleen in Bitwarden en op een offline kopie. Een indringer op de server kan oude back-ups dus niet lezen. De dump gaat van `pg_dump` rechtstreeks door age en staat nooit onversleuteld op schijf.
 - **Uploaden met `curl --aws-sigv4`** naar de bucket `hanumanchalisa-backups` (Frankfurt), met `Content-MD5` zoals Object Lock vraagt. De sleutel van de server mag alleen `s3:PutObject`. Geen extra Python-bibliotheek.
 - **Script `app/backup.py`** in het app-image, met `pg_dump` 17, age en curl erbij. Het draait als dienst `backup` in `compose.yml` (profiel `beheer`, alleen op afroep), op het interne netwerk voor de database en op `web` voor de opslag.
 - **Gestart door een systemd-timer op de server** (`deploy/systemd/hanuman-backup@.timer`), elke nacht om 03:30. Bij #18 bekijken we of dit naar de cron-container gaat.
