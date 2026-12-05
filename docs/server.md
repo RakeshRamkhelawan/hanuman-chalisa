@@ -94,6 +94,7 @@ Let op: vanaf de computer van Loes geeft DNS opvragen soms antwoorden met "ziggo
 | Containers | `hanuman-test-app-1` (Gunicorn, gebruiker `app`, alleen-lezen) en `hanuman-test-db-1` (`pgvector/pgvector:0.8.2-pg17`), elk maximaal 512 MB |
 | Netwerken | `hanuman-test_intern` (afgesloten, app en database) en `forgejo_default` (alleen de app, alias `hanuman-test-app`) |
 | Volume | `hanuman-test_pgdata` |
+| Extensies | `vector` 0.8.2 (pgvector, ADR 0027), aangezet door de migratie `kennis.0001` op 5 december 2026 (#58) |
 | Poorten | Geen enkele poort open op de server; Caddy bereikt de app via het netwerk |
 
 Gecontroleerd op 5 december 2026: app en database gezond; `/voorbeeld` geeft 200 via het netwerk van Caddy; de database is vanaf dat netwerk niet te vinden en poort 5432 luistert nergens; geheugen 91 MB (app) en 24 MB (database); kindstem.nl, git, portaal, webmail en beheer geven vooraf en achteraf 200 en alle Kindstem-containers draaien. 
