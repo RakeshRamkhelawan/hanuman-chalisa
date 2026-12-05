@@ -25,3 +25,4 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 - Bewaking: logboek in JSON zonder persoonsgegevens, 90 dagen bewaard; elk uur een controle op fouten en schijfruimte met melding via Better Stack; eigen foutpagina's zonder technische details; uptimecontrole van `/gezond` (ADR 0032, #17).
 - Achtergrondtaken als timers op de server in plaats van een cron-container (ADR 0033); onderhoudsmodus met een nette melding, aan en uit zonder code te wijzigen (#18).
 - Eigen gebruikersmodel met e-mail als inlognaam, rol student of leraar (alleen te wijzigen met `manage.py zet_rol` op de server), wachtwoorden met Argon2id, links waarvan alleen een hash wordt bewaard (#20).
+- E-mail: mailbox info@hanumanchalisa.nl, domein geverifieerd bij Brevo, SPF, DKIM en DMARC in de DNS, testmail met SPF/DKIM/DMARC pass (#19).
