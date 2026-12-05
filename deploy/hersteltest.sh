@@ -27,7 +27,7 @@ echo "Sleutel ontvangen."
 begin=$(date +%s)
 
 trap 'docker rm -f "$TIJDELIJK" >/dev/null 2>&1 || true' EXIT
-docker run -d --rm --name "$TIJDELIJK" --network none -e POSTGRES_PASSWORD=alleen-voor-deze-test \
+docker run -d --rm --name "$TIJDELIJK" --network none -e POSTGRES_PASSWORD="$(openssl rand -hex 16)" \
   pgvector/pgvector:0.8.2-pg17 >/dev/null
 for _ in $(seq 1 60); do docker exec "$TIJDELIJK" psql -U postgres -tAc 'SELECT 1' >/dev/null 2>&1 && break; sleep 1; done
 sleep 3  # het image start PostgreSQL na de eerste inrichting nog één keer opnieuw
