@@ -127,7 +127,7 @@ Ingesteld door Loes op 5 december 2026, gecontroleerd in de openbare DNS:
 | CNAME `brevo1._domainkey`, `brevo2._domainkey` | `b1`/`b2.hanumanchalisa-nl.dkim.brevo.com` | DKIM voor mail via Brevo |
 | TXT `_dmarc` | `v=DMARC1;p=reject;` (al aanwezig, "STRATO standaard DMARC-regel") | Strenger dan P09 (`p=none`); Brevo accepteert het, en de testmail kwam erdoor |
 
-Strato biedt geen DKIM voor het eigen domein; mail vanuit de mailbox info@ komt door DMARC via SPF.
+Strato ondertekent mail vanuit de mailbox info@ zelf met DKIM (`strato-dkim-0002`, `d=hanumanchalisa.nl`); er is geen schakelaar voor. Testmail vanuit de webmail naar Gmail (5 december 2026): SPF, DKIM en DMARC pass, maar in Spam: een nieuw domein met een mail "test"/"test". Dat is reputatie en inhoud, geen instelling; "Geen spam" aanklikken helpt.
 
 - **Brevo:** domein geverifieerd, afzender `info@hanumanchalisa.nl` geverifieerd. SMTP-login en SMTP-sleutel ("hanumanchalisa test 2") in Bitwarden en als `EMAIL_*` in `.env` van test.
 - **Testmail** van test naar info@ (5 december 2026): SPF pass, DKIM pass (`d=hanumanchalisa.nl`, `s=brevo1`), DMARC pass (`p=REJECT`).
