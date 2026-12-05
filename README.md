@@ -5,7 +5,7 @@ manier te leren — straks te vinden op **hanumanchalisa.nl**.
 
 Studenten maken een eigen account en lopen een leerpad door de 43 verzen
 (6 stations, per vers 6 lagen: klank, woord, verhaal, stemmen, binnenkant,
-stilte). Hun voortgang en reflecties worden bewaard; de leraar (Loes) volgt
+stilte). Hun voortgang en reflecties worden bewaard; de leraar volgt
 iedereen en stuurt bij met feedback en opdrachten.
 
 ## Wat staat waar
