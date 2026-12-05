@@ -1,4 +1,6 @@
+import base64
 import contextlib
+import hmac
 import ipaddress
 import time
 from collections.abc import Callable
@@ -43,6 +45,33 @@ def snelheidslimiet(
             antwoord["Retry-After"] = "60"
             return antwoord
         return get_response(request)
+
+    return middleware
+
+
+def testomgeving_wachtwoord(
+    get_response: Callable[[HttpRequest], HttpResponse],
+) -> Callable[[HttpRequest], HttpResponse]:
+    """ADR 0030: extra wachtwoord (HTTP Basic) op de testomgeving, behalve voor /gezond."""
+
+    def middleware(request: HttpRequest) -> HttpResponse:
+        wachtwoord = settings.TESTOMGEVING_WACHTWOORD
+        if not wachtwoord or request.path == "/gezond":
+            return get_response(request)
+        soort, _spatie, waarde = request.META.get("HTTP_AUTHORIZATION", "").partition(" ")
+        try:
+            gegeven = base64.b64decode(waarde, validate=True).decode().partition(":")[2]
+        except ValueError:  # geen geldige base64 of geen UTF-8
+            gegeven = ""
+        if soort.lower() == "basic" and hmac.compare_digest(gegeven.encode(), wachtwoord.encode()):
+            return get_response(request)
+        antwoord = HttpResponse(
+            _("Deze testomgeving vraagt om een extra wachtwoord."),
+            status=401,
+            content_type="text/plain; charset=utf-8",
+        )
+        antwoord["WWW-Authenticate"] = 'Basic realm="Testomgeving", charset="UTF-8"'
+        return antwoord
 
     return middleware
 

@@ -1,6 +1,7 @@
 # Site-blok voor de testomgeving in de gedeelde Caddyfile (/home/ubuntu/forgejo/Caddyfile, besluit #7).
 # Toevoegen volgens docs/server.md: melding aan Loes, kopie met datum, caddy validate, caddy reload, Kindstem controleren.
-# Het extra wachtwoord voor de testomgeving komt erbij met #15. De snelheidslimiet zit in de app (ADR 0029).
+# Staat sinds 5 december 2026 in de Caddyfile (#15). Het extra wachtwoord (ADR 0030) en de snelheidslimiet
+# (ADR 0029) zitten in de app, dus dit blok bevat geen geheimen.
 test.hanumanchalisa.nl {
 	reverse_proxy hanuman-test-app:8000
 }

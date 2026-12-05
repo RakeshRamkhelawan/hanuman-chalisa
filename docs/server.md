@@ -2,7 +2,7 @@
 
 Wat er op de server draait, waar, met welke poorten en versies. Zonder geheimen. Bijwerken bij elke wijziging (P07).
 
-**Laatst bijgewerkt:** 5 december 2026: inventarisatie vooraf (#6, alleen gelezen), de inrichting voor deze app (#8), het DNS-record voor test (#14) en de containers van de testomgeving (#13).
+**Laatst bijgewerkt:** 5 december 2026: inventarisatie vooraf (#6, alleen gelezen), de inrichting voor deze app (#8), het DNS-record voor test (#14), de containers van de testomgeving (#13) en test live achter Caddy (#15).
 
 ## Server
 
@@ -43,7 +43,8 @@ Drie Compose-projecten, allemaal in de thuismap van `ubuntu`:
 
 - De container `app` sluit aan op het bestaande netwerk `forgejo_default`. Dat is het netwerk `web` uit E7 §2. Aan Caddy zelf en aan de Compose-bestanden van Forgejo en Kindstem verandert niets.
 - `db` en `cron` blijven op het eigen netwerk `intern` van de app.
-- Kindstem wordt maar op één plek geraakt: drie site-blokken komen erbij in `/home/ubuntu/forgejo/Caddyfile`, voor `test.hanumanchalisa.nl` (in #13/#15) en voor `hanumanchalisa.nl` met `www` (bij livegang). De bestaande blokken blijven ongewijzigd.
+- Kindstem wordt maar op één plek geraakt: site-blokken in `/home/ubuntu/forgejo/Caddyfile`, voor `test.hanumanchalisa.nl` (staat erin sinds 5 december 2026, #15) en voor `hanumanchalisa.nl` met `www` (bij livegang). De bestaande blokken blijven ongewijzigd. De kopie van vóór #15 staat ernaast als `Caddyfile.2026-12-05-voor-hanumanchalisa`.
+- De Caddyfile is als los bestand in de container gekoppeld. Wijzig hem daarom zonder een nieuw bestand te maken (`>>` of `cat kopie > Caddyfile`); `mv` of een editor die een nieuw bestand schrijft, maakt dat de container de oude versie blijft zien.
 - Elke wijziging aan de Caddyfile volgt deze volgorde:
   1. Loes krijgt vooraf een melding;
   2. er komt een kopie met datum naast het bestand;
@@ -87,14 +88,17 @@ Let op: vanaf de computer van Loes geeft DNS opvragen soms antwoorden met "ziggo
 | Onderdeel | Waarde |
 | --- | --- |
 | Map | `/srv/hanumanchalisa/test`, een kloon van de repository (eigenaar `hanuman`) |
-| Geheimen | `/srv/hanumanchalisa/test/.env`, rechten 600, door Loes aangemaakt op 5 december 2026 (P08) |
+| Geheimen | `/srv/hanumanchalisa/test/.env`, rechten 600, door Loes aangemaakt op 5 december 2026 (P08); daarin ook `TESTOMGEVING_WACHTWOORD` (ADR 0030) |
+| Tak | De kloon staat op de tak die getest wordt; uitrollen volgens P10-A |
 | Starten | `sudo sh -c 'cd /srv/hanumanchalisa/test && docker compose up -d --build'` |
 | Containers | `hanuman-test-app-1` (Gunicorn, gebruiker `app`, alleen-lezen) en `hanuman-test-db-1` (`pgvector/pgvector:0.8.2-pg17`), elk maximaal 512 MB |
 | Netwerken | `hanuman-test_intern` (afgesloten, app en database) en `forgejo_default` (alleen de app, alias `hanuman-test-app`) |
 | Volume | `hanuman-test_pgdata` |
 | Poorten | Geen enkele poort open op de server; Caddy bereikt de app via het netwerk |
 
-Gecontroleerd op 5 december 2026: app en database gezond; `/voorbeeld` geeft 200 via het netwerk van Caddy; de database is vanaf dat netwerk niet te vinden en poort 5432 luistert nergens; geheugen 91 MB (app) en 24 MB (database); kindstem.nl, git, portaal, webmail en beheer geven vooraf en achteraf 200 en alle Kindstem-containers draaien. Caddy heeft nog geen site-blok voor `test.hanumanchalisa.nl`; dat komt met #15 (`deploy/caddy/test.hanumanchalisa.nl.caddy`).
+Gecontroleerd op 5 december 2026: app en database gezond; `/voorbeeld` geeft 200 via het netwerk van Caddy; de database is vanaf dat netwerk niet te vinden en poort 5432 luistert nergens; geheugen 91 MB (app) en 24 MB (database); kindstem.nl, git, portaal, webmail en beheer geven vooraf en achteraf 200 en alle Kindstem-containers draaien. 
+
+Live sinds 5 december 2026 (#15): `https://test.hanumanchalisa.nl` met een certificaat van Let's Encrypt (geldig tot 5 maart 2027, Caddy vernieuwt het zelf). Over IPv4 en IPv6: `/gezond` 200, elke andere pagina 401 zonder het extra wachtwoord, ook met een verkeerd wachtwoord; http stuurt door naar https. De 401 heeft alle beveiligingsheaders. Kindstem vooraf en achteraf 200, alle containers draaien.
 
 ## Risico's
 

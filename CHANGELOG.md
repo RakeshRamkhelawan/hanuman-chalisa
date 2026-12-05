@@ -19,3 +19,4 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 - Basissjabloon in stijl Tempelboekje: ontwerptokens, zelf gehoste lettertypen, eigen pictogrammen, kopbalk, onderste navigatie en voettekst; voorbeeldpagina `/voorbeeld`; toegankelijkheidstest met axe-core in `make check` (#11).
 - Browserbeveiliging: CSP zonder inline scripts of stijlen, beveiligingsheaders (o.a. Permissions-Policy, Referrer-Policy, COOP), veilige cookies en een test op CSRF (#12).
 - Testomgeving in Docker: app-image (niet-root, alleen-lezen), PostgreSQL met pgvector op een afgesloten netwerk, één `compose.yml` per omgeving, Caddy-fragment; snelheidslimiet van 300 verzoeken per minuut per IP in de app (ADR 0029); de containers draaien op de server zonder open poorten (#13).
+- Testomgeving live op `test.hanumanchalisa.nl` met https en een extra wachtwoord in de app (ADR 0030); `/gezond` blijft open voor de bewaking (#15).

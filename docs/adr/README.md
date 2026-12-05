@@ -33,3 +33,4 @@ Elk technisch besluit voor hanumanchalisa.nl, met het waarom. Zie [0001](0001-we
 | 0027 | [Kennisbank voor de gids met zoeken op betekenis (pgvector)](0027-kennisbank-pgvector.md) | Geaccepteerd |
 | 0028 | [Iteraties vullen op het kritieke pad, in twee sporen](0028-iteraties-kritieke-pad.md) | Geaccepteerd |
 | 0029 | [Snelheidslimiet in de app in plaats van in Caddy](0029-snelheidslimiet-in-de-app.md) | Geaccepteerd |
+| 0030 | [Extra wachtwoord voor de testomgeving in de app](0030-extra-wachtwoord-in-de-app.md) | Geaccepteerd |
