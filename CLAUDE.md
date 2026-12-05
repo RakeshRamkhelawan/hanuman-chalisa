@@ -1,6 +1,6 @@
 # hanumanchalisa.nl
 
-Django-webapp waarin studenten de Hanuman Chalisa leren en de leraar, Loes, hen volgt. Loes is de enige eigenaar: zij beslist, test en geeft akkoord. Alle accounts van sanskritisetu.org zijn van haar. Schrijf documenten, commits en uitleg in het Nederlands.
+Django-webapp waarin studenten de Hanuman Chalisa leren en de leraar, Loes, hen volgt. Loes is de enige eigenaar: zij beslist, test en geeft akkoord. Alle accounts van sanskritisetu.org zijn van haar. Schrijf documenten, commits en uitleg in het Nederlands. Leg een keuze eerst in gewone woorden uit (wat het begrip is en waarom het nu speelt) voordat je opties geeft; de opties zelf zijn kort, zonder opsomming van details.
 
 ## Waar je zoekt
 
