@@ -7,6 +7,8 @@ from pathlib import Path
 import pluggy
 import pytest
 
+pytest_plugins = ["kern.tests.toegang"]  # student A, student B en leraar voor alle apps
+
 _uitkomsten: dict[str, dict] = {}
 
 
