@@ -1,0 +1,35 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Wachtwoord vergeten" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Wachtwoord vergeten" %}
+{% endblock kop %}
+{% block inhoud %}
+    {% if verstuurd %}
+        <section class="kaart">
+            <p class="melding melding--goed" role="status">
+                {% translate "Als er een account is met dit e-mailadres, staat er nu een mail voor je klaar. De link erin werkt 1 uur." %}
+            </p>
+            <p class="hulptekst">{% translate "Geen mail gezien? Kijk ook bij ongewenste mail." %}</p>
+        </section>
+    {% else %}
+        <form class="kaart"
+              method="post"
+              action="{% url 'wachtwoord_vergeten' %}"
+              novalidate>
+            {% csrf_token %}
+            {% for fout in formulier.non_field_errors %}
+                <p class="melding melding--fout" role="alert">{{ fout }}</p>
+            {% endfor %}
+            <p>{% translate "Vul je e-mailadres in. We sturen je een link waarmee je een nieuw wachtwoord kiest." %}</p>
+            <div class="veld">
+                <label for="id_email">{{ formulier.email.label }}</label>
+                {{ formulier.email }}
+                {% for fout in formulier.email.errors %}<p class="melding melding--fout">{{ fout }}</p>{% endfor %}
+            </div>
+            <button class="knop knop--primair" type="submit">{% translate "Stuur de link" %}</button>
+        </form>
+    {% endif %}
+{% endblock inhoud %}

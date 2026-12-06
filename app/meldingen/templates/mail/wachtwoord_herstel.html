@@ -1,0 +1,12 @@
+{% extends "mail/basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Een nieuw wachtwoord kiezen" %}
+{% endblock titel %}
+{% block inhoud %}
+    <p>{% blocktranslate %}Dag {{ naam }}, met deze link kies je een nieuw wachtwoord. Hij werkt 1 uur en één keer:{% endblocktranslate %}</p>
+    <p>
+        <a href="{{ link }}">{% translate "Nieuw wachtwoord kiezen" %}</a>
+    </p>
+    <p>{% translate "Heb jij dit niet gevraagd? Dan kun je deze mail negeren; je wachtwoord blijft hetzelfde." %}</p>
+{% endblock inhoud %}

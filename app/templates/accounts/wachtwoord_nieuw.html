@@ -1,0 +1,32 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Nieuw wachtwoord" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Nieuw wachtwoord" %}
+{% endblock kop %}
+{% block inhoud %}
+    {% if geldig %}
+        <form class="kaart" method="post" novalidate>
+            {% csrf_token %}
+            <div class="veld">
+                <label for="id_wachtwoord">{{ formulier.wachtwoord.label }}</label>
+                {{ formulier.wachtwoord }}
+                <p class="hulptekst" id="hulp_wachtwoord">{{ formulier.wachtwoord.help_text }}</p>
+                {% for fout in formulier.wachtwoord.errors %}
+                    <p class="melding melding--fout" role="alert">{{ fout }}</p>
+                {% endfor %}
+            </div>
+            <button class="knop knop--primair" type="submit">{% translate "Wachtwoord opslaan" %}</button>
+        </form>
+    {% else %}
+        <section class="kaart">
+            <p class="melding melding--fout" role="alert">
+                {% translate "Deze link werkt niet meer. Hij is verlopen of al gebruikt." %}
+            </p>
+            <a class="knop knop--secundair"
+               href="{% url 'wachtwoord_vergeten' %}">{% translate "Vraag een nieuwe link aan" %}</a>
+        </section>
+    {% endif %}
+{% endblock inhoud %}

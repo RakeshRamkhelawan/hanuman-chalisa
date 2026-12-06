@@ -1,0 +1,5 @@
+{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% blocktranslate %}Dag {{ naam }}, met deze link kies je een nieuw wachtwoord. Hij werkt 1 uur en één keer:{% endblocktranslate %}
+
+{{ link }}
+
+{% translate "Heb jij dit niet gevraagd? Dan kun je deze mail negeren; je wachtwoord blijft hetzelfde." %}{% endblock %}
