@@ -13,6 +13,8 @@ _VERSKOP = re.compile(r"^\*\*(D1|D2|SD|\d{1,2})\*\*$", re.M)
 _WOORD = re.compile(r"^- \*\*(?P<woord>.+?)\*\*(?: \(\*(?P<sanskriet>[^*]+)\*\))? — (?P<rest>.+)$")
 _SLOT = re.compile(r"\s*\(([^()]*)\)\.?$")
 _VERSCODE = re.compile(r"\b(D1|D2|SD|\d{1,2})\b")
+_VRAAGKOP = re.compile(r"^## (\d+)$", re.M)
+_OPTIE = re.compile(r"^- \[( |x)\] (.+)$", re.M)
 
 
 def lees_lagen(pad: Path) -> dict[str, dict[str, str]]:
@@ -93,3 +95,31 @@ def lees_woorden(skill: Path) -> list[dict]:
             betekenis = f"*{treffer['sanskriet']}* — {betekenis}"
         woorden.append({"woord": treffer["woord"], "betekenis": betekenis, "verzen": verzen})
     return woorden
+
+
+def lees_oefenvragen(skill: Path) -> list[dict]:
+    """`oefenvragen/station-<n>.md`: per `## <nummer>` de vraag, opties als `- [ ]`/`- [x]`
+    en `**Uitleg:** …` (`skill/oefenvragen/README.md`)."""
+    vragen = []
+    for pad in sorted((skill / "oefenvragen").glob("station-*.md")):
+        station = int(pad.stem.removeprefix("station-"))
+        blokken = _VRAAGKOP.split(pad.read_text(encoding="utf-8"))[1:]
+        if not 5 <= len(blokken) // 2 <= 10:
+            raise ValueError(f"{pad.name}: verwacht 5 tot 10 vragen.")
+        for nummer, blok in zip(blokken[::2], blokken[1::2], strict=True):
+            opties = _OPTIE.findall(blok)
+            vraag = blok.split("\n- [", 1)[0].strip()
+            _, _, uitleg = blok.partition("**Uitleg:**")
+            if not 3 <= len(opties) <= 5 or [k for k, _ in opties].count("x") != 1 or not vraag:
+                raise ValueError(f"{pad.name} vraag {nummer}: 3 tot 5 opties, precies één [x].")
+            vragen.append(
+                {
+                    "station": station,
+                    "nummer": int(nummer),
+                    "vraag": vraag,
+                    "opties": [tekst for _, tekst in opties],
+                    "juist": [k for k, _ in opties].index("x"),
+                    "uitleg": uitleg.strip(),
+                }
+            )
+    return vragen

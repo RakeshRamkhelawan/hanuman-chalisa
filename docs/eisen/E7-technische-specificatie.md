@@ -145,7 +145,7 @@ Alle tabellen: `id` (automatisch), `aangemaakt` en `gewijzigd` (tijdstempel, UTC
 
 **inhoud.Laag**: vers (→ Vers), `soort` (klank, woord, verhaal, stemmen, binnenkant, stilte), `tekst` (Markdown, beperkt: alinea's, nadruk, lijst), `bronnen`, `taal`. Uniek: vers + soort + taal.
 
-**inhoud.Woord**: `woord`, `devanagari` (leeg), `betekenis`, `verzen` (lijst). **inhoud.Oefenvraag**: station, vraag, opties (lijst van 3–5), juist (index), uitleg.
+**inhoud.Woord**: `woord`, `devanagari` (leeg), `betekenis`, `verzen` (lijst). **inhoud.Oefenvraag**: station, nummer (volgnummer binnen het station; uniek met station en taal), vraag, opties (lijst van 3–5), juist (index), uitleg. De vragen staan in `skill/oefenvragen/station-<n>.md`.
 
 Alle vier de inhoudstabellen hebben ook `bron_hash`: de inhoud zoals de laatste import hem schreef. Wijkt de database daarvan af, dan heeft Loes de tekst aangepast; de import (`manage.py importeer_inhoud`) slaat die tekst dan over en vervangt hem alleen met `--overschrijf` (FR-INH-01).
 

@@ -1,4 +1,4 @@
-"""Leest verzen, lagen en woorden uit `skill/` in de database (FR-INH-01, ADR 0009).
+"""Leest verzen, lagen, woorden en oefenvragen uit `skill/` in de database (FR-INH-01, ADR 0009).
 
 docker compose exec -T app python manage.py importeer_inhoud
 
@@ -15,8 +15,8 @@ from typing import Any
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
 
-from inhoud.models import Laag, UitDeSkill, Vers, Woord
-from inhoud.skill import SKILL, lees_verzen, lees_woorden
+from inhoud.models import Laag, Oefenvraag, UitDeSkill, Vers, Woord
+from inhoud.skill import SKILL, lees_oefenvragen, lees_verzen, lees_woorden
 
 
 def _hash(waarden: dict[str, Any]) -> str:
@@ -26,7 +26,7 @@ def _hash(waarden: dict[str, Any]) -> str:
 
 
 class Command(BaseCommand):
-    help = "Leest verzen, lagen en woorden uit skill/ in de database."
+    help = "Leest verzen, lagen, woorden en oefenvragen uit skill/ in de database."
 
     def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("--map", type=Path, default=SKILL, help="De map van de skill.")
@@ -38,7 +38,7 @@ class Command(BaseCommand):
 
     def handle(self, *args: object, map: Path, overschrijf: bool, **opties: object) -> None:  # noqa: A002
         try:
-            verzen, woorden = lees_verzen(map), lees_woorden(map)
+            verzen, woorden, vragen = lees_verzen(map), lees_woorden(map), lees_oefenvragen(map)
         except (ValueError, OSError) as fout:
             raise CommandError(f"De skill in {map} kan niet worden ingelezen: {fout}") from fout
         self.telling: Counter[str] = Counter()
@@ -53,6 +53,9 @@ class Command(BaseCommand):
                     self._schrijf(Laag, sleutel, {"tekst": tekst, "bronnen": bronnen})
             for w in woorden:
                 self._schrijf(Woord, {"woord": w.pop("woord")}, w)
+            for q in vragen:
+                sleutel = {"station": q.pop("station"), "nummer": q.pop("nummer"), "taal": "nl"}
+                self._schrijf(Oefenvraag, sleutel, q)
         self.stdout.write(", ".join(f"{soort}: {n}" for soort, n in sorted(self.telling.items())))
         if self.overgeslagen:
             self.stdout.write(

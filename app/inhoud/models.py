@@ -100,9 +100,10 @@ class Woord(UitDeSkill):
 
 
 class Oefenvraag(UitDeSkill):
-    """De vragen zelf komen in #34; dan leest de import ze ook in."""
+    """FR-OEF-01: meerkeuzevragen per station, uit `skill/oefenvragen/station-<n>.md`."""
 
     station = models.PositiveSmallIntegerField(_("station"))
+    nummer = models.PositiveSmallIntegerField(_("nummer"))
     vraag = models.TextField(_("vraag"))
     opties = models.JSONField(_("opties"), default=list)
     juist = models.PositiveSmallIntegerField(_("juiste optie"))
@@ -111,12 +112,14 @@ class Oefenvraag(UitDeSkill):
     class Meta:
         verbose_name = _("oefenvraag")
         verbose_name_plural = _("oefenvragen")
+        ordering = ["station", "nummer"]
         constraints = [
             models.CheckConstraint(condition=Q(station__range=(1, 6)), name="oefenvraag_station"),
+            models.UniqueConstraint(fields=["station", "nummer", "taal"], name="oefenvraag_uniek"),
         ]
 
     def __str__(self) -> str:
-        return self.vraag[:60]
+        return f"{self.station}.{self.nummer}"
 
     def clean(self) -> None:
         if not 3 <= len(self.opties) <= 5:
