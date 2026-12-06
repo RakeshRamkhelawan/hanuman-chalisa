@@ -8,11 +8,33 @@ from collections.abc import Callable
 
 from django.conf import settings
 from django.core.cache import cache
-from django.http import HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils.translation import gettext as _
 
+from kern.beheer import beheer
 from kern.logboek import VERZOEK, klant_ip
+
+
+class Rechtencontrole:
+    """SEC-TOE-01: alles standaard dicht. Een view zonder regel uit kern.rechten bestaat niet (404).
+    Het beheerscherm heeft zijn eigen controle (Beheer.admin_view) en is daarom uitgezonderd."""
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        return self.get_response(request)
+
+    def process_view(
+        self, request: HttpRequest, view_func: Callable, view_args: list, view_kwargs: dict
+    ) -> None:
+        if hasattr(view_func, "regel"):
+            return
+        # Alleen de site `beheer`: een Django-naamruimte is uniek binnen de URL's.
+        if request.resolver_match and request.resolver_match.namespace == beheer.name:
+            return
+        raise Http404
 
 
 def verzoek_logboek(
