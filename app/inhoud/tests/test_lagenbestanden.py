@@ -1,12 +1,12 @@
 """De lagen per vers in skill/lagen/ (ADR 0034): juiste verzen per station, zes lagen per vers."""
 
-import re
-from pathlib import Path
-
 import pytest
 
-MAP = Path(__file__).resolve().parents[3] / "skill" / "lagen"
-SOORTEN = ["klank", "woord", "verhaal", "stemmen", "binnenkant", "stilte"]
+from inhoud.models import SOORTEN
+from inhoud.skill import SKILL
+from inhoud.skill import lees_lagen as lees
+
+MAP = SKILL / "lagen"
 STATIONS = {
     1: ["D1", "D2", "1", "2", "3", "4", "5"],
     2: [str(n) for n in range(6, 11)],
@@ -15,18 +15,6 @@ STATIONS = {
     5: [str(n) for n in range(21, 31)],
     6: [*(str(n) for n in range(31, 41)), "SD"],
 }
-
-
-def lees(pad: Path) -> dict[str, dict[str, str]]:
-    verzen = {}
-    for blok in re.split(r"^## ", pad.read_text(encoding="utf-8"), flags=re.M)[1:]:
-        code, rest = blok.split("\n", 1)
-        lagen = {}
-        for laag in re.split(r"^### ", rest, flags=re.M)[1:]:
-            soort, tekst = laag.split("\n", 1)
-            lagen[soort.strip()] = tekst.strip()
-        verzen[code.strip()] = lagen
-    return verzen
 
 
 def test_stationsindeling_dekt_alle_43_verzen_een_keer():

@@ -147,6 +147,8 @@ Alle tabellen: `id` (automatisch), `aangemaakt` en `gewijzigd` (tijdstempel, UTC
 
 **inhoud.Woord**: `woord`, `devanagari` (leeg), `betekenis`, `verzen` (lijst). **inhoud.Oefenvraag**: station, vraag, opties (lijst van 3–5), juist (index), uitleg.
 
+Alle vier de inhoudstabellen hebben ook `bron_hash`: de inhoud zoals de laatste import hem schreef. Wijkt de database daarvan af, dan heeft Loes de tekst aangepast; de import (`manage.py importeer_inhoud`) slaat die tekst dan over en vervangt hem alleen met `--overschrijf` (FR-INH-01).
+
 **leerpad.Voortgang**: gebruiker (CASCADE), vers, laag-soort, `gelezen_op`; uniek per gebruiker + vers + laag. **leerpad.VersAfgerond**: gebruiker (CASCADE), vers, `afgerond_op`.
 
 **reflecties.Reflectie**: gebruiker (CASCADE), vers, `tekst` (max. 5.000), `gedeeld` (standaard nee), `gedeeld_op`.
