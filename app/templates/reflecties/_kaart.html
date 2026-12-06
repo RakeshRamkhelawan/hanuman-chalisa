@@ -1,0 +1,36 @@
+{% load i18n %}
+{# Reflectiekaart (E8 §5): vers, datum, tekst en een onderbalk met privé/gedeeld. Bij het vers zelf zonder versnaam. #}
+<article class="kaart reflectie" id="reflectie-{{ reflectie.pk }}">
+    {% if not bij_vers %}
+        <h2 class="reflectie__vers">
+            <a href="{% url 'vers_laag' reflectie.vers.code 'stilte' %}">{{ reflectie.vers.naam }}</a>
+        </h2>
+    {% endif %}
+    <p class="hulptekst">
+        <time datetime="{{ reflectie.aangemaakt|date:'c' }}">{{ reflectie.aangemaakt|date:"j F Y" }}</time>
+    </p>
+    {{ reflectie.tekst|linebreaks }}
+    <div class="reflectie__onderbalk">
+        {% if reflectie.gedeeld %}
+            <span class="badge badge--actief">
+                {% include "kern/icoon.html" with naam="vinkje" %}
+            {% translate "Gedeeld met je leraar" %}</span>
+        {% else %}
+            <span class="badge badge--nieuw">
+                {% include "kern/icoon.html" with naam="slot" %}
+            {% translate "Privé" %}</span>
+        {% endif %}
+        <form method="post" action="{% url 'reflectie_delen' reflectie.pk %}">
+            {% csrf_token %}
+            <button class="knop knop--secundair" type="submit">
+                {% if reflectie.gedeeld %}
+                    {% translate "Niet meer delen" %}
+                {% else %}
+                    {% translate "Deel met leraar" %}
+                {% endif %}
+            </button>
+        </form>
+        <a href="{% url 'reflectie_wijzigen' reflectie.pk %}">{% translate "Wijzigen" %}<span class="verborgen">: {{ reflectie.vers.naam }}, {{ reflectie.aangemaakt|date:"j F Y" }}</span></a>
+        <a href="{% url 'reflectie_verwijderen' reflectie.pk %}">{% translate "Verwijderen" %}<span class="verborgen">: {{ reflectie.vers.naam }}, {{ reflectie.aangemaakt|date:"j F Y" }}</span></a>
+    </div>
+</article>

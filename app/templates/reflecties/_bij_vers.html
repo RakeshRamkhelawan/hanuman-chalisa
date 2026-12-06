@@ -1,0 +1,24 @@
+{% load i18n %}
+{# In de laag Stilte: een nieuwe reflectie schrijven, en de eigen reflecties bij dit vers (FR-REF-01). #}
+<section class="kaart" id="reflecties" aria-labelledby="reflecties-kop">
+    <h2 id="reflecties-kop">{% translate "Reflectie schrijven" %}</h2>
+    {% if "opgeslagen" in request.GET %}
+        <p class="melding melding--goed" role="status">
+            {% translate "Je reflectie is opgeslagen. Alleen jij ziet hem, tot je hem deelt." %}
+        </p>
+    {% endif %}
+    <form method="post" action="{% url 'reflectie_opslaan' vers.code %}">
+        {% csrf_token %}
+        {% include "accounts/velden.html" with formulier=reflectieformulier %}
+        <button class="knop knop--secundair" type="submit">{% translate "Reflectie opslaan" %}</button>
+    </form>
+    {% if reflecties %}
+        <h3>{% translate "Eerder bij dit vers" %}</h3>
+        {% for reflectie in reflecties %}
+            {% include "reflecties/_kaart.html" with bij_vers=True %}
+        {% endfor %}
+        <p>
+            <a href="{% url 'reflecties' %}">{% translate "Al je reflecties" %}</a>
+        </p>
+    {% endif %}
+</section>

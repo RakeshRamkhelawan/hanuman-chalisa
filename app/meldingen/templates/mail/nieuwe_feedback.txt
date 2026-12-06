@@ -1,0 +1,5 @@
+{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% blocktranslate %}{{ naam }} heeft feedback gegeven.{% endblocktranslate %}
+
+{% translate "Lees de feedback in het beheerscherm:" %}
+
+{{ link }}{% endblock %}
