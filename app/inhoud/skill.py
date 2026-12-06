@@ -1,7 +1,10 @@
-"""Leest de leerinhoud uit `skill/` (ADR 0009, 0034). Alleen lezen: schrijven doet de import."""
+"""De bestandsvorm van de leerinhoud in `skill/` (ADR 0009, 0034): `lees_*` voor de import,
+`schrijf_*` voor de export (P15). Wat `schrijf_*` maakt, leest `lees_*` weer als dezelfde inhoud."""
 
 import re
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 from django.conf import settings
 
@@ -55,17 +58,12 @@ def lees_verzen(skill: Path) -> list[dict]:
     for volgorde, (code, blok) in enumerate(zip(delen[1::2], delen[2::2], strict=True), start=1):
         if code not in station_van or list(lagen_van[code]) != SOORTEN:
             raise ValueError(f"Vers {code}: niet in een station, of niet precies de zes lagen.")
-        regels = blok.strip().split("\n\n")[0].splitlines()
-        eerste = next(i for i, r in enumerate(regels) if r.startswith("*"))
-        laatste = next(i for i, r in enumerate(regels) if i >= eerste and r.endswith("*"))
         verzen.append(
             {
                 "code": code,
                 "volgorde": volgorde,
                 "station": station_van[code],
-                "devanagari": "\n".join(regels[:eerste]),
-                "transliteratie": "\n".join(regels[eerste : laatste + 1]).strip("*"),
-                "vertaling": " ".join(regels[laatste + 1 :]),
+                **_versvelden(_splits_versblok(blok)[1]),
                 "lagen": {soort: splits_bronnen(t) for soort, t in lagen_van[code].items()},
             }
         )
@@ -74,27 +72,47 @@ def lees_verzen(skill: Path) -> list[dict]:
     return verzen
 
 
+def _splits_versblok(blok: str) -> tuple[str, str, str]:
+    """Het blok na `**code**`: (witruimte ervoor, de versalinea, de rest van het blok)."""
+    inhoud = blok.lstrip("\n")
+    alinea, scheiding, rest = inhoud.partition("\n\n")
+    kern = alinea.rstrip()
+    return blok[: len(blok) - len(inhoud)], kern, alinea[len(kern) :] + scheiding + rest
+
+
+def _versvelden(alinea: str) -> dict[str, str]:
+    regels = alinea.splitlines()
+    eerste = next(i for i, r in enumerate(regels) if r.startswith("*"))
+    laatste = next(i for i, r in enumerate(regels) if i >= eerste and r.endswith("*"))
+    return {
+        "devanagari": "\n".join(regels[:eerste]),
+        "transliteratie": "\n".join(regels[eerste : laatste + 1]).strip("*"),
+        "vertaling": " ".join(regels[laatste + 1 :]),
+    }
+
+
+def _lees_woordregel(regel: str) -> dict | None:
+    """Verzen komen uit het haakje aan het eind, vóór een eventuele puntkomma:
+    "(31; lijsten verschillen)" geeft vers 31."""
+    if not (treffer := _WOORD.match(regel)):
+        return None
+    rest = treffer["rest"]
+    betekenis, verzen = rest.rstrip("."), []
+    if slot := _SLOT.search(rest):
+        codes, _, opmerking = slot[1].partition(";")
+        gevonden = _VERSCODE.findall(codes)
+        if gevonden and not _VERSCODE.sub("", codes).strip(" ,"):
+            verzen = gevonden
+            betekenis = rest[: slot.start()] + (f" ({opmerking.strip()})" if opmerking else "")
+    if treffer["sanskriet"]:
+        betekenis = f"*{treffer['sanskriet']}* — {betekenis}"
+    return {"woord": treffer["woord"], "betekenis": betekenis, "verzen": verzen}
+
+
 def lees_woorden(skill: Path) -> list[dict]:
-    """De woorden uit `references/woordenlijst.md`. Verzen komen uit het haakje aan het eind,
-    vóór een eventuele puntkomma: "(31; lijsten verschillen)" geeft vers 31."""
-    woorden = []
-    for regel in (
-        (skill / "references" / "woordenlijst.md").read_text(encoding="utf-8").splitlines()
-    ):
-        if not (treffer := _WOORD.match(regel)):
-            continue
-        rest = treffer["rest"]
-        betekenis, verzen = rest.rstrip("."), []
-        if slot := _SLOT.search(rest):
-            codes, _, opmerking = slot[1].partition(";")
-            gevonden = _VERSCODE.findall(codes)
-            if gevonden and not _VERSCODE.sub("", codes).strip(" ,"):
-                verzen = gevonden
-                betekenis = rest[: slot.start()] + (f" ({opmerking.strip()})" if opmerking else "")
-        if treffer["sanskriet"]:
-            betekenis = f"*{treffer['sanskriet']}* — {betekenis}"
-        woorden.append({"woord": treffer["woord"], "betekenis": betekenis, "verzen": verzen})
-    return woorden
+    """De woorden uit `references/woordenlijst.md`."""
+    regels = (skill / "references" / "woordenlijst.md").read_text(encoding="utf-8").splitlines()
+    return [w for regel in regels if (w := _lees_woordregel(regel))]
 
 
 def lees_oefenvragen(skill: Path) -> list[dict]:
@@ -123,3 +141,69 @@ def lees_oefenvragen(skill: Path) -> list[dict]:
                 }
             )
     return vragen
+
+
+def schrijf_lagen(kop: str, verzen: dict[str, dict[str, tuple[str, str]]]) -> str:
+    """Een heel `lagen/station-<n>.md`: {vers: {soort: (tekst, bronnen)}}, onder de kopregel."""
+    delen = [kop, ""]
+    for code, lagen in verzen.items():
+        delen += [f"## {code}", ""]
+        for soort, (tekst, bronnen) in lagen.items():
+            delen += [
+                f"### {soort}",
+                "",
+                tekst + (f"\n\nBronnen: {bronnen}" if bronnen else ""),
+                "",
+            ]
+    return "\n".join(delen)
+
+
+def schrijf_oefenvragen(kop: str, vragen: Sequence[Mapping[str, Any]]) -> str:
+    """Een heel `oefenvragen/station-<n>.md`, in de vorm van `oefenvragen/README.md`."""
+    delen = [kop, ""]
+    for v in vragen:
+        opties = [f"- [{'x' if i == v['juist'] else ' '}] {o}" for i, o in enumerate(v["opties"])]
+        delen += [f"## {v['nummer']}", "", v["vraag"], "", *opties, ""]
+        if v["uitleg"]:
+            delen += [f"**Uitleg:** {v['uitleg']}", ""]
+    return "\n".join(delen)
+
+
+def schrijf_verzen(tekst: str, verzen: dict[str, dict[str, str]]) -> str:
+    """`references/tekst.md` met de versvelden uit de database. Een vers dat niet veranderd is,
+    blijft letterlijk staan, met de regelafbreking van de vertaling."""
+    delen = _VERSKOP.split(tekst)
+    for i in range(1, len(delen), 2):
+        voor, alinea, na = _splits_versblok(delen[i + 1])
+        nieuw = verzen[delen[i]]
+        if _versvelden(alinea) != nieuw:
+            alinea = f"{nieuw['devanagari']}\n*{nieuw['transliteratie']}*\n{nieuw['vertaling']}"
+        delen[i : i + 2] = [f"**{delen[i]}**", voor + alinea + na]
+    return "".join(delen)
+
+
+_TOEGEVOEGD = "## Toegevoegd in de app"
+
+
+def _woordregel(w: Mapping[str, Any]) -> str:
+    betekenis, sanskriet = w["betekenis"], ""
+    if treffer := re.match(r"\*([^*]+)\* — (.+)$", betekenis, re.S):
+        sanskriet, betekenis = f" (*{treffer[1]}*)", treffer[2]
+    verzen = f" ({', '.join(map(str, w['verzen']))})" if w["verzen"] else ""
+    return f"- **{w['woord']}**{sanskriet} — {betekenis}{verzen}."
+
+
+def schrijf_woorden(tekst: str, woorden: Sequence[Mapping[str, Any]]) -> str:
+    """`references/woordenlijst.md` met de woorden uit de database. Een ongewijzigd woord blijft
+    letterlijk staan; een verwijderd woord verdwijnt; een nieuw woord komt onder `_TOEGEVOEGD`."""
+    over = {w["woord"]: w for w in woorden}
+    regels = []
+    for regel in tekst.splitlines():
+        if (oud := _lees_woordregel(regel)) is None:
+            regels.append(regel)
+        elif (nieuw := over.pop(oud["woord"], None)) is not None:
+            regels.append(regel if oud == nieuw else _woordregel(nieuw))
+    if over:
+        regels += [] if _TOEGEVOEGD in regels else ["", _TOEGEVOEGD]
+        regels += [_woordregel(w) for w in over.values()]
+    return "\n".join(regels) + "\n"

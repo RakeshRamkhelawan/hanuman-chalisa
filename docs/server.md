@@ -2,7 +2,7 @@
 
 Wat er op de server draait, waar, met welke poorten en versies. Zonder geheimen. Bijwerken bij elke wijziging (P07).
 
-**Laatst bijgewerkt:** 5 december 2026: inventarisatie vooraf (#6, alleen gelezen), de inrichting voor deze app (#8), het DNS-record voor test (#14), de containers van de testomgeving (#13) test live achter Caddy (#15), de extensie vector (#58) en de dagelijkse back-up (#16); 6 december 2026: leerinhoud geïmporteerd op test (#32).
+**Laatst bijgewerkt:** 5 december 2026: inventarisatie vooraf (#6, alleen gelezen), de inrichting voor deze app (#8), het DNS-record voor test (#14), de containers van de testomgeving (#13) test live achter Caddy (#15), de extensie vector (#58) en de dagelijkse back-up (#16); 6 december 2026: leerinhoud geïmporteerd op test (#32), export van de leerinhoud (#35).
 
 ## Server
 
@@ -118,6 +118,20 @@ sudo sh -c "cd /srv/hanumanchalisa/<omgeving> && docker compose exec -T app pyth
 ```
 
 Herhaalbaar. Wat Loes in de database heeft aangepast, slaat de import over en meldt hij; `--overschrijf` vervangt het toch, alleen na haar akkoord. Op test gedraaid op 6 december 2026: 43 verzen, 258 lagen, 47 woorden; de tweede keer bleef alles ongewijzigd.
+
+## Leerinhoud exporteren (#35, FR-INH-03, P15)
+
+Schrijft de inhoud uit de database terug naar een kopie van de skill in een nieuwe tijdelijke map in de container, en stuurt die als tar naar de eigen computer. Het script (`<omgeving>` invullen):
+
+```bash
+set -e
+cd /tmp
+sudo sh -c 'cd /srv/hanumanchalisa/<omgeving> && docker compose exec -T app sh -c "d=\$(mktemp -d) && cp -r /skill \$d/ && python manage.py exporteer_inhoud --map \$d/skill >&2 && tar -C \$d -c skill"' </dev/null
+```
+
+Vanuit Bash: `mkdir <map> && ssh ubuntu@git.kindstem.nl 'bash -s' < export.sh | tar -x -C <map>`. Geef `<map>` als POSIX-pad (`/c/…`): met het Windows-pad uit `$TEMP` faalt `tar`.
+
+De export noemt de bestanden die anders zijn dan de skill in het image ("Bijgewerkt: …"), of meldt dat er geen verschil is. Kopieer alleen die bestanden naar `skill/`, op een eigen tak; Loes keurt de wijziging goed in een pull request. De database verandert niet.
 
 ## Domein
 

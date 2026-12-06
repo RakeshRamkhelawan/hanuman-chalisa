@@ -147,7 +147,7 @@ Alle tabellen: `id` (automatisch), `aangemaakt` en `gewijzigd` (tijdstempel, UTC
 
 **inhoud.Woord**: `woord`, `devanagari` (leeg), `betekenis`, `verzen` (lijst). **inhoud.Oefenvraag**: station, nummer (volgnummer binnen het station; uniek met station en taal), vraag, opties (lijst van 3–5), juist (index), uitleg. De vragen staan in `skill/oefenvragen/station-<n>.md`.
 
-Alle vier de inhoudstabellen hebben ook `bron_hash`: de inhoud zoals de laatste import hem schreef. Wijkt de database daarvan af, dan heeft Loes de tekst aangepast; de import (`manage.py importeer_inhoud`) slaat die tekst dan over en vervangt hem alleen met `--overschrijf` (FR-INH-01).
+Alle vier de inhoudstabellen hebben ook `bron_hash`: de inhoud zoals de laatste import hem schreef. Wijkt de database daarvan af, dan heeft Loes de tekst aangepast; de import (`manage.py importeer_inhoud`) slaat die tekst dan over en vervangt hem alleen met `--overschrijf` (FR-INH-01). De export (`manage.py exporteer_inhoud`) schrijft de database terug naar `skill/` en verandert alleen wat anders is (FR-INH-03). Het beheerscherm is een eigen site, `kern.beheer.beheer`, met de inrichting in `inhoud/admin.py` (FR-INH-02).
 
 **leerpad.Voortgang**: gebruiker (CASCADE), vers, laag-soort, `gelezen_op`; uniek per gebruiker + vers + laag. **leerpad.VersAfgerond**: gebruiker (CASCADE), vers, `afgerond_op`.
 
