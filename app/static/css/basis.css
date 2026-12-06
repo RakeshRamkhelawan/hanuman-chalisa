@@ -395,6 +395,31 @@ a:hover { color: var(--kleur-indigo-hover); }
 .voettekst ul { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ruimte-1) var(--ruimte-5); max-width: var(--leesbreedte); margin: 0 auto; padding: 0; list-style: none; }
 .voettekst a { display: inline-block; padding: var(--ruimte-2) 0; font-size: 15px; color: var(--kleur-tekst-zacht); }
 
+/* Reciteren: leerschema, de hele Chalisa en het logboek */
+.weken { list-style: none; padding: 0; margin: 0 0 var(--ruimte-4); display: grid; gap: var(--ruimte-3); }
+.weken li { display: flex; flex-direction: column; padding: var(--ruimte-3) var(--ruimte-4); border: 1px solid var(--kleur-rand); border-radius: var(--afronding-invoer); }
+.weken .weken__huidig { border: 2px solid var(--kleur-saffraan-diep); }
+.weken__nu { color: var(--kleur-saffraan-diep); font-weight: 600; }
+.weken__tips { padding-left: var(--ruimte-5); margin: 0; }
+.chalisa { list-style: none; padding: 0; margin: 0 0 var(--ruimte-6); }
+.chalisa li { padding: var(--ruimte-4) 0; border-bottom: 1px solid var(--kleur-scheiding); }
+.chalisa h3 { font-family: var(--letter-kop); font-variant-numeric: lining-nums; font-size: 22px; color: var(--kleur-indigo); margin: 0 0 var(--ruimte-2); }
+.chalisa .verskaart__transliteratie { margin-bottom: 0; }
+.veld textarea {
+  width: 100%;
+  padding: var(--ruimte-2) var(--ruimte-3);
+  border: 1px solid var(--kleur-invoerrand);
+  border-radius: var(--afronding-invoer);
+  background: var(--kleur-kaart);
+  color: var(--kleur-tekst);
+  font: 17px var(--letter-tekst);
+}
+.logboek { list-style: none; padding: 0; margin: 0; }
+.logboek li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ruimte-2); padding: var(--ruimte-3) 0; border-bottom: 1px solid var(--kleur-scheiding); }
+.logboek li:last-child { border-bottom: 0; }
+.logboek__notitie { flex-basis: 100%; margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.logboek__totaal { margin: var(--ruimte-5) 0 var(--ruimte-2); font-weight: 600; }
+
 @media (min-width: 768px) {
   h1 { font-size: 40px; }
   h2 { font-size: 28px; }

@@ -272,3 +272,32 @@ def test_pad_station_en_versscherm_zonder_csp_meldingen_en_ernstige_fouten(page,
     page.emulate_media(reduced_motion="reduce")
     assert page.evaluate(duur) == "0s"
     assert fouten == [] and meldingen == []
+
+
+@pytest.mark.eis("SEC-HDR-02", "NFR-GBR-03", "FR-REC-01", "FR-REC-02", "FR-REC-03")
+def test_reciteerscherm_zonder_csp_meldingen_en_ernstige_fouten(page, live_server):
+    meldingen: list[str] = []
+    page.on("console", lambda m: meldingen.append(m.text) if m.type == "error" else None)
+    maak()
+    maak_vers("D1", 1, 1, "jaya hanumāna jñāna guna sāgara\njaya kapīsa tihũ loka ujāgara")
+    maak_vers("SD", 43, 6)
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.goto(f"{live_server.url}/inloggen/?next=/reciteren/", wait_until="networkidle")
+    page.fill("#id_email", "student@voorbeeld.test")
+    page.fill("#id_wachtwoord", WACHTWOORD)
+    page.click("button[type=submit]")
+    page.wait_for_url("**/reciteren/")
+    page.fill("#id_aantal", "0")
+    page.click("text=Opslaan")
+    page.wait_for_selector(".melding--fout")
+    page.fill("#id_aantal", "11")
+    page.fill("#id_notitie", "Rustig, met een opname")
+    page.click("text=Opslaan")
+    page.wait_for_selector(".logboek li")
+    fouten = [
+        f"{v['id']}: {v['help']}"
+        for v in Axe().run(page).response["violations"]
+        if v["impact"] in ("serious", "critical")
+    ]
+    assert fouten == [] and meldingen == []
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
