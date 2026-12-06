@@ -2,6 +2,7 @@
 
 import re
 import shutil
+from collections import Counter
 from io import StringIO
 from pathlib import Path
 
@@ -70,7 +71,8 @@ def test_lezen_weigert_te_weinig_vragen(tmp_path):
 @pytest.mark.eis("FR-OEF-01", "FR-INH-01")
 def test_import_zet_de_oefenvragen_in_de_database():
     call_command("importeer_inhoud", stdout=StringIO())
-    assert Oefenvraag.objects.filter(station=1).count() == 8
+    per_station = Counter(Oefenvraag.objects.values_list("station", flat=True))
+    assert per_station == {1: 8, 2: 6, 3: 6, 4: 6, 5: 10, 6: 10}  # brief van #34
     for vraag in Oefenvraag.objects.all():
         vraag.full_clean()
     eerste = Oefenvraag.objects.get(station=1, nummer=1)
