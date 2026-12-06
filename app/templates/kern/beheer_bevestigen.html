@@ -1,0 +1,26 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Wachtwoord bevestigen" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Wachtwoord bevestigen" %}
+{% endblock kop %}
+{% block inhoud %}
+    <form class="kaart" method="post" novalidate>
+        {% csrf_token %}
+        {% for fout in formulier.non_field_errors %}
+            <p class="melding melding--fout" role="alert">{{ fout }}</p>
+        {% endfor %}
+        <p>{% translate "Bevestig je wachtwoord om het beheerscherm te openen. Dat vragen we elk half uur opnieuw." %}</p>
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="veld">
+            <label for="id_wachtwoord">{{ formulier.wachtwoord.label }}</label>
+            {{ formulier.wachtwoord }}
+            {% for fout in formulier.wachtwoord.errors %}
+                <p class="melding melding--fout" role="alert">{{ fout }}</p>
+            {% endfor %}
+        </div>
+        <button class="knop knop--primair" type="submit">{% translate "Bevestigen" %}</button>
+    </form>
+{% endblock inhoud %}

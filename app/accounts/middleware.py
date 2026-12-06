@@ -4,9 +4,11 @@ middleware beslist op de server, en logt uit zodra een grens voorbij is."""
 import time
 from collections.abc import Callable
 
+from django.conf import settings
 from django.contrib.auth import logout
 from django.http import HttpRequest, HttpResponse
 
+from accounts import apparaat
 from accounts.models import Gebruiker
 
 DAG = 24 * 3600
@@ -31,5 +33,27 @@ def sessieduur(
             else:
                 sessie["actief"] = nu
         return get_response(request)
+
+    return middleware
+
+
+def apparaatcookie(
+    get_response: Callable[[HttpRequest], HttpResponse],
+) -> Callable[[HttpRequest], HttpResponse]:
+    """Zet het apparaatkenmerk dat accounts.apparaat bij een inlog van de leraar koos (FR-ACC-11);
+    een signaal kan zelf niets op het antwoord zetten."""
+
+    def middleware(request: HttpRequest) -> HttpResponse:
+        antwoord = get_response(request)
+        if kenmerk := getattr(request, "apparaat_kenmerk", None):
+            antwoord.set_cookie(
+                apparaat.COOKIE,
+                kenmerk,
+                max_age=apparaat.BEWAREN,
+                secure=settings.SESSION_COOKIE_SECURE,
+                httponly=True,
+                samesite="Lax",
+            )
+        return antwoord
 
     return middleware

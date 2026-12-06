@@ -25,11 +25,13 @@ def database_uit_url(url: str) -> dict:
     }
 
 
-# Het beheerscherm komt met #27.
+# Admin en messages voor het beheerscherm (kern.beheer, SEC-TOE-04); `/admin/` bestaat niet.
 INSTALLED_APPS = [
+    "django.contrib.admin",
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.sessions",
+    "django.contrib.messages",
     "django.contrib.staticfiles",
     "django_otp",
     "django_otp.plugins.otp_totp",
@@ -62,7 +64,9 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
     "accounts.middleware.sessieduur",
+    "accounts.middleware.apparaatcookie",
 ]
 
 # Browserbeveiliging (SEC-HDR-02/03, E7 §11). Ook lokaal, zodat tests een inline script meteen zien.
@@ -103,6 +107,8 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
             ],
         },
     },
@@ -121,8 +127,11 @@ AUTH_PASSWORD_VALIDATORS = [
         "NAME": "accounts.wachtwoord.MinimaleLengte",
         "OPTIONS": {"min_length": 12},
     },
+    {"NAME": "accounts.wachtwoord.LeraarMinimaleLengte"},  # SEC-AUT-09: leraar 16 tekens
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
 ]
+# Het beheerscherm (SEC-TOE-04) staat op dit pad; leeg = geen beheerscherm. Alleen in .env (P08).
+BEHEER_PAD = os.environ.get("BEHEER_PAD", "").strip("/")
 # Tweestapsverificatie (FR-ACC-08, ADR 0023). Foute codes remt accounts.afremmen af, net als foute
 # wachtwoorden; de eigen afremming van django-otp staat daarom uit.
 OTP_TOTP_ISSUER = "hanumanchalisa.nl"

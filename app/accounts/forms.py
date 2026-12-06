@@ -105,6 +105,10 @@ class NieuwWachtwoordFormulier(forms.Form):
     def __init__(self, gebruiker: Gebruiker, *args: Any, **kwargs: Any) -> None:
         self.gebruiker = gebruiker
         super().__init__(*args, **kwargs)
+        if gebruiker.rol == Gebruiker.Rol.LERAAR:  # SEC-AUT-09
+            self.fields["wachtwoord"].help_text = _(
+                "Minstens 16 tekens. Een zin van een paar woorden werkt goed."
+            )
 
     def clean_wachtwoord(self) -> str:
         wachtwoord = self.cleaned_data["wachtwoord"]

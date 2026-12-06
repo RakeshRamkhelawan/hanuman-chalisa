@@ -109,7 +109,7 @@ Alles in `.env` op de server (P08); in de repository alleen `.env.example` zonde
 | `KENNIS_BLOK_TOKENS`, `KENNIS_OVERLAP_TOKENS` | `600`, `80`; geschat als 4 tokens per 3 woorden (#59) |
 | `AANMELD_MAX_PER_UUR_PER_IP` | `5` |
 | `DONATIE_URL` | Leeg = geen donatielink (FR-OPN-03) |
-| `BEHEER_PAD` | Niet-standaard pad voor het beheerscherm (SEC-TOE-04) |
+| `BEHEER_PAD` | Niet-standaard pad voor het beheerscherm (SEC-TOE-04); leeg = geen beheerscherm, `/admin/` bestaat nooit |
 | `ONDERHOUDSMODUS` | `0` of `1` (NFR-BES-05) |
 | `LOG_LEVEL` | `INFO` |
 

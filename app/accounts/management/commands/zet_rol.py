@@ -23,3 +23,12 @@ class Command(BaseCommand):
         if not bijgewerkt:
             raise CommandError(f"Geen gebruiker met dit e-mailadres: {email}")
         self.stdout.write(f"Rol van {email.lower()} is nu {rol}.")
+        if rol == Gebruiker.Rol.LERAAR:
+            # De lengte is aan de hash niet te zien; het nieuwe wachtwoord toetst wel op 16.
+            self.stdout.write(
+                self.style.WARNING(
+                    "Let op: een leraar heeft een wachtwoord van minstens 16 tekens nodig "
+                    "(SEC-AUT-09). Is het huidige korter, kies dan een nieuw via "
+                    "/wachtwoord/vergeten/."
+                )
+            )

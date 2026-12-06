@@ -1,0 +1,13 @@
+{% extends "mail/basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Ingelogd vanaf een nieuw apparaat" %}
+{% endblock titel %}
+{% block inhoud %}
+    <p>{% blocktranslate %}Er is ingelogd op het leraarsaccount vanaf een apparaat of browser die we nog niet kenden: {{ apparaat }}, op {{ tijd }}.{% endblocktranslate %}</p>
+    <p>{% translate "Was jij dit? Dan hoef je niets te doen." %}</p>
+    <p>{% translate "Was jij dit niet? Kies dan meteen een nieuw wachtwoord:" %}</p>
+    <p>
+        <a href="{{ link }}">{% translate "Nieuw wachtwoord kiezen" %}</a>
+    </p>
+{% endblock inhoud %}

@@ -1,0 +1,7 @@
+{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% blocktranslate %}Er is ingelogd op het leraarsaccount vanaf een apparaat of browser die we nog niet kenden: {{ apparaat }}, op {{ tijd }}.{% endblocktranslate %}
+
+{% translate "Was jij dit? Dan hoef je niets te doen." %}
+
+{% translate "Was jij dit niet? Kies dan meteen een nieuw wachtwoord:" %}
+
+{{ link }}{% endblock %}

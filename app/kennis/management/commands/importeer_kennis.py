@@ -105,7 +105,9 @@ class Command(BaseCommand):
                 "licentie": kop["licentie"],
                 "status": kop["status"],
                 "goedgekeurd_door": kop["goedgekeurd_door"] or "",
-                "goedgekeurd_op": d if isinstance(d := kop["goedgekeurd_op"], date) else None,
+                "goedgekeurd_op": kop["goedgekeurd_op"]
+                if isinstance(kop["goedgekeurd_op"], date)
+                else None,
                 "inhoud_hash": doc["inhoud_hash"],
                 "geimporteerd_op": timezone.now(),
             },

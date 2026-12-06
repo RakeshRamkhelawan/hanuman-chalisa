@@ -206,6 +206,7 @@ Strato ondertekent mail vanuit de mailbox info@ zelf met DKIM (`strato-dkim-0002
 | --- | --- |
 | Map | `/srv/hanumanchalisa/test`, een kloon van de repository (eigenaar `hanuman`) |
 | Geheimen | `/srv/hanumanchalisa/test/.env`, rechten 600, door Loes aangemaakt op 5 december 2026 (P08); daarin ook `TESTOMGEVING_WACHTWOORD` (ADR 0030) |
+| Beheerscherm | `BEHEER_PAD` in `.env` (test en productie elk een eigen): een lange willekeurige tekenreeks die alleen Loes weet (Bitwarden, map "hanumanchalisa"). Het beheerscherm staat dan op `/<BEHEER_PAD>/`; zonder `BEHEER_PAD` is er geen beheerscherm (#27, SEC-TOE-04) |
 | Tak | De kloon staat op de tak die getest wordt; uitrollen volgens P10-A |
 | Starten | `sudo sh -c 'cd /srv/hanumanchalisa/test && docker compose up -d --build'` |
 | Containers | `hanuman-test-app-1` (Gunicorn, gebruiker `app`, alleen-lezen) en `hanuman-test-db-1` (`pgvector/pgvector:0.8.2-pg17`), elk maximaal 512 MB |

@@ -9,6 +9,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from accounts.tests.test_inloggen import WACHTWOORD, maak
 from accounts.tests.test_tweestap import code
+from inhoud.models import Oefenvraag, Vers
 
 # Playwright draait een eigen event-loop; Django weigert dan databasewerk zonder deze vlag.
 os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
@@ -39,6 +40,31 @@ def test_geen_meldingen_van_de_csp(page, live_server):
     page.goto(f"{live_server.url}/voorbeeld", wait_until="networkidle")
     assert page.evaluate("document.fonts.ready.then(() => document.fonts.status)") == "loaded"
     assert meldingen == []
+
+
+@pytest.mark.eis("SEC-HDR-02", "SEC-TOE-04")
+def test_beheerscherm_zonder_meldingen_van_de_csp(page, live_server, beheer_pad):
+    maak("loes@voorbeeld.test", rol="leraar")
+    vers = Vers.objects.create(
+        code="1", volgorde=3, station=1, devanagari="श्री", transliteratie="śrī", vertaling="eer"
+    )
+    Oefenvraag.objects.create(station=1, nummer=1, vraag="Wie?", opties=["a", "b", "c"], juist=0)
+    meldingen: list[str] = []
+    page.on("console", lambda m: meldingen.append(m.text) if m.type == "error" else None)
+    page.goto(f"{live_server.url}/inloggen/?next={beheer_pad}")
+    page.fill("#id_email", "loes@voorbeeld.test")
+    page.fill("#id_wachtwoord", WACHTWOORD)
+    page.click("button[type=submit]")
+    page.fill("#id_wachtwoord", WACHTWOORD)  # de bevestigingspagina
+    page.click("button[type=submit]")
+    page.wait_for_url(f"{live_server.url}{beheer_pad}")
+    for adres in ("", "inhoud/vers/", f"inhoud/vers/{vers.pk}/change/", "inhoud/oefenvraag/add/"):
+        page.goto(f"{live_server.url}{beheer_pad}{adres}", wait_until="networkidle")
+        assert page.locator("#content").count() == 1, adres
+    # Geen CSP: Chromium schaft het unload-event af, en RelatedObjectLookups.js van Django-admin
+    # gebruikt het nog om pop-ups te sluiten. Onschuldig; verdwijnt met een nieuwere Django.
+    unload = "Permissions policy violation: unload is not allowed in this document."
+    assert [m for m in meldingen if m != unload] == []
 
 
 @pytest.mark.eis("NFR-PRV-03")

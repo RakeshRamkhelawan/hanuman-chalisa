@@ -38,7 +38,7 @@ def test_geen_formulier_kan_de_rol_tonen_of_opslaan():
     assert "rol" not in Alles.base_fields
     with pytest.raises(FieldError):
 
-        class MetRol(forms.ModelForm):
+        class MetRol(forms.ModelForm):  # pylint: disable=unused-variable
             class Meta:
                 model = Gebruiker
                 fields = ["naam", "rol"]
