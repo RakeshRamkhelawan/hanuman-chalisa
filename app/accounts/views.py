@@ -38,6 +38,7 @@ from accounts.forms import (
     WachtwoordWijzigenFormulier,
 )
 from accounts.models import Gebruiker, Herstelcode, Token
+from kern.beveiliging import Soort, log
 from kern.logboek import klant_ip
 from kern.rechten import ingelogd, openbaar
 from meldingen.mail import zet_klaar
@@ -210,6 +211,7 @@ def inloggen(request: HttpRequest) -> HttpResponse:
 def _log_in(request: HttpRequest, gebruiker: Gebruiker, blijven: bool, verder: str) -> HttpResponse:
     afremmen.gelukt(gebruiker.email)
     login(request, gebruiker)  # nieuwe sessie-ID (SEC-SES-02)
+    log(Soort.INLOGGEN_GELUKT, gebruiker)
     request.session.update({"ingelogd": time.time(), "actief": time.time(), "blijven": blijven})
     # Met "ingelogd blijven" een cookie van 14 dagen, anders tot de browser sluit.
     request.session.set_expiry(None if blijven else 0)
@@ -248,7 +250,7 @@ def inloggen_code(request: HttpRequest) -> HttpResponse:
             del request.session[HALF]
             return _log_in(request, gebruiker, half["blijven"], half["next"])
         else:
-            afremmen.fout(gebruiker.email, ip)
+            afremmen.fout(gebruiker.email, ip, Soort.CODE_FOUT)
             formulier.add_error(None, _("Deze code klopt niet."))
     return render(request, "accounts/inloggen_code.html", {"formulier": formulier}, status=status)
 
@@ -302,6 +304,7 @@ def wachtwoord_nieuw(request: HttpRequest, token: str) -> HttpResponse:
             gebruiker.email_bevestigd = gebruiker.email_bevestigd or nu
             gebruiker.save()
         afremmen.gelukt(gebruiker.email)  # een blokkade door foute pogingen vervalt
+        log(Soort.WACHTWOORD_GEWIJZIGD, gebruiker, via="wachtwoord_vergeten")
         return redirect("/inloggen/?gewijzigd")
     context = {"geldig": True, "formulier": formulier}
     return render(request, "accounts/wachtwoord_nieuw.html", context)
@@ -457,6 +460,7 @@ def tweestap(request: HttpRequest) -> HttpResponse:
             apparaat.confirmed = True
             apparaat.save(update_fields=["confirmed"])
             codes = Herstelcode.maak(gebruiker)
+            log(Soort.TWEESTAP_AAN)
             return render(request, "accounts/tweestap.html", {"aan": True, "codes": codes})
         formulier.add_error(
             "code", _("Deze code klopt niet. Kijk of de tijd op je telefoon klopt.")
@@ -490,6 +494,7 @@ def tweestap_uit(request: HttpRequest) -> HttpResponse:
         with transaction.atomic():
             TOTPDevice.objects.filter(user=gebruiker).delete()
             Herstelcode.objects.filter(gebruiker=gebruiker).delete()
+        log(Soort.TWEESTAP_UIT)
         return redirect("/account/tweestap/?uit")
     else:
         afremmen.fout(email, ip)

@@ -7,6 +7,7 @@ from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.utils import timezone
 
 from accounts.models import Gebruiker
+from kern.beveiliging import Soort, log
 
 
 class Command(BaseCommand):
@@ -17,11 +18,11 @@ class Command(BaseCommand):
         parser.add_argument("rol", choices=Gebruiker.Rol.values)
 
     def handle(self, *args: object, email: str, rol: str, **opties: object) -> None:
-        bijgewerkt = Gebruiker.objects.filter(email=email.lower()).update(
-            rol=rol, gewijzigd=timezone.now()
-        )
-        if not bijgewerkt:
+        gebruiker = Gebruiker.objects.filter(email=email.lower()).first()
+        if not gebruiker:
             raise CommandError(f"Geen gebruiker met dit e-mailadres: {email}")
+        Gebruiker.objects.filter(pk=gebruiker.pk).update(rol=rol, gewijzigd=timezone.now())
+        log(Soort.ROL_GEWIJZIGD, gebruiker, van=gebruiker.rol, naar=rol)
         self.stdout.write(f"Rol van {email.lower()} is nu {rol}.")
         if rol == Gebruiker.Rol.LERAAR:
             # De lengte is aan de hash niet te zien; het nieuwe wachtwoord toetst wel op 16.

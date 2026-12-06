@@ -114,7 +114,7 @@ Controleren: `systemctl list-timers 'hanuman-mail@*'` en `journalctl -u hanuman-
 
 ## Opruimen (#112, E7)
 
-De timer `hanuman-opruimen@<omgeving>.timer` start elke nacht om 02:00 `docker compose exec -T app python manage.py ruim_tokens_op`. Dat verwijdert gebruikte en verlopen links (bevestigen, wachtwoord herstellen) en verlopen sessies. Een run met werk schrijft één regel `taak ruim_tokens_op klaar …` met de aantallen.
+De timer `hanuman-opruimen@<omgeving>.timer` start elke nacht om 02:00 `docker compose exec -T app python manage.py ruim_tokens_op`. Dat verwijdert gebruikte en verlopen links (bevestigen, wachtwoord herstellen), verlopen sessies en regels uit het beveiligingslog ouder dan 90 dagen (SEC-LOG-03, #30). Een run met werk schrijft één regel `taak ruim_tokens_op klaar …` met de aantallen.
 
 Installeren (bestanden uit `deploy/systemd/`):
 
