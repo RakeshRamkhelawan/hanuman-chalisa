@@ -117,6 +117,22 @@ def test_geen_horizontaal_scrollen(voorbeeld, breedte):
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
 
 
+@pytest.mark.eis("SEC-HDR-02", "NFR-GBR-03", "FR-OPN-01", "FR-OPN-02")
+@pytest.mark.parametrize("adres", ["/", "/privacy/", "/voorwaarden/", "/toegankelijkheid/"])
+def test_openbare_paginas_zonder_csp_meldingen_en_ernstige_fouten(page, live_server, adres):
+    meldingen: list[str] = []
+    page.on("console", lambda m: meldingen.append(m.text) if m.type == "error" else None)
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.goto(f"{live_server.url}{adres}", wait_until="networkidle")
+    fouten = [
+        f"{v['id']}: {v['help']}"
+        for v in Axe().run(page).response["violations"]
+        if v["impact"] in ("serious", "critical")
+    ]
+    assert fouten == [] and meldingen == []
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+
 @pytest.mark.eis("NFR-GBR-03")
 def test_inlogscherm_met_foutmelding_zonder_ernstige_fouten(page, live_server):
     page.goto(f"{live_server.url}/inloggen/", wait_until="networkidle")

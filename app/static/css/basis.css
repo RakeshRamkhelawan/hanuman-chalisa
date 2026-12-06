@@ -142,6 +142,8 @@ a:hover { color: var(--kleur-indigo-hover); }
 .kopbalk__terug:hover { color: var(--kleur-op-saffraan); text-decoration: underline; }
 .kopbalk h1 { margin: var(--ruimte-1) 0; }
 .kopbalk__ondertitel { margin: 0; font-size: 16px; }
+/* Welkom: vers in crème op saffraan-diep (E8 §1) */
+.kopbalk__vers { margin: 0 0 var(--ruimte-2); font-size: 22px; font-weight: 600; text-wrap: balance; }
 
 /* Inhoud */
 .inhoud {
@@ -230,6 +232,12 @@ a:hover { color: var(--kleur-indigo-hover); }
   margin-bottom: var(--ruimte-5);
 }
 .tipvlak p { margin: 0; }
+
+/* Welkomscherm */
+.welkom__punten { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--ruimte-3); }
+.welkom__punten li { display: flex; gap: var(--ruimte-3); align-items: flex-start; }
+.welkom__punten .icoon { color: var(--kleur-indigo); }
+.welkom__knoppen .knop { flex: 1 1 12rem; }
 
 /* Tweestapsverificatie: QR-code donker op licht, met scherpe randen, zodat elke camera hem leest */
 .qr { display: block; width: 220px; max-width: 100%; height: auto; margin-bottom: var(--ruimte-4); background: var(--kleur-kaart); fill: var(--kleur-tekst); shape-rendering: crispEdges; }

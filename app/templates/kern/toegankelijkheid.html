@@ -1,0 +1,23 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Toegankelijkheid" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Toegankelijkheid" %}
+{% endblock kop %}
+{% block inhoud %}
+    {% include "kern/concept.html" %}
+    <section class="kaart">
+        <h2>{% translate "Ons doel" %}</h2>
+        <p>
+            {% translate "We willen dat iedereen de app kan gebruiken, ook met een schermlezer, alleen een toetsenbord of grote letters. Het doel is dat de app voldoet aan WCAG 2.2 op niveau AA." %}
+        </p>
+        <h2>{% translate "Iets werkt niet?" %}</h2>
+        <p>
+            {% blocktranslate trimmed %}
+                Loop je ergens tegenaan? Mail naar <a href="mailto:{{ contact }}">{{ contact }}</a>, dan zoeken we samen een oplossing.
+            {% endblocktranslate %}
+        </p>
+    </section>
+{% endblock inhoud %}

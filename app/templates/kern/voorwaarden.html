@@ -1,0 +1,24 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Voorwaarden" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Voorwaarden" %}
+{% endblock kop %}
+{% block inhoud %}
+    {% include "kern/concept.html" %}
+    <section class="kaart">
+        <h2>{% translate "Waar de app voor is" %}</h2>
+        <p>
+            {% translate "De app is gratis en helpt je de Hanuman Chalisa te leren, met je leraar Loes als begeleider. Je account is persoonlijk: deel je wachtwoord met niemand." %}
+        </p>
+        <p>{% translate "De volledige voorwaarden volgen, ook de regels voor het gebruik van de gids." %}</p>
+        <h2>{% translate "Vragen" %}</h2>
+        <p>
+            {% blocktranslate trimmed %}
+                Heb je een vraag over de voorwaarden? Mail naar <a href="mailto:{{ contact }}">{{ contact }}</a>.
+            {% endblocktranslate %}
+        </p>
+    </section>
+{% endblock inhoud %}
