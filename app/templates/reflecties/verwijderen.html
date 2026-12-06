@@ -1,0 +1,28 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Reflectie verwijderen" %}
+{% endblock titel %}
+{% block terug %}
+    <a class="kopbalk__terug" href="{% url 'reflecties' %}">
+        {% include "kern/icoon.html" with naam="pijl-terug" %}
+    {% translate "Mijn reflecties" %}</a>
+{% endblock terug %}
+{% block kop %}
+    {% translate "Reflectie verwijderen" %}
+{% endblock kop %}
+{% block inhoud %}
+    <form class="kaart" method="post">
+        {% csrf_token %}
+        <p>
+            {% blocktranslate with naam=reflectie.vers.naam datum=reflectie.aangemaakt|date:"j F Y" %}Wil je je reflectie bij {{ naam }} van {{ datum }} verwijderen? Hij is dan echt weg; dat kan niet ongedaan worden.{% endblocktranslate %}
+        </p>
+        <div class="knoppen">
+            <button class="knop knop--primair" type="submit">{% translate "Ja, verwijderen" %}</button>
+            <a class="knop knop--secundair" href="{% url 'reflecties' %}">{% translate "Nee, bewaren" %}</a>
+        </div>
+    </form>
+{% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="reflecties" %}
+{% endblock navigatie %}

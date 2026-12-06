@@ -1,0 +1,11 @@
+{% extends "mail/basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Een reflectie is met je gedeeld" %}
+{% endblock titel %}
+{% block inhoud %}
+    <p>{% blocktranslate %}{{ naam }} heeft een reflectie met je gedeeld.{% endblocktranslate %}</p>
+    <p>
+        <a href="{{ link }}">{% translate "Reflectie lezen" %}</a>
+    </p>
+{% endblock inhoud %}

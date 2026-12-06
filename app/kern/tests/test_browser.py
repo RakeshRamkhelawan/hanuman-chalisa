@@ -317,3 +317,44 @@ def test_oefenen_woordenlijst_en_kaarten_zonder_csp_meldingen_en_ernstige_fouten
     assert page.locator("details p").is_visible()
     axe("kaarten")
     assert fouten == [] and meldingen == []
+
+
+@pytest.mark.eis("SEC-HDR-02", "NFR-GBR-03", "FR-REF-01", "FR-FBK-01")
+def test_reflecties_en_feedback_zonder_csp_meldingen_en_ernstige_fouten(page, live_server):
+    meldingen: list[str] = []
+    page.on("console", lambda m: meldingen.append(m.text) if m.type == "error" else None)
+    fouten: list[str] = []
+
+    def bekijk(adres: str) -> None:
+        if adres:
+            page.goto(f"{live_server.url}{adres}", wait_until="networkidle")
+        # Midden in het verschijnen van de laag (200 ms) is het contrast nog te laag.
+        page.evaluate("Promise.all(document.getAnimations().map(a => a.finished))")
+        fouten.extend(
+            f"{page.url} {v['id']}: {v['help']}"
+            for v in Axe().run(page).response["violations"]
+            if v["impact"] in ("serious", "critical")
+        )
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), adres
+
+    maak()
+    maak_vers("D1", 1, 1)
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.goto(f"{live_server.url}/inloggen/", wait_until="networkidle")
+    page.fill("#id_email", "student@voorbeeld.test")
+    page.fill("#id_wachtwoord", WACHTWOORD)
+    page.click("button[type=submit]")
+    page.wait_for_url("**/pad/")
+    bekijk("/reflecties/")  # lege toestand
+    bekijk("/vers/D1/laag/stilte/")
+    page.fill("#id_tekst", "Een reflectie uit de browsertest.")
+    page.click("text=Reflectie opslaan")
+    page.wait_for_selector(".reflectie")
+    bekijk("")
+    bekijk("/reflecties/")
+    bekijk("/feedback/?vers=D1")
+    page.fill("#id_tekst", "Feedback uit de browsertest.")
+    page.click("button[type=submit]")
+    page.wait_for_selector(".melding--goed")
+    bekijk("")
+    assert fouten == [] and meldingen == []

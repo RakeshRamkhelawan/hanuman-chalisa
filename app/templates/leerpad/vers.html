@@ -41,6 +41,9 @@
             </a>
         {% endif %}
     </nav>
+    <p>
+        <a href="{% url 'feedback' %}?vers={{ vers.code }}">{% translate "Geef feedback" %}</a>
+    </p>
 {% endblock inhoud %}
 {% block navigatie %}
     {% include "kern/navigatie.html" with actief="pad" %}

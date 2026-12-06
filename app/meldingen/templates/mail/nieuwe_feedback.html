@@ -1,0 +1,11 @@
+{% extends "mail/basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Nieuwe feedback" %}
+{% endblock titel %}
+{% block inhoud %}
+    <p>{% blocktranslate %}{{ naam }} heeft feedback gegeven.{% endblocktranslate %}</p>
+    <p>
+        <a href="{{ link }}">{% translate "Feedback lezen" %}</a>
+    </p>
+{% endblock inhoud %}
