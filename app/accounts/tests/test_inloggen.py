@@ -4,6 +4,7 @@ import secrets
 
 import pytest
 from django.contrib.sessions.models import Session
+from django.core.cache import cache
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.utils import timezone
@@ -130,6 +131,18 @@ def test_leraar_wacht_na_3_en_is_een_uur_geblokkeerd_na_5_met_mail(client, klok)
     assert inloggen(client, email="loes@voorbeeld.test").status_code == 429
     klok.verder(10 * 60)
     assert inloggen(client, email="loes@voorbeeld.test").status_code == 302
+
+
+@pytest.mark.eis("SEC-AUT-11")
+def test_veel_andere_tellingen_wissen_de_telling_van_de_leraar_niet(client, klok):
+    """Boven MAX_ENTRIES wist de cache een derde van de regels; met verzonnen adressen zou een
+    aanvaller zo de telling van de leraar kunnen laten verdwijnen (#110)."""
+    maak("loes@voorbeeld.test", rol="leraar")
+    _fouten(client, klok, 4, email="loes@voorbeeld.test")
+    for n in range(400):
+        cache.set(f"inloggen:email:zz{n}@voorbeeld.test", {"fouten": 1, "laatst": klok.nu}, 900)
+    _fouten(client, klok, 1, email="loes@voorbeeld.test")
+    assert Uitgaand.objects.get().sjabloon == "leraar_geblokkeerd"
 
 
 @pytest.mark.eis("SEC-AUT-03")

@@ -19,7 +19,7 @@ De levende blauwdruk is het Claude-document "Blauwdruk hanumanchalisa.nl"; `docs
 
 ## Stand van zaken
 
-De issues op GitHub zijn de opdrachten; de mijlpalen zijn de bouwstappen uit de blauwdruk. Begin met `gh issue list --repo RakeshRamkhelawan/hanuman-chalisa` en lees het issue dat je oppakt volledig: daarin staan context, taak, eisen, wanneer klaar en wat niet mag veranderen.
+De issues op GitHub zijn de opdrachten; de mijlpalen zijn de bouwstappen uit de blauwdruk. Begin met `gh issue list --repo RakeshRamkhelawan/hanuman-chalisa` en lees het issue dat je oppakt volledig: daarin staan context, taak, eisen, wanneer klaar en wat niet mag veranderen. Het bord is project 3 ("hanumanchalisa.nl"); project 2 is van Kindstem en raak je niet aan.
 
 ## Lessen voor het harnas
 
