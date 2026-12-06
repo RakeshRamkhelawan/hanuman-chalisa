@@ -22,6 +22,7 @@ Lees alleen wat de vraag nodig heeft.
 | `references/recitatie.md` | Uitspraak voor Nederlandstaligen, metrum, leerschema, praktijk | Leren reciteren of zingen |
 | `references/contemplatie.md` | De innerlijke laag, vorm voor een contemplatie, grenzen | Meditatie, mystieke betekenis |
 | `references/bronnen.md` | Links naar volledige commentaren en edities | Verder lezen, nazoeken |
+| `lagen/` | De zes lagen per vers zoals de app ze toont, per station (ADR 0034) | Vragen over een laag in de app |
 
 ## Vier manieren van werken
 
