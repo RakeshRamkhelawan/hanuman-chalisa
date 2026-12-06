@@ -92,7 +92,7 @@ Alles in `.env` op de server (P08); in de repository alleen `.env.example` zonde
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://hanumanchalisa.nl,https://www.hanumanchalisa.nl` |
 | `DATABASE_URL` | Verbinding met de eigen `db`-container |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` | Brevo SMTP |
-| `EMAIL_FROM` | `Hanuman Chalisa <info@hanumanchalisa.nl>` |
+| `EMAIL_FROM` | `info@hanumanchalisa.nl` (alleen het adres; de app zet er "Hanuman Chalisa" voor, #21) |
 | `LERAAR_MELDING_EMAIL` | Adres van Loes voor meldingen |
 | `MISTRAL_API_KEY` | Per omgeving anders |
 | `MISTRAL_BASE_URL` | EU-endpoint (vast te stellen in stap 8 uit de documentatie van Mistral); tot dan standaard `https://api.mistral.ai/v1` |

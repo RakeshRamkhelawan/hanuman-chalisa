@@ -1,0 +1,44 @@
+"""Mails in de wachtrij zetten (E7 §7, FR-MAIL-01/02/03). Versturen doet `manage.py verstuur_mail`.
+
+Elke mail heeft een onderwerp hier en twee sjablonen: `mail/<sjabloon>.txt` (platte tekst) en
+`mail/<sjabloon>.html` (eenvoudige HTML in de huisstijl).
+"""
+
+import functools
+import re
+from pathlib import Path
+
+from django.conf import settings
+from django.template.loader import render_to_string
+from django.utils.translation import gettext_lazy as _
+
+from meldingen.models import Uitgaand
+
+ONDERWERPEN = {
+    "proef": _("Proefmail van hanumanchalisa.nl"),
+}
+# FR-MAIL-03: alleen deze velden mogen in een mail, nooit de tekst van een reflectie, gesprek of
+# feedback. Een nieuw veld hier is een bewuste keuze, met een test.
+VELDEN = {"naam", "link", "tijd", "apparaat", "aantal", "soorten", "tot"}
+
+
+@functools.cache
+def kleuren() -> dict[str, str]:
+    """De kleuren uit tokens.css (STD-12), voor de stijl in de HTML-mail."""
+    css = (Path(settings.BASE_DIR) / "static" / "css" / "tokens.css").read_text(encoding="utf-8")
+    paren = re.findall(r"--kleur-([a-z-]+):\s*(#[0-9A-Fa-f]{6})", css)
+    return {naam.replace("-", "_"): waarde for naam, waarde in paren}
+
+
+def zet_klaar(aan: str, sjabloon: str, **velden: str) -> Uitgaand:
+    """Zet een mail in de wachtrij; binnen een minuut verstuurt de timer hem."""
+    if onbekend := set(velden) - VELDEN:
+        raise ValueError("niet toegestaan in een mail (FR-MAIL-03): " + ", ".join(sorted(onbekend)))
+    context = {**velden, "kleur": kleuren()}
+    return Uitgaand.objects.create(
+        aan=aan,
+        sjabloon=sjabloon,
+        onderwerp=str(ONDERWERPEN[sjabloon]),
+        tekst=render_to_string(f"mail/{sjabloon}.txt", context).strip() + "\n",
+        html=render_to_string(f"mail/{sjabloon}.html", context),
+    )

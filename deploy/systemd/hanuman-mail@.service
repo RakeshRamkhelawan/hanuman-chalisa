@@ -1,0 +1,12 @@
+# Mailwachtrij van hanumanchalisa.nl (E7 §7, ADR 0033); %i is de omgeving (test of prod).
+# Installeren: zie docs/server.md, sectie Mail versturen.
+[Unit]
+Description=Mailwachtrij hanumanchalisa (%i)
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/hanumanchalisa/%i
+# Draait in de app-container die al loopt; start die net opnieuw, dan volgt de volgende minuut.
+ExecStart=/usr/bin/docker compose exec -T app python manage.py verstuur_mail
