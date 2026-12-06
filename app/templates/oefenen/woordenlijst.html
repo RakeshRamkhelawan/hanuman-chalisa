@@ -1,0 +1,56 @@
+{% extends "basis.html" %}
+{% load i18n opmaak %}
+{% block titel %}
+    {% translate "Woordenlijst" %}
+{% endblock titel %}
+{% block terug %}
+    <a class="kopbalk__terug" href="{% url 'pad' %}">
+        {% include "kern/icoon.html" with naam="pijl-terug" %}
+    {% translate "Mijn pad" %}</a>
+{% endblock terug %}
+{% block kop %}
+    {% translate "Woordenlijst" %}
+{% endblock kop %}
+{% block ondertitel %}
+    <p class="kopbalk__ondertitel">{% translate "Namen en begrippen uit de Hanuman Chalisa" %}</p>
+{% endblock ondertitel %}
+{% block inhoud %}
+    <form class="zoeken" method="get" role="search">
+        <div class="veld">
+            <label for="zoek">{% translate "Zoek op woord of betekenis" %}</label>
+            <input type="search" id="zoek" name="q" value="{{ q }}">
+        </div>
+        <button class="knop knop--secundair" type="submit">{% translate "Zoeken" %}</button>
+    </form>
+    <p>
+        <a href="{% url 'kaarten' %}">{% translate "Oefen de woorden met leerkaarten" %}</a>
+    </p>
+    {% if q %}
+        <p role="status">
+            {% blocktranslate count n=woorden|length %}{{ n }} woord gevonden voor "{{ q }}".{% plural %}{{ n }} woorden gevonden voor "{{ q }}".{% endblocktranslate %}
+            <a href="{% url 'woordenlijst' %}">{% translate "Alle woorden" %}</a>
+        </p>
+    {% endif %}
+    {% if woorden %}
+        <dl class="kaart woordenlijst">
+            {% for woord in woorden %}
+                <div>
+                    <dt>
+                        <span lang="sa-Latn">{{ woord.woord }}</span>
+                        {% if woord.devanagari %}<span lang="hi">{{ woord.devanagari }}</span>{% endif %}
+                    </dt>
+                    <dd>
+                        {{ woord.betekenis|nadruk }}
+                    </dd>
+                </div>
+            {% endfor %}
+        </dl>
+    {% elif q %}
+        <p>{% translate "Geen woord gevonden. Probeer een deel van het woord, of zoek op de betekenis." %}</p>
+    {% else %}
+        <p>{% translate "De woordenlijst is nog leeg." %}</p>
+    {% endif %}
+{% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="pad" %}
+{% endblock navigatie %}

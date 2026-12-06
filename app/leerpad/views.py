@@ -14,9 +14,11 @@ from django.views.decorators.http import require_POST
 from django_otp import user_has_device
 
 from accounts.models import Gebruiker
-from inhoud.models import SOORTEN, Laag, Vers, Woord
+from inhoud.models import SOORTEN, Laag, Oefenvraag, Vers, Woord
 from kern.rechten import ingelogd
 from leerpad.models import VersAfgerond, Voortgang
+from oefenen.models import scores
+from reflecties.forms import ReflectieFormulier
 
 # ADR 0034; welke verzen in een station staan, staat bij het vers zelf (Vers.station).
 STATIONS = {
@@ -84,7 +86,13 @@ def station(request: HttpRequest, nummer: int) -> HttpResponse:
         raise Http404
     afgerond = _afgerond(request.user)  # type: ignore[arg-type]  # ingelogd
     verzen = [(vers, vers.pk in afgerond) for vers in Vers.objects.filter(station=nummer)]
-    context = {"nummer": nummer, "thema": STATIONS[nummer], "verzen": verzen}
+    context = {
+        "nummer": nummer,
+        "thema": STATIONS[nummer],
+        "verzen": verzen,
+        "oefenvragen": Oefenvraag.objects.filter(station=nummer, taal=get_language()).exists(),
+        "scores": scores(request.user, nummer),
+    }
     return render(request, "leerpad/station.html", context)
 
 
@@ -151,6 +159,9 @@ def vers(request: HttpRequest, code: str, soort: str | None = None) -> HttpRespo
         "vorige": Vers.objects.filter(volgorde__lt=gekozen.volgorde).order_by("volgorde").last(),
         "volgende": Vers.objects.filter(volgorde__gt=gekozen.volgorde).order_by("volgorde").first(),
     }
+    if soort == Laag.Soort.STILTE:  # FR-REF-01: in de laag Stilte schrijf je een reflectie
+        context["reflecties"] = gebruiker.reflecties.filter(vers=gekozen)
+        context["reflectieformulier"] = ReflectieFormulier()
     # Een chip via HTMX krijgt alleen het laagvak; terug in de geschiedenis de hele pagina.
     deel = request.headers.get("HX-Request") == "true" and not request.headers.get(
         "HX-History-Restore-Request"

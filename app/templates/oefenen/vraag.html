@@ -1,0 +1,28 @@
+{% extends "oefenen/_basis.html" %}
+{% load i18n opmaak %}
+{% block inhoud %}
+    <form class="kaart oefenvraag" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="vraag" value="{{ vraag.pk }}">
+        <fieldset {% if fout %}aria-describedby="fout"{% endif %}>
+            <legend>
+                <span class="hulptekst">
+                    {% blocktranslate with n=volgnummer totaal=totaal %}Vraag {{ n }} van {{ totaal }}{% endblocktranslate %}
+                </span>
+                <span class="oefenvraag__vraag">{{ vraag.vraag|nadruk }}</span>
+            </legend>
+            {% if fout %}
+                <p class="melding melding--fout" id="fout" role="alert">{% translate "Kies een antwoord." %}</p>
+            {% endif %}
+            <div class="keuzes">
+                {% for optie in vraag.opties %}
+                    <label class="keuze">
+                        <input type="radio" name="gekozen" value="{{ forloop.counter0 }}" required>
+                        <span>{{ optie|nadruk }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+        </fieldset>
+        <button class="knop knop--primair" type="submit">{% translate "Controleer je antwoord" %}</button>
+    </form>
+{% endblock inhoud %}

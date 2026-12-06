@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.urls import URLPattern, URLResolver, path
+from django.urls import URLPattern, URLResolver, include, path
 
 from accounts.views import (
     aanmelden,
@@ -16,9 +16,11 @@ from accounts.views import (
     wachtwoord_nieuw,
     wachtwoord_vergeten,
 )
+from feedback.views import feedback
 from kern.beheer import beheer
 from kern.views import gezond, privacy, toegankelijkheid, voorbeeld, voorwaarden, welkom
 from leerpad.views import afronden, pad, station, vers
+from oefenen.views import kaarten, oefenen, woordenlijst
 from reciteren.views import reciteren
 
 urlpatterns: list[URLPattern | URLResolver] = [
@@ -42,11 +44,16 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("vers/<str:code>/", vers, name="vers"),
     path("vers/<str:code>/laag/<str:soort>/", vers, name="vers_laag"),
     path("vers/<str:code>/afgerond/", afronden, name="afronden"),
+    path("oefenen/station/<int:nummer>/", oefenen, name="oefenen"),
+    path("woordenlijst/", woordenlijst, name="woordenlijst"),
+    path("woordenlijst/kaarten/", kaarten, name="kaarten"),
     path("reciteren/", reciteren, name="reciteren"),
     path("account/", account, name="account"),
     path("account/email/<str:token>/", email_bevestig, name="email_bevestig"),
     path("account/tweestap/", tweestap, name="tweestap"),
     path("account/tweestap/uit/", tweestap_uit, name="tweestap_uit"),
+    path("", include("reflecties.urls")),
+    path("feedback/", feedback, name="feedback"),
 ]
 
 # SEC-TOE-04: het beheerscherm alleen op het geheime pad uit .env; zonder pad is er geen.
