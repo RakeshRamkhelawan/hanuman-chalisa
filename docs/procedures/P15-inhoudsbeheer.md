@@ -7,7 +7,7 @@
 
 - **Vóór de eerste import (stap 5):** de skill in `skill/` is leidend.
 - **Na de eerste import:** de database is leidend; Loes past teksten aan via het beheerscherm.
-- **Elke maand** (P13) exporteert Claude de inhoud uit de database terug naar `skill/`, zodat skill en app gelijk blijven.
+- **Elke maand** (P13) exporteert Claude de inhoud uit de database terug naar `skill/` met `manage.py exporteer_inhoud` (`docs/server.md`), zodat skill en app gelijk blijven. Alleen wat Loes heeft aangepast, verandert in de bestanden.
 
 ## Een tekst verbeteren
 
