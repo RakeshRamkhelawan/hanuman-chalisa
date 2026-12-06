@@ -95,7 +95,7 @@ Alles in `.env` op de server (P08); in de repository alleen `.env.example` zonde
 | `EMAIL_FROM` | `Hanuman Chalisa <info@hanumanchalisa.nl>` |
 | `LERAAR_MELDING_EMAIL` | Adres van Loes voor meldingen |
 | `MISTRAL_API_KEY` | Per omgeving anders |
-| `MISTRAL_BASE_URL` | EU-endpoint (vast te stellen in stap 8 uit de documentatie van Mistral) |
+| `MISTRAL_BASE_URL` | EU-endpoint (vast te stellen in stap 8 uit de documentatie van Mistral); tot dan standaard `https://api.mistral.ai/v1` |
 | `MISTRAL_MODEL` | Mistral Small 4 (exacte modelnaam in stap 8) |
 | `GIDS_DAGLIMIET` | `20` |
 | `GIDS_MAX_VRAAG_TEKENS` | `1000` |
@@ -106,7 +106,7 @@ Alles in `.env` op de server (P08); in de repository alleen `.env.example` zonde
 | `MODERATIE_MODEL` | Mistral Moderation (exacte naam in stap 8) |
 | `EMBED_MODEL` | Mistral Embed (`mistral-embed`, 1024 dimensies; bevestigen in stap 5) |
 | `KENNIS_TOP_N` | `6` blokken per vraag |
-| `KENNIS_BLOK_TOKENS`, `KENNIS_OVERLAP_TOKENS` | `600`, `80` |
+| `KENNIS_BLOK_TOKENS`, `KENNIS_OVERLAP_TOKENS` | `600`, `80`; geschat als 4 tokens per 3 woorden (#59) |
 | `AANMELD_MAX_PER_UUR_PER_IP` | `5` |
 | `DONATIE_URL` | Leeg = geen donatielink (FR-OPN-03) |
 | `BEHEER_PAD` | Niet-standaard pad voor het beheerscherm (SEC-TOE-04) |
