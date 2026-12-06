@@ -1,6 +1,7 @@
 """Browsertests met Playwright en axe-core (P17). Draaien met `make toegankelijkheid`."""
 
 import os
+import secrets
 
 import pytest
 from axe_playwright_python.sync_playwright import Axe
@@ -90,7 +91,7 @@ def test_geen_horizontaal_scrollen(voorbeeld, breedte):
 def test_inlogscherm_met_foutmelding_zonder_ernstige_fouten(page, live_server):
     page.goto(f"{live_server.url}/inloggen/", wait_until="networkidle")
     page.fill("#id_email", "niemand@voorbeeld.test")
-    page.fill("#id_wachtwoord", "fout-wachtwoord-123")
+    page.fill("#id_wachtwoord", secrets.token_urlsafe(16))
     page.click("button[type=submit]")
     page.wait_for_selector(".melding--fout")
     fouten = [

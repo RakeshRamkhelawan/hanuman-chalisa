@@ -1,5 +1,6 @@
 """Inloggen, uitloggen, sessies en afremmen (FR-ACC-03/04/06, SEC-AUT-03/07/11, SEC-SES)."""
 
+import secrets
 import time
 
 import pytest
@@ -12,7 +13,8 @@ from accounts.models import Gebruiker
 from meldingen.models import Uitgaand
 
 pytestmark = pytest.mark.django_db
-WACHTWOORD = "een-lang-testwachtwoord"
+WACHTWOORD = secrets.token_urlsafe(16)  # per testrun anders; nooit een vaste waarde
+FOUT = secrets.token_urlsafe(16)
 PUBLIEK = "8.8.8.8"
 
 
@@ -96,7 +98,7 @@ def test_uitloggen_alleen_met_post(client):
 def test_zelfde_melding_voor_onbekend_adres_en_fout_wachtwoord(client):
     maak()
     onbekend = inloggen(client, email="niemand@voorbeeld.test").content.decode()
-    fout = inloggen(client, wachtwoord="fout-wachtwoord-123").content.decode()
+    fout = inloggen(client, wachtwoord=FOUT).content.decode()
     melding = "Dit e-mailadres en wachtwoord horen niet bij elkaar."
     assert melding in onbekend and melding in fout
 
@@ -117,7 +119,7 @@ def test_next_alleen_naar_de_eigen_site(client):
 
 def _fouten(client, klok: Klok, aantal: int, **kwargs: str) -> None:
     for _ in range(aantal):
-        inloggen(client, wachtwoord="fout-wachtwoord-123", **kwargs)
+        inloggen(client, wachtwoord=FOUT, **kwargs)
         klok.verder(120)  # ruim na de oplopende wachttijd
 
 
@@ -202,7 +204,7 @@ def test_leraar_na_30_minuten_stilte_en_na_8_uur_uitgelogd(client, klok):
 def test_ander_wachtwoord_beeindigt_de_sessie(client):
     gebruiker = maak()
     inloggen(client)
-    gebruiker.set_password("een-ander-lang-wachtwoord")
+    gebruiker.set_password(secrets.token_urlsafe(16))
     gebruiker.save()
     assert client.get("/pad/").status_code == 302
 
