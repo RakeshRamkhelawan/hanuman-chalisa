@@ -140,8 +140,15 @@ OTP_TOTP_THROTTLE_FACTOR = 0
 PRIVACY_VERSIE = "concept"
 
 # Gedeelde cache voor alle werkprocessen (snelheidslimiet, ADR 0029); tabel via createcachetable.
+# Boven MAX_ENTRIES wist Django een derde van de regels, ook lopende tellingen van foute pogingen.
+# De standaard (300) haalt een aanvaller met verzonnen adressen; 10.000 niet binnen de
+# snelheidslimiet en de 15 minuten dat een telling blijft staan (#110).
 CACHES = {
-    "default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache"}
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "cache",
+        "OPTIONS": {"MAX_ENTRIES": 10_000},
+    }
 }
 SNELHEIDSLIMIET_PER_MINUUT = 300
 # Extra wachtwoord voor de testomgeving (ADR 0030); leeg = uit, zoals op productie.

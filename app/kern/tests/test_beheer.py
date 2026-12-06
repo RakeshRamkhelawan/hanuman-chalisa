@@ -124,11 +124,13 @@ def test_vers_en_laag_bewerkt_in_het_beheerscherm_gaan_mee_in_de_export(
     leraar, beheer_pad, tmp_path
 ):
     """Het testscenario van Loes zonder de verspagina (#37): een vertaling en een laag aanpassen
-    via het formulier zelf, opslaan, en de export schrijft het terug naar de skill."""
+    via het formulier zelf, opslaan, en de export schrijft het terug naar de skill. Zoals een
+    browser stuurt de test elk tekstvak met \\r\\n (#110)."""
     kopie = shutil.copytree(SKILL, tmp_path / "skill")
     opdracht("importeer_inhoud", "--map", str(kopie))
     vers = Vers.objects.get(code="1")
     lagen = list(vers.lagen.order_by("id"))
+    oorspronkelijk = {laag.pk: laag.tekst for laag in lagen}
     gegevens = {
         "devanagari": vers.devanagari,
         "transliteratie": vers.transliteratie,
@@ -146,17 +148,22 @@ def test_vers_en_laag_bewerkt_in_het_beheerscherm_gaan_mee_in_de_export(
             f"lagen-{n}-tekst": tekst,
             f"lagen-{n}-bronnen": laag.bronnen,
         }
+    browser = {k: v.replace("\n", "\r\n") if isinstance(v, str) else v for k, v in gegevens.items()}
     bevestig(leraar, beheer_pad)
-    antwoord = leraar.post(f"{beheer_pad}inhoud/vers/{vers.pk}/change/", gegevens)
+    antwoord = leraar.post(f"{beheer_pad}inhoud/vers/{vers.pk}/change/", browser)
     assert antwoord.status_code == 302, antwoord.content.decode()[:2000]
     vers.refresh_from_db()
     assert vers.vertaling == "Een vertaling uit het beheerscherm."
-    assert vers.lagen.get(soort="verhaal").tekst == "Een verhaal uit het beheerscherm."
+    for laag in vers.lagen.all():
+        verwacht = "Een verhaal uit het beheerscherm." if laag.soort == "verhaal" else None
+        assert laag.tekst == (verwacht or oorspronkelijk[laag.pk]), laag.soort
 
-    assert "Geen verschil" not in opdracht("exporteer_inhoud", "--map", str(kopie))
+    uit = opdracht("exporteer_inhoud", "--map", str(kopie))
+    assert uit.strip() == "Bijgewerkt: lagen/station-1.md, references/tekst.md."
     tekst = "\n".join(p.read_text(encoding="utf-8") for p in kopie.rglob("*.md"))
     assert "Een vertaling uit het beheerscherm." in tekst
     assert "Een verhaal uit het beheerscherm." in tekst
+    assert "Niet overschreven" not in opdracht("importeer_inhoud", "--map", str(kopie))
 
 
 @pytest.mark.eis("SEC-TOE-04")

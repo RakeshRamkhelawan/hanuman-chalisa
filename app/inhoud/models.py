@@ -1,5 +1,7 @@
 """Leerinhoud (E7 §5, ADR 0009): los van wat studenten doen, ingelezen uit `skill/`."""
 
+from typing import Any
+
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q, QuerySet
@@ -26,6 +28,13 @@ class UitDeSkill(Tijdstempels):
 
     class Meta:
         abstract = True
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        # Een browser stuurt tekstvakken met \r\n; de skill en de import kennen alleen \n.
+        for veld in self._meta.concrete_fields:
+            if isinstance(waarde := getattr(self, veld.attname), str):
+                setattr(self, veld.attname, waarde.replace("\r\n", "\n"))
+        super().save(*args, **kwargs)
 
 
 class Vers(UitDeSkill):
