@@ -27,3 +27,4 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 - Eigen gebruikersmodel met e-mail als inlognaam, rol student of leraar (alleen te wijzigen met `manage.py zet_rol` op de server), wachtwoorden met Argon2id, links waarvan alleen een hash wordt bewaard (#20).
 - E-mail: mailbox info@hanumanchalisa.nl, domein geverifieerd bij Brevo, SPF, DKIM en DMARC in de DNS, testmail met SPF/DKIM/DMARC pass (#19).
 - Stations naar thema en zes lagen per vers langs lichaam, gevoel, verstand en ziel (ADR 0034); lagen van alle 43 verzen uitgeschreven in `skill/lagen/` (#33).
+- Leerinhoud in de database: verzen, lagen, woorden en oefenvragen; `manage.py importeer_inhoud` leest `skill/` in, herhaalbaar en zonder aanpassingen van Loes te overschrijven (#32).
