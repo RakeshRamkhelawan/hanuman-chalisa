@@ -55,6 +55,10 @@
                 <title id="qr_titel">{% translate "QR-code voor je authenticator-app" %}</title>
                 <path d="{{ qr.pad }}" />
             </svg>
+            <p>{% translate "Staat deze pagina op je telefoon? Open dan de app met deze knop:" %}</p>
+            <p>
+                <a class="knop knop--secundair" href="{{ otpauth }}">{% translate "Open in je authenticator-app" %}</a>
+            </p>
             <p>{% translate "Scannen lukt niet? Typ dan deze sleutel over:" %}</p>
             <p class="sleutel">
                 <code>{{ sleutel }}</code>

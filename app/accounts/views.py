@@ -352,6 +352,7 @@ def tweestap(request: HttpRequest) -> HttpResponse:
     context = {
         "formulier": formulier,
         "qr": _qr(apparaat),
+        "otpauth": apparaat.config_url,  # opent de app op dezelfde telefoon (#116)
         "sleutel": b32encode(apparaat.bin_key).decode(),
         "uit": "uit" in request.GET,
     }
