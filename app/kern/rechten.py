@@ -17,6 +17,7 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 
 from accounts.models import Gebruiker
+from kern.beveiliging import Soort, log
 
 View = Callable[..., HttpResponse]
 
@@ -55,6 +56,8 @@ def leraar(view: View) -> View:
             and gebruiker.email_bevestigd
             and gebruiker.rol == Gebruiker.Rol.LERAAR
         ):
+            if gebruiker.is_authenticated:  # anoniem niet: dat zijn vooral robots
+                log(Soort.TOEGANG_GEWEIGERD)
             raise Http404
         return view(request, *args, **kwargs)
 
@@ -65,5 +68,13 @@ def leraar(view: View) -> View:
 def eigen_of_404[M: Model](
     queryset: QuerySet[M], gebruiker: Any, veld: str = "gebruiker", **zoek: Any
 ) -> M:
-    """SEC-TOE-02: het object van deze gebruiker; "niet van jou" is hetzelfde als "bestaat niet"."""
-    return get_object_or_404(queryset, **{veld: gebruiker}, **zoek)
+    """SEC-TOE-02: het object van deze gebruiker; "niet van jou" is hetzelfde als "bestaat niet".
+    Bestaat het wel, maar van een ander, dan komt dat in het beveiligingslog (SEC-LOG-01)."""
+    try:
+        return get_object_or_404(queryset, **{veld: gebruiker}, **zoek)
+    except Http404:
+        if queryset.filter(**zoek).exists():
+            # `gebruiker` kan ook een e-mailadres zijn (veld="gebruiker__email"): niet loggen.
+            persoon = gebruiker if isinstance(gebruiker, Gebruiker) else None
+            log(Soort.TOEGANG_GEWEIGERD, persoon, object=queryset.model._meta.label)
+        raise

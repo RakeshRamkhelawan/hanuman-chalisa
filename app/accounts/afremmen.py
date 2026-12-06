@@ -14,6 +14,7 @@ from django.core.cache import cache
 from django.utils import timezone
 
 from accounts.models import Gebruiker
+from kern.beveiliging import Soort, log
 from meldingen.mail import zet_klaar
 
 
@@ -61,13 +62,19 @@ def wachttijd(email: str, ip: str) -> int:
     return max([0, *[round(w + 0.5) for w in wachten]])
 
 
-def fout(email: str, ip: str) -> None:
+def fout(email: str, ip: str, soort: str = Soort.INLOGGEN_MISLUKT) -> None:
+    """Telt een foute poging en zet die in het beveiligingslog, met het account als dat bestaat
+    (het e-mailadres zelf nooit, SEC-LOG-02)."""
+    persoon = Gebruiker.objects.filter(email=email).first()
+    log(soort, persoon)
     # shortcut: tellen in de databasecache is niet atomair (zoals de snelheidslimiet); bij
     # gelijktijdige pogingen kan er een wegvallen. De wachttijd vangt dat ruim op.
     for sleutel, regel in _sleutels(email, ip):
         telling = cache.get(sleutel) or {"fouten": 0}
         telling = {"fouten": telling["fouten"] + 1, "laatst": time.time()}
         cache.set(sleutel, telling, int(regel.blokkade.total_seconds()))
+        if telling["fouten"] == regel.blokkeren_vanaf:
+            log(Soort.GEBLOKKEERD, persoon, per="ip" if regel is IP else "account")
         if regel is LERAAR and telling["fouten"] == regel.blokkeren_vanaf:
             tot = timezone.localtime() + regel.blokkade
             zet_klaar(email, "leraar_geblokkeerd", tot=tot.strftime("%H:%M"))
