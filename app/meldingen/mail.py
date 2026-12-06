@@ -19,6 +19,7 @@ ONDERWERPEN = {
     "leraar_geblokkeerd": _("Leraarsaccount tijdelijk geblokkeerd"),
     "bevestigen": _("Bevestig je e-mailadres"),
     "al_aangemeld": _("Je hebt al een account"),
+    "wachtwoord_herstel": _("Een nieuw wachtwoord kiezen"),
 }
 # FR-MAIL-03: alleen deze velden mogen in een mail, nooit de tekst van een reflectie, gesprek of
 # feedback. Een nieuw veld hier is een bewuste keuze, met een test.

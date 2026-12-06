@@ -20,7 +20,12 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 
 from accounts import afremmen
-from accounts.forms import AanmeldFormulier, AdresFormulier, InlogFormulier
+from accounts.forms import (
+    AanmeldFormulier,
+    AdresFormulier,
+    InlogFormulier,
+    NieuwWachtwoordFormulier,
+)
 from accounts.models import Gebruiker, Token
 from kern.logboek import klant_ip
 from meldingen.mail import zet_klaar
@@ -115,7 +120,7 @@ def bevestig_opnieuw(request: HttpRequest) -> HttpResponse:
     status = 200
     if request.method == "POST" and formulier.is_valid():
         email = formulier.cleaned_data["email"]
-        if not afremmen.opnieuw_versturen(email, klant_ip(request)):
+        if not afremmen.per_adres("opnieuw", email, klant_ip(request)):
             formulier.add_error(None, _("Te veel aanvragen. Probeer het over een uur opnieuw."))
             status = 429
         else:
@@ -172,10 +177,63 @@ def inloggen(request: HttpRequest) -> HttpResponse:
         "formulier": formulier,
         "uitgelogd": "uitgelogd" in request.GET,
         "bevestigd": "bevestigd" in request.GET,
+        "gewijzigd": "gewijzigd" in request.GET,
         "onbevestigd": onbevestigd,
         "next": _verder(request),
     }
     return render(request, "accounts/inloggen.html", context, status=status)
+
+
+@csrf_protect
+@never_cache
+def wachtwoord_vergeten(request: HttpRequest) -> HttpResponse:
+    formulier = AdresFormulier(request.POST or None)
+    status = 200
+    if request.method == "POST" and formulier.is_valid():
+        email = formulier.cleaned_data["email"]
+        if not afremmen.per_adres("herstel", email, klant_ip(request)):
+            formulier.add_error(None, _("Te veel aanvragen. Probeer het over een uur opnieuw."))
+            status = 429
+        else:
+            if gebruiker := Gebruiker.objects.filter(email=email, geblokkeerd=False).first():
+                _stuur_herstel(request, gebruiker)
+            # Dezelfde melding, of er nu een account is of niet (FR-ACC-06).
+            return redirect("/wachtwoord/vergeten/?verstuurd")
+    context = {"formulier": formulier, "verstuurd": "verstuurd" in request.GET}
+    return render(request, "accounts/wachtwoord_vergeten.html", context, status=status)
+
+
+def _stuur_herstel(request: HttpRequest, gebruiker: Gebruiker) -> None:
+    """Een herstellink van 1 uur (FR-ACC-05); een oudere, ongebruikte link vervalt."""
+    gebruiker.tokens.filter(soort=Token.Soort.HERSTELLEN, gebruikt_op__isnull=True).delete()
+    ruw = Token.maak(gebruiker, Token.Soort.HERSTELLEN, timedelta(hours=1))
+    link = request.build_absolute_uri(reverse("wachtwoord_nieuw", args=[ruw]))
+    zet_klaar(gebruiker.email, "wachtwoord_herstel", naam=gebruiker.naam, link=link)
+
+
+@sensitive_post_parameters("wachtwoord")
+@csrf_protect
+@never_cache
+def wachtwoord_nieuw(request: HttpRequest, token: str) -> HttpResponse:
+    gevonden = Token.geldig(token, Token.Soort.HERSTELLEN)
+    if gevonden is None:
+        return render(request, "accounts/wachtwoord_nieuw.html", {"geldig": False})
+    gebruiker = gevonden.gebruiker
+    formulier = NieuwWachtwoordFormulier(gebruiker, request.POST or None)
+    if request.method == "POST" and formulier.is_valid():
+        nu = timezone.now()
+        with transaction.atomic():
+            gevonden.gebruikt_op = nu
+            gevonden.save(update_fields=["gebruikt_op", "gewijzigd"])
+            # Een ander wachtwoord laat alle sessies vervallen (get_session_auth_hash, SEC-SES-05).
+            gebruiker.set_password(formulier.cleaned_data["wachtwoord"])
+            # De link kwam aan op dit adres; daarmee is het ook bevestigd.
+            gebruiker.email_bevestigd = gebruiker.email_bevestigd or nu
+            gebruiker.save()
+        afremmen.gelukt(gebruiker.email)  # een blokkade door foute pogingen vervalt
+        return redirect("/inloggen/?gewijzigd")
+    context = {"geldig": True, "formulier": formulier}
+    return render(request, "accounts/wachtwoord_nieuw.html", context)
 
 
 @require_POST

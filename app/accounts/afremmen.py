@@ -95,6 +95,7 @@ def aanmelden(ip: str) -> bool:
     return not _telt(ip) or _per_uur(f"aanmelden:ip:{ip}")
 
 
-def opnieuw_versturen(email: str, ip: str) -> bool:
-    """Hooguit 5 bevestigingsmails per uur, per adres en per IP-adres (tegen mailbommen)."""
-    return _per_uur(f"opnieuw:email:{email}") and (not _telt(ip) or _per_uur(f"opnieuw:ip:{ip}"))
+def per_adres(soort: str, email: str, ip: str) -> bool:
+    """Hooguit 5 mails per uur, per adres en per IP-adres: een nieuwe bevestigingslink of een
+    herstellink (SEC-AUT-12, en tegen mailbommen)."""
+    return _per_uur(f"{soort}:email:{email}") and (not _telt(ip) or _per_uur(f"{soort}:ip:{ip}"))

@@ -10,6 +10,9 @@
     {% if uitgelogd %}
         <p class="melding melding--goed" role="status">{% translate "Je bent uitgelogd." %}</p>
     {% endif %}
+    {% if gewijzigd %}
+        <p class="melding melding--goed" role="status">{% translate "Je wachtwoord is gewijzigd. Log in." %}</p>
+    {% endif %}
     {% if bevestigd %}
         <p class="melding melding--goed" role="status">{% translate "Je e-mailadres is bevestigd. Log in." %}</p>
     {% endif %}
@@ -40,6 +43,9 @@
         </div>
         <button class="knop knop--primair" type="submit">{% translate "Inloggen" %}</button>
     </form>
+    <p>
+        <a href="{% url 'wachtwoord_vergeten' %}">{% translate "Wachtwoord vergeten?" %}</a>
+    </p>
     <p>
         {% translate "Nog geen account?" %} <a href="{% url 'aanmelden' %}">{% translate "Aanmelden" %}</a>
     </p>

@@ -1,5 +1,7 @@
 """Formulieren voor accounts."""
 
+from typing import Any
+
 from django import forms
 from django.contrib.auth import password_validation
 from django.utils.translation import gettext_lazy as _
@@ -87,3 +89,24 @@ class AdresFormulier(forms.Form):
 
     def clean_email(self) -> str:
         return self.cleaned_data["email"].lower()
+
+
+class NieuwWachtwoordFormulier(forms.Form):
+    wachtwoord = forms.CharField(
+        label=_("Nieuw wachtwoord"),
+        strip=False,
+        max_length=128,
+        help_text=_("Minstens 12 tekens. Een zin van een paar woorden werkt goed."),
+        widget=forms.PasswordInput(
+            attrs={"autocomplete": "new-password", "aria-describedby": "hulp_wachtwoord"}
+        ),
+    )
+
+    def __init__(self, gebruiker: Gebruiker, *args: Any, **kwargs: Any) -> None:
+        self.gebruiker = gebruiker
+        super().__init__(*args, **kwargs)
+
+    def clean_wachtwoord(self) -> str:
+        wachtwoord = self.cleaned_data["wachtwoord"]
+        password_validation.validate_password(wachtwoord, self.gebruiker)
+        return wachtwoord

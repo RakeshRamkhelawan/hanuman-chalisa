@@ -8,6 +8,8 @@ from accounts.views import (
     inloggen,
     pad,
     uitloggen,
+    wachtwoord_nieuw,
+    wachtwoord_vergeten,
 )
 from kern.views import gezond, voorbeeld
 
@@ -18,6 +20,8 @@ urlpatterns = [
     path("aanmelden/verstuurd/", aanmelden_verstuurd, name="aanmelden_verstuurd"),
     path("bevestig/opnieuw/", bevestig_opnieuw, name="bevestig_opnieuw"),
     path("bevestig/<str:token>/", bevestig, name="bevestig"),
+    path("wachtwoord/vergeten/", wachtwoord_vergeten, name="wachtwoord_vergeten"),
+    path("wachtwoord/nieuw/<str:token>/", wachtwoord_nieuw, name="wachtwoord_nieuw"),
     path("inloggen/", inloggen, name="inloggen"),
     path("uitloggen/", uitloggen, name="uitloggen"),
     path("pad/", pad, name="pad"),
