@@ -33,5 +33,6 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 - Mailwachtrij: mails worden eerst opgeslagen en elke minuut via Brevo verstuurd, met maximaal 5 pogingen; platte tekst en HTML in de huisstijl; de tekst wordt na verzenden gewist (#21).
 - Inloggen en uitloggen; sessies van 14 dagen of 2 uur voor studenten en 30 minuten / 8 uur voor de leraar; afremmen en blokkeren na foute pogingen, strenger voor de leraar, met een mail bij blokkade (#24).
 - Aanmelden met naam, e-mail, wachtwoord (minstens 12 tekens, geen veelgebruikt wachtwoord), herkomst, 16+ en toestemming; altijd dezelfde vervolgpagina, ook bij een bestaand adres; lokveld tegen bots en hooguit 5 aanmeldingen per IP-adres per uur; de bevestigingsmail gaat mee (#22).
+- E-mailbevestiging: de link in de mail werkt 24 uur en één keer, pas na een klik op de knop; een nieuwe link aanvragen (hooguit 5 keer per uur, zonder te verraden of een adres bestaat); een link bij inloggen met een onbevestigd adres (#23).
 - Oefenvragen per station met uitleg in `skill/oefenvragen/`, met een volgnummer per station; de import leest ze in (#34).
 - `manage.py exporteer_inhoud` schrijft de leerinhoud terug naar `skill/`, alleen wat in de database anders is; inrichting van het beheerscherm voor verzen, lagen, woorden en oefenvragen, nog niet open (deel van #35).

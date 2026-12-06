@@ -77,16 +77,24 @@ def gelukt(email: str) -> None:
     cache.delete(f"inloggen:email:{email}")
 
 
-AANMELDEN_PER_UUR = 5
+PER_UUR = 5  # aanmelden en opnieuw versturen (SEC-AUT-12)
 
 
-def aanmelden(ip: str) -> bool:
-    """Telt een aanmelding van dit IP-adres; False vanaf de 6e binnen het uur (FR-ACC-12)."""
-    if not _telt(ip):
-        return True
-    sleutel, nu = f"aanmelden:ip:{ip}", time.time()
+def _per_uur(sleutel: str) -> bool:
+    """Telt een poging; False vanaf de 6e binnen het uur."""
+    nu = time.time()
     tijden = [t for t in cache.get(sleutel, []) if nu - t < 3600]
-    if len(tijden) >= AANMELDEN_PER_UUR:
+    if len(tijden) >= PER_UUR:
         return False
     cache.set(sleutel, [*tijden, nu], 3600)
     return True
+
+
+def aanmelden(ip: str) -> bool:
+    """Hooguit 5 aanmeldingen per IP-adres per uur (FR-ACC-12)."""
+    return not _telt(ip) or _per_uur(f"aanmelden:ip:{ip}")
+
+
+def opnieuw_versturen(email: str, ip: str) -> bool:
+    """Hooguit 5 bevestigingsmails per uur, per adres en per IP-adres (tegen mailbommen)."""
+    return _per_uur(f"opnieuw:email:{email}") and (not _telt(ip) or _per_uur(f"opnieuw:ip:{ip}"))

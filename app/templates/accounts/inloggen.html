@@ -10,11 +10,19 @@
     {% if uitgelogd %}
         <p class="melding melding--goed" role="status">{% translate "Je bent uitgelogd." %}</p>
     {% endif %}
+    {% if bevestigd %}
+        <p class="melding melding--goed" role="status">{% translate "Je e-mailadres is bevestigd. Log in." %}</p>
+    {% endif %}
     <form class="kaart" method="post" action="{% url 'inloggen' %}" novalidate>
         {% csrf_token %}
         {% for fout in formulier.non_field_errors %}
             <p class="melding melding--fout" role="alert">{{ fout }}</p>
         {% endfor %}
+        {% if onbevestigd %}
+            <p>
+                <a href="{% url 'bevestig_opnieuw' %}">{% translate "Stuur me een nieuwe bevestigingslink" %}</a>
+            </p>
+        {% endif %}
         <input type="hidden" name="next" value="{{ next }}">
         <div class="veld">
             <label for="id_email">{{ formulier.email.label }}</label>

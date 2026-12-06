@@ -50,7 +50,7 @@ def test_aanmelden_maakt_een_onbevestigd_account_en_een_bevestigingsmail(client)
     assert timezone.now() - gebruiker.toestemming_op < timedelta(minutes=1)
     mail = Uitgaand.objects.get()
     assert (mail.aan, mail.sjabloon) == ("sita@voorbeeld.test", "bevestigen")
-    assert "http://testserver/bevestigen/" in mail.tekst
+    assert "http://testserver/bevestig/" in mail.tekst
     token = Token.objects.get(gebruiker=gebruiker, soort=Token.Soort.BEVESTIGEN)
     assert timedelta(hours=23) < token.verloopt_op - timezone.now() <= timedelta(hours=24)
     assert "Kijk in je mail" in client.get("/aanmelden/verstuurd/").content.decode()

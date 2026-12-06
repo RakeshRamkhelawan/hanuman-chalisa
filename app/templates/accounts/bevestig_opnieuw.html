@@ -1,0 +1,26 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Nieuwe bevestigingslink" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Nieuwe bevestigingslink" %}
+{% endblock kop %}
+{% block inhoud %}
+    <form class="kaart"
+          method="post"
+          action="{% url 'bevestig_opnieuw' %}"
+          novalidate>
+        {% csrf_token %}
+        {% for fout in formulier.non_field_errors %}
+            <p class="melding melding--fout" role="alert">{{ fout }}</p>
+        {% endfor %}
+        <p>{% translate "Vul het e-mailadres in waarmee je je hebt aangemeld. We sturen je een nieuwe link." %}</p>
+        <div class="veld">
+            <label for="id_email">{{ formulier.email.label }}</label>
+            {{ formulier.email }}
+            {% for fout in formulier.email.errors %}<p class="melding melding--fout">{{ fout }}</p>{% endfor %}
+        </div>
+        <button class="knop knop--primair" type="submit">{% translate "Stuur een nieuwe link" %}</button>
+    </form>
+{% endblock inhoud %}
