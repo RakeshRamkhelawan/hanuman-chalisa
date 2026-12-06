@@ -1,26 +1,17 @@
 {% load i18n %}
-{# Onderste navigatie voor studentschermen (E8 §5). Gebruik: include met actief="pad|reflecties|reciteren|account". #}
-{# shortcut: de links wijzen nog nergens heen; ze krijgen een adres zodra de schermen bestaan (stap 4–6). #}
+{# Onderste navigatie voor studentschermen (E8 §5). Gebruik: include met actief="pad|account". #}
+{# shortcut: alleen Pad en Account; Reflecties en Reciteren komen erbij zodra die schermen er zijn (stap 7). #}
 <nav class="navigatie" aria-label="{% translate 'Hoofdmenu' %}">
     <ul>
         <li>
-            <a href="#" {% if actief == "pad" %}aria-current="page"{% endif %}>
+            <a href="{% url 'pad' %}"
+               {% if actief == "pad" %}aria-current="page"{% endif %}>
                 {% include "kern/icoon.html" with naam="pad" %}
             {% translate "Pad" %}</a>
         </li>
         <li>
-            <a href="#"
-               {% if actief == "reflecties" %}aria-current="page"{% endif %}>
-                {% include "kern/icoon.html" with naam="reflectie" %}
-            {% translate "Reflecties" %}</a>
-        </li>
-        <li>
-            <a href="#" {% if actief == "reciteren" %}aria-current="page"{% endif %}>
-                {% include "kern/icoon.html" with naam="reciteren" %}
-            {% translate "Reciteren" %}</a>
-        </li>
-        <li>
-            <a href="#" {% if actief == "account" %}aria-current="page"{% endif %}>
+            <a href="{% url 'account' %}"
+               {% if actief == "account" %}aria-current="page"{% endif %}>
                 {% include "kern/icoon.html" with naam="account" %}
             {% translate "Account" %}</a>
         </li>

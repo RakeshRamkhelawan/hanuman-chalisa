@@ -1,0 +1,67 @@
+{% load i18n opmaak %}
+{# Laag-chips en de open laag. Een chip is een gewone link; met HTMX wisselt alleen dit vak (E7 §6). #}
+<div id="laagvak">
+    <nav aria-label="{% translate 'Lagen' %}">
+        <ul class="chips">
+            {% for s, label, gelezen in chips %}
+                <li>
+                    <a id="chip-{{ s }}"
+                       class="chip{% if s == soort %} chip--actief{% elif gelezen %} chip--gelezen{% endif %}"
+                       href="{% url 'vers_laag' vers.code s %}"
+                       hx-get="{% url 'vers_laag' vers.code s %}"
+                       hx-target="#laagvak"
+                       hx-swap="outerHTML"
+                       hx-push-url="true"
+                       {% if s == soort %}aria-current="true"{% endif %}>
+                        {% if gelezen and s != soort %}
+                            {% include "kern/icoon.html" with naam="vinkje" %}
+                        {% endif %}
+                        {{ label }}
+                        {% if gelezen and s != soort %}
+                            <span class="verborgen">{% translate "(gelezen)" %}</span>
+                        {% endif %}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </nav>
+    <section class="kaart laag" aria-labelledby="laag-kop">
+        <h2 id="laag-kop">{{ titel }}</h2>
+        {% if woorden %}
+            <p class="hulptekst">{% translate "Kies een woord in het vers voor de betekenis." %}</p>
+            {# djlint:off #}
+            <p class="laag__vers" lang="sa-Latn">{% for tekst, woord in stukken %}{% if woord %}<a href="#woord-{{ woord.pk }}">{{ tekst }}</a>{% else %}{{ tekst }}{% endif %}{% endfor %}</p>
+            {# djlint:on #}
+            <dl class="woorden">
+                {% for woord in woorden %}
+                    <div id="woord-{{ woord.pk }}">
+                        <dt>{{ woord.woord }}</dt>
+                        <dd>
+                            {{ woord.betekenis|nadruk }}
+                        </dd>
+                    </div>
+                {% endfor %}
+            </dl>
+        {% endif %}
+        {% if laag %}
+            {{ laag.tekst|opmaak }}
+        {% else %}
+            <p>{% translate "Deze laag is nog niet geschreven." %}</p>
+        {% endif %}
+    </section>
+    <form class="afronden"
+          method="post"
+          action="{% url 'afronden' vers.code %}">
+        {% csrf_token %}
+        <input type="hidden" name="laag" value="{{ soort }}">
+        {% if afgerond %}
+            <p class="badge badge--actief">
+                {% include "kern/icoon.html" with naam="vinkje" %}
+                {% translate "Je hebt dit vers afgerond." %}
+            </p>
+            <button class="knop knop--secundair" type="submit">{% translate "Toch nog niet afgerond" %}</button>
+        {% else %}
+            <button class="knop knop--primair" type="submit">{% translate "Vers afgerond" %}</button>
+        {% endif %}
+    </form>
+</div>

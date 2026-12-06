@@ -9,7 +9,8 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from accounts.tests.test_inloggen import WACHTWOORD, maak
 from accounts.tests.test_tweestap import code
-from inhoud.models import Oefenvraag, Vers
+from inhoud.models import Oefenvraag, Vers, Woord
+from leerpad.tests.hulp import maak_vers
 
 # Playwright draait een eigen event-loop; Django weigert dan databasewerk zonder deze vlag.
 os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
@@ -224,3 +225,50 @@ def test_mijn_account_met_foutmeldingen_zonder_csp_meldingen_en_ernstige_fouten(
     ]
     assert fouten == [] and meldingen == []
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+
+@pytest.mark.eis("SEC-HDR-02", "NFR-GBR-03", "FR-PAD-01", "FR-VRS-02", "FR-VRS-04")
+def test_pad_station_en_versscherm_zonder_csp_meldingen_en_ernstige_fouten(page, live_server):
+    meldingen: list[str] = []
+    page.on("console", lambda m: meldingen.append(m.text) if m.type == "error" else None)
+    fouten: list[str] = []
+    maak()
+    maak_vers("D1", 1, 1, "jaya hanumāna jñāna guna sāgara")
+    maak_vers("D2", 2, 1)
+    woord = Woord.objects.create(woord="Hanumāna", betekenis="met de kaak", verzen=["D1"])
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.goto(f"{live_server.url}/inloggen/", wait_until="networkidle")
+    page.fill("#id_email", "student@voorbeeld.test")
+    page.fill("#id_wachtwoord", WACHTWOORD)
+    page.click("button[type=submit]")
+    page.wait_for_url("**/pad/")
+    for adres in ("/pad/", "/pad/station/1/", "/vers/D1/"):
+        page.goto(f"{live_server.url}{adres}", wait_until="networkidle")
+        fouten.extend(
+            f"{adres} {v['id']}: {v['help']}"
+            for v in Axe().run(page).response["violations"]
+            if v["impact"] in ("serious", "critical")
+        )
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), adres
+    # Een chip wisselt met HTMX alleen het laagvak: geen nieuwe pagina, de focus blijft op de chip.
+    page.evaluate("window.zelfdePagina = true")
+    page.focus("#chip-woord")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#chip-woord[aria-current=true]")
+    assert page.url.endswith("/vers/D1/laag/woord/")
+    assert (
+        page.evaluate("window.zelfdePagina === true && document.activeElement.id") == "chip-woord"
+    )
+    page.click(f"a[href='#woord-{woord.pk}']")
+    assert page.evaluate("document.querySelector(':target').id") == f"woord-{woord.pk}"
+    fouten.extend(
+        f"woord {v['id']}: {v['help']}"
+        for v in Axe().run(page).response["violations"]
+        if v["impact"] in ("serious", "critical")
+    )
+    # E8 §6: de laag verschijnt in hooguit 200 ms, zonder beweging bij "verminderde beweging".
+    duur = "getComputedStyle(document.querySelector('.laag')).animationDuration"
+    assert page.evaluate(duur) == "0.2s"
+    page.emulate_media(reduced_motion="reduce")
+    assert page.evaluate(duur) == "0s"
+    assert fouten == [] and meldingen == []

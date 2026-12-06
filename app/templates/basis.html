@@ -11,6 +11,7 @@
         </title>
         <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
         <link rel="stylesheet" href="{% static 'css/basis.css' %}">
+        {% block scripts %}{% endblock %}
     </head>
     <body>
         <a class="overslaan" href="#inhoud">{% translate "Naar de inhoud" %}</a>

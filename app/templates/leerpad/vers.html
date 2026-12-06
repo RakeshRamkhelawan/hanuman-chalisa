@@ -1,0 +1,47 @@
+{% extends "basis.html" %}
+{% load i18n django_htmx %}
+{% block titel %}
+    {{ vers.naam }}
+{% endblock titel %}
+{% block scripts %}
+    {# Geen stijlblok van htmx zelf (CSP) en geen kopie van de pagina in localStorage. #}
+    <meta name="htmx-config"
+          content="{&quot;includeIndicatorStyles&quot;:false,&quot;historyCacheSize&quot;:0,&quot;refreshOnHistoryMiss&quot;:true}">
+    {% htmx_script %}
+{% endblock scripts %}
+{% block terug %}
+    <a class="kopbalk__terug" href="{% url 'station' vers.station %}">
+        {% include "kern/icoon.html" with naam="pijl-terug" %}
+        {% blocktranslate with n=vers.station %}Station {{ n }}{% endblocktranslate %}</a>
+{% endblock terug %}
+{% block kop %}
+    {{ vers.naam }}
+{% endblock kop %}
+{% block inhoud %}
+    <section class="kaart verskaart" aria-label="{% translate 'Vers' %}">
+        <p class="verskaart__devanagari" lang="hi">{{ vers.devanagari }}</p>
+        {% include "kern/icoon.html" with naam="lotus" klasse="verskaart__lotus" %}
+        <p class="verskaart__transliteratie" lang="sa-Latn">{{ vers.transliteratie }}</p>
+        <p>{{ vers.vertaling }}</p>
+    </section>
+    {% include "leerpad/_laagvak.html" %}
+    <nav class="versnavigatie" aria-label="{% translate 'Verzen' %}">
+        {% if vorige %}
+            <a class="knop knop--secundair"
+               href="{% url 'vers' vorige.code %}"
+               rel="prev">
+                {% include "kern/icoon.html" with naam="pijl-terug" %}
+            {{ vorige.naam }}</a>
+        {% endif %}
+        {% if volgende %}
+            <a class="knop knop--secundair"
+               href="{% url 'vers' volgende.code %}"
+               rel="next">{{ volgende.naam }}
+                {% include "kern/icoon.html" with naam="pijl-verder" %}
+            </a>
+        {% endif %}
+    </nav>
+{% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="pad" %}
+{% endblock navigatie %}

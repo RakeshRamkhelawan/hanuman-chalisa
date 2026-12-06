@@ -1,0 +1,79 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Mijn pad" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Mijn pad" %}
+{% endblock kop %}
+{% block ondertitel %}
+    <p class="kopbalk__ondertitel">
+        {% blocktranslate with naam=request.user.naam %}Welkom, {{ naam }}.{% endblocktranslate %}
+    </p>
+{% endblock ondertitel %}
+{% block inhoud %}
+    {% if herinnering %}
+        <div class="tipvlak" role="status">
+            <p>
+                {% translate "Tweestapsverificatie staat uit. Zet het aan, dan komt niemand met alleen je wachtwoord in het leraarsaccount." %}
+                <a href="{% url 'tweestap' %}">{% translate "Tweestapsverificatie aanzetten" %}</a>
+            </p>
+        </div>
+    {% endif %}
+    {% if verder %}
+        <div class="tegels">
+            <a class="tegel tegel--verder" href="{% url 'vers' verder.code %}">
+                <span class="tegel__label">{% translate "Verder waar je was" %}</span>
+                <span class="tegel__vers">{{ verder.naam }}</span>
+            </a>
+            <a class="tegel" href="{% url 'vers' van_de_dag.code %}">
+                <span class="tegel__label">{% translate "Vers van de dag" %}</span>
+                <span class="tegel__vers">{{ van_de_dag.naam }}</span>
+                <span class="tegel__tekst">{{ van_de_dag.vertaling|truncatewords:8 }}</span>
+            </a>
+        </div>
+    {% endif %}
+    <h2>{% translate "Stations" %}</h2>
+    <ol class="stations">
+        {% for s in stations %}
+            <li>
+                <a class="station{% if s.afgerond %} station--afgerond{% elif s.huidig %} station--huidig{% endif %}"
+                   href="{% url 'station' s.nummer %}">
+                    <span class="station__cirkel">
+                        {% if s.afgerond %}
+                            {% include "kern/icoon.html" with naam="vinkje" %}
+                        {% else %}
+                            {{ s.nummer }}
+                        {% endif %}
+                    </span>
+                    <span class="station__tekst">
+                        <span class="station__titel">
+                            {% blocktranslate with n=s.nummer %}Station {{ n }}{% endblocktranslate %}
+                            {% if s.huidig and not s.afgerond %}
+                                <span class="station__nu">· {% translate "hier ben je" %}</span>
+                            {% endif %}
+                        </span>
+                        <span class="station__thema">{{ s.thema }}</span>
+                        <span class="hulptekst">
+                            {% blocktranslate with klaar=s.klaar totaal=s.totaal %}{{ klaar }} van {{ totaal }} verzen afgerond{% endblocktranslate %}
+                        </span>
+                        {% if s.huidig and not s.afgerond %}
+                            <progress class="voortgang"
+                                      max="{{ s.totaal }}"
+                                      value="{{ s.klaar }}"
+                                      aria-hidden="true">
+                            </progress>
+                        {% endif %}
+                    </span>
+                </a>
+            </li>
+        {% endfor %}
+    </ol>
+    <form method="post" action="{% url 'uitloggen' %}">
+        {% csrf_token %}
+        <button class="knop knop--secundair" type="submit">{% translate "Uitloggen" %}</button>
+    </form>
+{% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="pad" %}
+{% endblock navigatie %}

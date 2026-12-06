@@ -10,7 +10,6 @@ from accounts.views import (
     email_bevestig,
     inloggen,
     inloggen_code,
-    pad,
     tweestap,
     tweestap_uit,
     uitloggen,
@@ -19,6 +18,7 @@ from accounts.views import (
 )
 from kern.beheer import beheer
 from kern.views import gezond, privacy, toegankelijkheid, voorbeeld, voorwaarden, welkom
+from leerpad.views import afronden, pad, station, vers
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path("", welkom, name="welkom"),
@@ -37,6 +37,10 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("inloggen/code/", inloggen_code, name="inloggen_code"),
     path("uitloggen/", uitloggen, name="uitloggen"),
     path("pad/", pad, name="pad"),
+    path("pad/station/<int:nummer>/", station, name="station"),
+    path("vers/<str:code>/", vers, name="vers"),
+    path("vers/<str:code>/laag/<str:soort>/", vers, name="vers_laag"),
+    path("vers/<str:code>/afgerond/", afronden, name="afronden"),
     path("account/", account, name="account"),
     path("account/email/<str:token>/", email_bevestig, name="email_bevestig"),
     path("account/tweestap/", tweestap, name="tweestap"),
