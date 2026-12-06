@@ -6,7 +6,8 @@ import pytest
 
 
 class Klok:
-    """Vervangt time.time, zodat een test wachttijden kan overslaan."""
+    """Vervangt time.time, zodat een test wachttijden kan overslaan. Let op: code die
+    `from time import time` doet (zoals django_otp.oath) ziet deze klok niet."""
 
     def __init__(self) -> None:
         self.nu = time.time()

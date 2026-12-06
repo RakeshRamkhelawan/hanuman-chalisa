@@ -42,6 +42,10 @@ exclude = ["/migrations/", "/tests/"]
 module = ["config.settings.*"]
 disallow_untyped_defs = false
 
+[[tool.mypy.overrides]]
+module = ["django_otp.*", "qrcode.*"]  # zonder typen; geen extra stub-pakket voor twee aanroepen
+ignore_missing_imports = true
+
 [tool.django-stubs]
 django_settings_module = "config.settings.dev"
 

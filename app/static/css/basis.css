@@ -231,6 +231,11 @@ a:hover { color: var(--kleur-indigo-hover); }
 }
 .tipvlak p { margin: 0; }
 
+/* Tweestapsverificatie: QR-code donker op licht, met scherpe randen, zodat elke camera hem leest */
+.qr { display: block; width: 220px; max-width: 100%; height: auto; margin-bottom: var(--ruimte-4); background: var(--kleur-kaart); fill: var(--kleur-tekst); shape-rendering: crispEdges; }
+.sleutel code { font-size: 18px; overflow-wrap: anywhere; letter-spacing: 0.05em; }
+.herstelcodes { columns: 12em; padding-left: var(--ruimte-5); margin-bottom: var(--ruimte-5); font-family: monospace; font-size: 18px; }
+
 /* Badges */
 .badges { display: flex; flex-wrap: wrap; gap: var(--ruimte-2); }
 .badge {

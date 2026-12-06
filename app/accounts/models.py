@@ -123,3 +123,40 @@ class Token(Tijdstempels):
             gebruikt_op__isnull=True,
             verloopt_op__gt=timezone.now(),
         ).first()
+
+
+class Herstelcode(Tijdstempels):
+    """Eenmalige code voor als de authenticator-app er niet is; alleen de hash (SEC-AUT-04).
+    Niet django-otp's otp_static: dat bewaart de codes leesbaar."""
+
+    AANTAL = 10
+
+    gebruiker = models.ForeignKey(Gebruiker, on_delete=models.CASCADE, related_name="herstelcodes")
+    code_hash = models.CharField(max_length=64)
+    gebruikt_op = models.DateTimeField(null=True, blank=True)
+
+    @staticmethod
+    def _schoon(code: str) -> str:
+        return code.replace("-", "").replace(" ", "").lower()
+
+    @classmethod
+    def maak(cls, gebruiker: Gebruiker) -> list[str]:
+        """Vervangt alle codes van de gebruiker; geeft de nieuwe, die nergens bewaard worden."""
+        cls.objects.filter(gebruiker=gebruiker).delete()
+        # 64 bits per code: ook met alleen de hash uit de database niet terug te rekenen.
+        codes = [secrets.token_hex(8) for _ in range(cls.AANTAL)]
+        Herstelcode.objects.bulk_create(
+            [Herstelcode(gebruiker=gebruiker, code_hash=_hash(c)) for c in codes]
+        )
+        return ["-".join(c[i : i + 4] for i in range(0, 16, 4)) for c in codes]
+
+    @classmethod
+    def gebruik(cls, gebruiker: Gebruiker, code: str) -> bool:
+        """True als de code klopt en nog niet gebruikt was; daarna werkt hij niet meer."""
+        nu = timezone.now()
+        return (
+            cls.objects.filter(
+                gebruiker=gebruiker, code_hash=_hash(cls._schoon(code)), gebruikt_op__isnull=True
+            ).update(gebruikt_op=nu, gewijzigd=nu)
+            == 1
+        )
