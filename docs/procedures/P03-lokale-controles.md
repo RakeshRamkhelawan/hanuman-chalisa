@@ -24,6 +24,8 @@ Eén commando in de hoofdmap van de repository, dat in deze volgorde draait en s
 
 De normen zelf staan in `docs/eisen/E5-codekwaliteit.md`. Daarnaast maakt `make eisen` het dekkingsoverzicht (E6).
 
+Op geheimen wordt alleen lokaal gescand, met Gitleaks: bij elke commit (hook in `.githooks/pre-commit`) en in `make check`. Op GitHub draait geen scanner; de GitGuardian-app is op 6 december 2026 door Loes van de repository gehaald (#24).
+
 De exacte commando's staan in de `Makefile` (#10); de instellingen van de hulpmiddelen in `pyproject.toml` en `.gitleaks.toml`. Versies van de hulpmiddelen staan vast in `requirements-dev.txt`. De browsertests (marker `browser`) tellen niet mee in de dekking; ze draaien in Chromium, dat je eenmalig installeert met `.venv\Scripts\python -m playwright install chromium`. De 100%-dekking voor rechtenlogica geldt zodra `kern.rechten` bestaat (stap 4).
 
 ## Regels
