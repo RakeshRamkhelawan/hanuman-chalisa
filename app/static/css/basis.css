@@ -298,6 +298,42 @@ a:hover { color: var(--kleur-indigo-hover); }
 .verzenlijst li:last-child { border-bottom: 0; }
 .verzenlijst a { display: inline-flex; align-items: center; min-height: var(--aanraakdoel); font-weight: 600; }
 
+/* Oefenen (FR-OEF-01 t/m 03): keuzes als hele vlakken om op te tikken, scores als tegels */
+.oefenvraag fieldset { border: 0; margin: 0 0 var(--ruimte-5); padding: 0; min-width: 0; }
+.oefenvraag legend { padding: 0; margin-bottom: var(--ruimte-4); }
+.oefenvraag__vraag { display: block; font-weight: 600; font-size: 19px; }
+.keuzes { display: grid; gap: var(--ruimte-2); }
+.keuze { display: flex; align-items: center; gap: var(--ruimte-3); min-height: var(--aanraakdoel); padding: var(--ruimte-2) var(--ruimte-3); border: 1px solid var(--kleur-invoerrand); border-radius: var(--afronding-invoer); cursor: pointer; }
+.keuze input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--kleur-indigo); }
+.keuze:has(input:checked) { border-color: var(--kleur-indigo); background: var(--kleur-nieuw-vlak); }
+.uitleg-kop { display: flex; align-items: center; gap: var(--ruimte-2); }
+.uitleg-kop--goed { color: var(--kleur-goed-tekst); }
+.uitleg-kop--fout { color: var(--kleur-fout); }
+.antwoorden { margin: 0 0 var(--ruimte-4); }
+.antwoorden div { margin-bottom: var(--ruimte-2); }
+.antwoorden dt { font-weight: 600; }
+.antwoorden dd { margin: 0; }
+.scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--ruimte-3); margin: 0 0 var(--ruimte-5); }
+.scores div { padding: var(--ruimte-3) var(--ruimte-4); border-radius: var(--afronding-invoer); background: var(--kleur-goud-zacht); }
+.scores dt { font-size: 15px; font-weight: 600; }
+.scores dd { margin: 0; font-family: var(--letter-kop); font-size: 25px; font-weight: 700; }
+
+/* Woordenlijst en leerkaarten (FR-WRD-01/02) */
+.zoeken { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ruimte-3); margin-bottom: var(--ruimte-4); }
+.zoeken .veld { flex: 1 1 14rem; margin: 0; }
+.woordenlijst div { padding: var(--ruimte-3) 0; border-bottom: 1px solid var(--kleur-scheiding); }
+.woordenlijst div:first-child { padding-top: 0; }
+.woordenlijst div:last-child { padding-bottom: 0; border-bottom: 0; }
+.woordenlijst dt { font-weight: 600; }
+.woordenlijst dt [lang="sa-Latn"] { font-style: italic; }
+.woordenlijst dd { margin: 0; }
+.leerkaart { text-align: center; }
+.leerkaart__woord { font-size: 34px; font-style: italic; }
+.leerkaart details { margin: var(--ruimte-4) 0 var(--ruimte-5); }
+.leerkaart summary { display: flex; align-items: center; justify-content: center; min-height: var(--aanraakdoel); font-weight: 600; color: var(--kleur-indigo); cursor: pointer; }
+.leerkaart details p { margin: var(--ruimte-2) 0 0; }
+.leerkaart .knoppen { justify-content: center; }
+
 /* Tipvlak */
 .tipvlak {
   display: flex;

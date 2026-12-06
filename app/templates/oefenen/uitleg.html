@@ -1,0 +1,42 @@
+{% extends "oefenen/_basis.html" %}
+{% load i18n opmaak %}
+{% block inhoud %}
+    <section class="kaart" aria-labelledby="uitleg-kop">
+        {% if resultaat.goed %}
+            <h2 id="uitleg-kop" class="uitleg-kop uitleg-kop--goed">
+                {% include "kern/icoon.html" with naam="vinkje" %}
+                {% translate "Goed" %}
+            </h2>
+        {% else %}
+            <h2 id="uitleg-kop" class="uitleg-kop uitleg-kop--fout">
+                {% include "kern/icoon.html" with naam="info" %}
+                {% translate "Niet goed" %}
+            </h2>
+        {% endif %}
+        <p class="oefenvraag__vraag">{{ vraag.vraag|nadruk }}</p>
+        <dl class="antwoorden">
+            <div>
+                <dt>{% translate "Jouw antwoord" %}</dt>
+                <dd>
+                    {{ gekozen|nadruk }}
+                </dd>
+            </div>
+            {% if not resultaat.goed %}
+                <div>
+                    <dt>{% translate "Het goede antwoord" %}</dt>
+                    <dd>
+                        {{ juist|nadruk }}
+                    </dd>
+                </div>
+            {% endif %}
+        </dl>
+        {{ vraag.uitleg|opmaak }}
+        <a class="knop knop--primair" href="{% url 'oefenen' nummer %}">
+            {% if klaar %}
+                {% translate "Bekijk je score" %}
+            {% else %}
+                {% translate "Volgende vraag" %}
+            {% endif %}
+        </a>
+    </section>
+{% endblock inhoud %}
