@@ -66,6 +66,7 @@ class Vers(UitDeSkill):
         if self.code == "SD":
             return gettext("Slotdoha")
         if self.code.startswith("D"):
+            # pylint: disable-next=unsubscriptable-object  # een CharField is tekst
             return gettext("Doha %(n)s") % {"n": self.code[1:]}
         return gettext("Vers %(n)s") % {"n": self.code}
 

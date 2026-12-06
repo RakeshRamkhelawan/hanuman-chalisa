@@ -125,7 +125,8 @@ Alle tabellen: `id` (automatisch), `aangemaakt` en `gewijzigd` (tijdstempel, UTC
 | --- | --- | --- |
 | `email` | e-mail, uniek, max. 254 | Kleine letters opgeslagen |
 | `naam` | tekst, max. 80 | Verplicht |
-| `rol` | keuze: student, leraar | Standaard student; alleen via beheercommando op de server te wijzigen (FR-ACC-10) |
+| `rol` | keuze: student, leraar, beheerder | Standaard student; alleen via beheercommando op de server te wijzigen (FR-ACC-10, ADR 0035) |
+| `begeleider` | → Gebruiker met rol leraar of beheerder, leeg = de beheerder (SET_NULL) | Alleen bij studenten; alleen de beheerder wijzigt het (FR-LER-07) |
 | `email_bevestigd` | datum/tijd, leeg = nee | — |
 | `herkomst` | keuze: sociale media, tempel of satsang, via een bekende, zoekmachine, anders | Verplicht |
 | `leeftijd_bevestigd` | ja/nee | Moet ja zijn |
@@ -159,7 +160,7 @@ Alle vier de inhoudstabellen hebben ook `bron_hash`: de inhoud zoals de laatste 
 
 **gids.Gesprek**: gebruiker (CASCADE), vers. **gids.Bericht**: gesprek (CASCADE), rol (student/gids), tekst, tokens_in, tokens_uit, model, geweigerd (leeg of categorie). **gids.Dagteller**: gebruiker (CASCADE, leeg = totaal), datum, aantal; uniek per gebruiker + datum. **gids.Schorsing**: gebruiker (CASCADE), tot, aantal_geweigerd, categorieën (alleen soorten, geen tekst).
 
-**begeleiding.Opdracht**: student (CASCADE), vers of station, toelichting, streefdatum, afgerond_op, gelezen_op. **begeleiding.Reactie**: reflectie (CASCADE) of opdracht (CASCADE), tekst, gelezen_op. **begeleiding.Notitie**: student (CASCADE), tekst.
+**begeleiding.Opdracht**: student (CASCADE), vers of station, toelichting, streefdatum, afgerond_op, gelezen_op. **begeleiding.Reactie**: reflectie (CASCADE) of opdracht (CASCADE), tekst, gelezen_op. **begeleiding.Notitie**: student (CASCADE), schrijver (→ Gebruiker, SET_NULL), tekst.
 
 **kennis.Document**: `pad` (uniek, relatief aan `kennis/`), titel, bron, auteur_traditie, soort, licentie (keuze uit FR-KEN-08), status (concept/goedgekeurd/ingetrokken), goedgekeurd_door, goedgekeurd_op, inhoud_hash, geimporteerd_op. **kennis.Blok**: document (CASCADE), volgnummer, tekst, tokens, `embedding` vector(1024) met HNSW-index (cosine). **kennis.Koppeling**: blok (CASCADE), soort (vers/persoon/episode/thema), waarde; index op (soort, waarde).
 
@@ -195,12 +196,13 @@ Indexen op alle verwijzingen en op (gebruiker, vers) waar opgevraagd. Database-b
 | `/berichten/` | Opdrachten en reacties | student | — |
 | `/feedback/` | Feedback geven | student, POST | deel |
 | `/account/…` | Gegevens, wachtwoord, e-mail, tweestapsverificatie, gids-toestemming, downloaden, verwijderen | eigenaar; wijzigingen met wachtwoord | — |
-| `/leraar/` | Overzicht | leraar | — |
+| `/leraar/` | Overzicht (leraar: eigen studenten; beheerder: alle) | leraar | — |
 | `/leraar/student/<id>/` | Student-detail | leraar | — |
 | `/leraar/student/<id>/opdracht/`, `/notitie/` | Opdracht, notitie | leraar, POST | deel |
 | `/leraar/reflectie/<id>/reactie/` | Reageren op gedeelde reflectie | leraar | deel |
 | `/leraar/feedback/`, `/leraar/aanmeldingen/` | Feedback, aanmeldingen, blokkeren | leraar | deel |
-| `/<BEHEER_PAD>/` | Django-beheer (inhoud) | leraar + wachtwoordbevestiging | — |
+| `/leraar/student/<id>/begeleider/` | Student koppelen of verplaatsen | beheerder, POST | — |
+| `/<BEHEER_PAD>/` | Django-beheer (inhoud) | beheerder + wachtwoordbevestiging | — |
 | `/privacy/`, `/voorwaarden/`, `/toegankelijkheid/` | Openbare teksten | iedereen | — |
 | `/gezond` | Gezondheidscheck | iedereen | — |
 
@@ -216,8 +218,9 @@ Indexen op alle verwijzingen en op (gebruiker, vers) waar opgevraagd. Database-b
 | `wachtwoord_herstel` | Student | Link (1 u) |
 | `email_wijzigen` | Nieuw adres; melding aan oud adres | Link / melding |
 | `reactie_leraar`, `nieuwe_opdracht` | Student | "Je hebt een reactie/opdracht" + link |
-| `reflectie_gedeeld`, `nieuwe_feedback` | Loes | Naam student + link |
-| `nieuw_apparaat` | Loes | Tijd en soort browser/apparaat, link om wachtwoord te wijzigen (geen locatiebepaling) |
+| `reflectie_gedeeld` | Eigen leraar (geen leraar: beheerder) | Naam student + link |
+| `nieuwe_feedback` | Eigen leraar en beheerder | Naam student + link |
+| `nieuw_apparaat` | Leraar of beheerder zelf | Tijd en soort browser/apparaat, link om wachtwoord te wijzigen (geen locatiebepaling) |
 | `inactief_waarschuwing` | Student | Na 12 maanden; nog 1 maand |
 | `account_verwijderd` | Student | Bevestiging |
 | `gids_signalering` | Loes | Account (naam), soort(en) en aantal geweigerde vragen, schorsing tot; nooit de vraagtekst (FR-GDS-14) |
