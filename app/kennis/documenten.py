@@ -3,6 +3,7 @@
 import hashlib
 import math
 import re
+import time
 from datetime import date
 from pathlib import Path
 
@@ -86,11 +87,15 @@ def embed(teksten: list[str]) -> list[list[float]]:
     """Vectoren van Mistral Embed. Alleen documenttekst gaat naar Mistral (SEC-KEN-04)."""
     if not settings.MISTRAL_API_KEY:
         raise ValueError("MISTRAL_API_KEY ontbreekt in .env (P08)")
-    antwoord = httpx.post(
-        f"{settings.MISTRAL_BASE_URL}/embeddings",
-        headers={"Authorization": f"Bearer {settings.MISTRAL_API_KEY}"},
-        json={"model": settings.EMBED_MODEL, "input": teksten},
-        timeout=60,
-    )
+    for wacht in [1, 2, 4, 0]:  # bij 429 (te veel aanvragen) even wachten en opnieuw
+        antwoord = httpx.post(
+            f"{settings.MISTRAL_BASE_URL}/embeddings",
+            headers={"Authorization": f"Bearer {settings.MISTRAL_API_KEY}"},
+            json={"model": settings.EMBED_MODEL, "input": teksten},
+            timeout=60,
+        )
+        if antwoord.status_code != httpx.codes.TOO_MANY_REQUESTS or not wacht:
+            break
+        time.sleep(wacht)
     antwoord.raise_for_status()
     return [d["embedding"] for d in sorted(antwoord.json()["data"], key=lambda d: d["index"])]
