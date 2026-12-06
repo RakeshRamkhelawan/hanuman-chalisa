@@ -13,6 +13,10 @@
     {% if gewijzigd %}
         <p class="melding melding--goed" role="status">{% translate "Je wachtwoord is gewijzigd. Log in." %}</p>
     {% endif %}
+    {% if verlopen %}
+        <p class="melding melding--fout"
+           role="alert">{% translate "Het invullen van de code duurde te lang. Log opnieuw in." %}</p>
+    {% endif %}
     {% if bevestigd %}
         <p class="melding melding--goed" role="status">{% translate "Je e-mailadres is bevestigd. Log in." %}</p>
     {% endif %}
