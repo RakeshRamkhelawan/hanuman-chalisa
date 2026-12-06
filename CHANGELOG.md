@@ -30,5 +30,6 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 - Leerinhoud in de database: verzen, lagen, woorden en oefenvragen; `manage.py importeer_inhoud` leest `skill/` in, herhaalbaar en zonder aanpassingen van Loes te overschrijven (#32).
 - Kennisbank in de database: documenten, blokken met een vector en koppelingen aan verzen, personen en thema's; `manage.py importeer_kennis` leest `kennis/` in, alleen goedgekeurde documenten met een toegestane licentie krijgen blokken (#59).
 - De referentiebestanden van de skill zijn de eerste kennis van de gids, per vers geknipt en gekoppeld, zodat zoeken op een vers de juiste stukken geeft; aanwijzingen aan de AI blijven erbuiten (#60).
+- Mailwachtrij: mails worden eerst opgeslagen en elke minuut via Brevo verstuurd, met maximaal 5 pogingen; platte tekst en HTML in de huisstijl; de tekst wordt na verzenden gewist (#21).
 - Oefenvragen per station met uitleg in `skill/oefenvragen/`, met een volgnummer per station; de import leest ze in (#34).
 - `manage.py exporteer_inhoud` schrijft de leerinhoud terug naar `skill/`, alleen wat in de database anders is; inrichting van het beheerscherm voor verzen, lagen, woorden en oefenvragen, nog niet open (deel van #35).

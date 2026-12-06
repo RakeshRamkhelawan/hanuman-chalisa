@@ -116,6 +116,16 @@ TESTOMGEVING_WACHTWOORD = os.environ.get("TESTOMGEVING_WACHTWOORD", "")
 # NFR-BES-05: "1" = elke pagina toont de onderhoudsmelding (P10); /gezond blijft werken.
 ONDERHOUDSMODUS = os.environ.get("ONDERHOUDSMODUS", "0") == "1"
 
+# E-mail via Brevo (E7 §7, P09); de login en sleutel staan alleen in .env (P08). Versturen gaat
+# altijd via de wachtrij (meldingen.mail, manage.py verstuur_mail).
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT") or 587)
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
+EMAIL_TIMEOUT = 30
+DEFAULT_FROM_EMAIL = f"Hanuman Chalisa <{os.environ.get('EMAIL_FROM') or 'info@hanumanchalisa.nl'}>"
+
 # Mistral (ADR 0016, 0027); de sleutel staat alleen in .env (P08). Het EU-endpoint wordt in stap 8
 # vastgesteld; tot dan de standaard-API.
 MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY", "")

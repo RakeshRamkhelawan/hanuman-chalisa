@@ -1,0 +1,4 @@
+{% load i18n %}{% autoescape off %}{% block inhoud %}{% endblock %}
+
+--
+{% translate "Je krijgt deze mail van hanumanchalisa.nl." %}{% endautoescape %}

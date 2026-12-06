@@ -1,0 +1,8 @@
+{% extends "mail/basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Proefmail" %}
+{% endblock titel %}
+{% block inhoud %}
+    <p>{% translate "Dit is een proefmail van de app, om te zien of de mail aankomt. Je hoeft niets te doen." %}</p>
+{% endblock inhoud %}

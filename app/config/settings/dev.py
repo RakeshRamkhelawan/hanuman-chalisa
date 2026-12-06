@@ -13,3 +13,5 @@ DATABASES = {
         os.environ.get("DATABASE_URL", "postgres://hanuman:hanuman@127.0.0.1:5432/hanuman")
     )
 }
+# Mail lokaal naar de console; pytest vangt mail zelf op.
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"

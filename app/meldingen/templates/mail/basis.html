@@ -1,0 +1,26 @@
+{% load i18n %}
+<!DOCTYPE html>
+{# Mail, geen webpagina: de CSP geldt hier niet, dus de stijl staat in de mail zelf (E7 §7). Kleuren uit tokens.css via meldingen.mail.kleuren (STD-12). #}
+<html lang="nl">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>
+            {% block titel %}{% endblock %}
+        </title>
+        <style>
+            body { margin: 0; padding: 24px 12px; background: {{ kleur.creme }}; color: {{ kleur.tekst }}; font-family: Georgia, serif; font-size: 17px; line-height: 1.6; }
+            .kaart { max-width: 560px; margin: 0 auto; padding: 24px; background: {{ kleur.kaart }}; border: 1px solid {{ kleur.rand }}; border-top: 4px solid {{ kleur.saffraan_diep }}; }
+            .kop { margin: 0 0 16px; color: {{ kleur.saffraan_diep }}; font-size: 22px; }
+            a { color: {{ kleur.indigo }}; }
+            .voet { margin: 24px 0 0; padding-top: 12px; border-top: 1px solid {{ kleur.scheiding }}; color: {{ kleur.tekst_zacht }}; font-size: 14px; }
+        </style>
+    </head>
+    <body>
+        <div class="kaart">
+            <p class="kop">{% translate "Hanuman Chalisa" %}</p>
+            {% block inhoud %}{% endblock %}
+            <p class="voet">{% translate "Je krijgt deze mail van hanumanchalisa.nl." %}</p>
+        </div>
+    </body>
+</html>

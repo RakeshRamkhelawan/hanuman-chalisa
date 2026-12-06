@@ -1,0 +1,9 @@
+# Elke minuut (E7 §7). Een run die nog loopt, wordt niet dubbel gestart.
+[Unit]
+Description=Mailwachtrij hanumanchalisa elke minuut (%i)
+
+[Timer]
+OnCalendar=minutely
+
+[Install]
+WantedBy=timers.target

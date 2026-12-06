@@ -1,0 +1,1 @@
+{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% translate "Dit is een proefmail van de app, om te zien of de mail aankomt. Je hoeft niets te doen." %}{% endblock %}

@@ -99,6 +99,19 @@ Gecontroleerd op 5 december 2026: logregels zijn JSON, zonder token, e-mailadres
 
 **Bevinding:** bezoekers via IPv6 komen bij de app binnen met een adres uit het Docker-netwerk (172.18.x), via IPv4 met hun echte adres. Waarschijnlijk vertaalt Docker IPv6 naar IPv4 voor de gedeelde Caddy. Gevolg: alle IPv6-bezoekers delen één snelheidslimiet (#13), en het logboek ziet hun adres niet. Een oplossing raakt de gedeelde Caddy of Docker van Kindstem; dat beslist Loes.
 
+## Mail versturen (#21, E7 §7, ADR 0033)
+
+Mails gaan via de wachtrij (`meldingen.Uitgaand`). De timer `hanuman-mail@<omgeving>.timer` start elke minuut `docker compose exec -T app python manage.py verstuur_mail`. Mislukt een mail, dan volgen nieuwe pogingen na 1, 5, 30 en 120 minuten. Na 5 pogingen schrijft de taak een ERROR in het logboek; die meldt de bewaking. Tekst en HTML worden gewist na verzenden of opgeven, en de hele regel na 30 dagen. Een run met werk schrijft één regel `taak verstuur_mail klaar …`; een run zonder werk schrijft niets.
+
+Installeren (bestanden uit `deploy/systemd/`):
+
+```bash
+sudo install -m 644 deploy/systemd/hanuman-mail@.service deploy/systemd/hanuman-mail@.timer /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now hanuman-mail@<omgeving>.timer
+```
+
+Controleren: `systemctl list-timers 'hanuman-mail@*'` en `journalctl -u hanuman-mail@<omgeving> -n 5`.
+
 ## Rol toekennen (#20, FR-ACC-10)
 
 De leraarsrol kan alleen hier, nooit via de app:
