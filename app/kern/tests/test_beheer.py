@@ -1,5 +1,6 @@
 """Het beheerscherm op BEHEER_PAD (SEC-TOE-04, FR-INH-02)."""
 
+import shutil
 import time
 
 import pytest
@@ -7,6 +8,8 @@ import pytest
 from accounts.tests.conftest import Klok
 from accounts.tests.test_inloggen import FOUT, WACHTWOORD, inloggen, maak
 from inhoud.models import Oefenvraag, Vers, Woord
+from inhoud.skill import SKILL
+from inhoud.tests.test_export import opdracht
 
 pytestmark = pytest.mark.django_db
 LERAAR = "loes@voorbeeld.test"
@@ -114,6 +117,46 @@ def test_vers_woord_en_oefenvraag_bewerken_in_het_beheerscherm(leraar, beheer_pa
     assert antwoord.status_code == 302
     woord.refresh_from_db()
     assert woord.betekenis == "wie het donker verdrijft"
+
+
+@pytest.mark.eis("FR-INH-02", "FR-INH-03")
+def test_vers_en_laag_bewerkt_in_het_beheerscherm_gaan_mee_in_de_export(
+    leraar, beheer_pad, tmp_path
+):
+    """Het testscenario van Loes zonder de verspagina (#37): een vertaling en een laag aanpassen
+    via het formulier zelf, opslaan, en de export schrijft het terug naar de skill."""
+    kopie = shutil.copytree(SKILL, tmp_path / "skill")
+    opdracht("importeer_inhoud", "--map", str(kopie))
+    vers = Vers.objects.get(code="1")
+    lagen = list(vers.lagen.order_by("id"))
+    gegevens = {
+        "devanagari": vers.devanagari,
+        "transliteratie": vers.transliteratie,
+        "vertaling": "Een vertaling uit het beheerscherm.",
+        "lagen-TOTAL_FORMS": len(lagen),
+        "lagen-INITIAL_FORMS": len(lagen),
+        "lagen-MIN_NUM_FORMS": 0,
+        "lagen-MAX_NUM_FORMS": 1000,
+    }
+    for n, laag in enumerate(lagen):
+        tekst = "Een verhaal uit het beheerscherm." if laag.soort == "verhaal" else laag.tekst
+        gegevens |= {
+            f"lagen-{n}-id": laag.pk,
+            f"lagen-{n}-vers": vers.pk,
+            f"lagen-{n}-tekst": tekst,
+            f"lagen-{n}-bronnen": laag.bronnen,
+        }
+    bevestig(leraar, beheer_pad)
+    antwoord = leraar.post(f"{beheer_pad}inhoud/vers/{vers.pk}/change/", gegevens)
+    assert antwoord.status_code == 302, antwoord.content.decode()[:2000]
+    vers.refresh_from_db()
+    assert vers.vertaling == "Een vertaling uit het beheerscherm."
+    assert vers.lagen.get(soort="verhaal").tekst == "Een verhaal uit het beheerscherm."
+
+    assert "Geen verschil" not in opdracht("exporteer_inhoud", "--map", str(kopie))
+    tekst = "\n".join(p.read_text(encoding="utf-8") for p in kopie.rglob("*.md"))
+    assert "Een vertaling uit het beheerscherm." in tekst
+    assert "Een verhaal uit het beheerscherm." in tekst
 
 
 @pytest.mark.eis("SEC-TOE-04")
