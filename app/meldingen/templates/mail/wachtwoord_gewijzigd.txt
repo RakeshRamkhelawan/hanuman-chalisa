@@ -1,0 +1,7 @@
+{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% blocktranslate %}Dag {{ naam }}, het wachtwoord van je account is zojuist gewijzigd.{% endblocktranslate %}
+
+{% translate "Was jij dit? Dan hoef je niets te doen." %}
+
+{% translate "Was jij dit niet? Kies dan meteen een nieuw wachtwoord:" %}
+
+{{ link }}{% endblock %}

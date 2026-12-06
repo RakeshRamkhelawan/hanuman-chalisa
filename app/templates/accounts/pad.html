@@ -18,7 +18,7 @@
     <section class="kaart">
         <p>{% blocktranslate with naam=request.user.naam %}Welkom, {{ naam }}. Je pad door de Hanuman Chalisa komt hier.{% endblocktranslate %}</p>
         <p>
-            <a href="{% url 'tweestap' %}">{% translate "Tweestapsverificatie" %}</a>
+            <a href="{% url 'account' %}">{% translate "Mijn account" %}</a>
         </p>
         <form method="post" action="{% url 'uitloggen' %}">
             {% csrf_token %}

@@ -4,8 +4,10 @@ from django.urls import URLPattern, URLResolver, path
 from accounts.views import (
     aanmelden,
     aanmelden_verstuurd,
+    account,
     bevestig,
     bevestig_opnieuw,
+    email_bevestig,
     inloggen,
     inloggen_code,
     pad,
@@ -35,6 +37,8 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("inloggen/code/", inloggen_code, name="inloggen_code"),
     path("uitloggen/", uitloggen, name="uitloggen"),
     path("pad/", pad, name="pad"),
+    path("account/", account, name="account"),
+    path("account/email/<str:token>/", email_bevestig, name="email_bevestig"),
     path("account/tweestap/", tweestap, name="tweestap"),
     path("account/tweestap/uit/", tweestap_uit, name="tweestap_uit"),
 ]

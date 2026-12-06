@@ -1,0 +1,7 @@
+{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% blocktranslate %}Dag {{ naam }}, er is gevraagd om het e-mailadres van je account te wijzigen. Het nieuwe adres kreeg een link; pas na een klik daarop log je met dat adres in.{% endblocktranslate %}
+
+{% translate "Was jij dit? Dan hoef je niets te doen." %}
+
+{% translate "Was jij dit niet? Dan kent iemand anders misschien je wachtwoord. Kies meteen een nieuw wachtwoord:" %}
+
+{{ link }}{% endblock %}

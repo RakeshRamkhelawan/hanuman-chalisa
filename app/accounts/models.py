@@ -132,9 +132,13 @@ class Token(Tijdstempels):
     token_hash = models.CharField(max_length=64, unique=True)
     verloopt_op = models.DateTimeField()
     gebruikt_op = models.DateTimeField(null=True, blank=True)
+    # Alleen bij e-mail wijzigen: het adres dat pas na klikken op de link het inlogadres wordt.
+    nieuw_email = models.EmailField(max_length=254, blank=True)
 
     @classmethod
-    def maak(cls, gebruiker: Gebruiker, soort: str, geldig: timedelta) -> str:
+    def maak(
+        cls, gebruiker: Gebruiker, soort: str, geldig: timedelta, nieuw_email: str = ""
+    ) -> str:
         """Geeft het token voor in de link; dat wordt nergens bewaard."""
         ruw = secrets.token_urlsafe(32)
         cls.objects.create(
@@ -142,6 +146,7 @@ class Token(Tijdstempels):
             soort=soort,
             token_hash=_hash(ruw),
             verloopt_op=timezone.now() + geldig,
+            nieuw_email=nieuw_email,
         )
         return ruw
 

@@ -1,0 +1,5 @@
+{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% translate "Iemand wilde het e-mailadres van een account wijzigen naar dit adres, maar er is al een account mee. Daarom is er niets veranderd. Wil je inloggen? Dat kan hier:" %}
+
+{{ link }}
+
+{% translate "Was jij dit niet? Dan kun je deze mail negeren." %}{% endblock %}

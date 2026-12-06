@@ -1,0 +1,37 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Nieuw e-mailadres bevestigen" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Nieuw e-mailadres bevestigen" %}
+{% endblock kop %}
+{% block inhoud %}
+    {% if toestand == "geldig" %}
+        <form class="kaart" method="post">
+            {% csrf_token %}
+            <p>{% translate "Nog één klik, dan log je voortaan in met je nieuwe e-mailadres." %}</p>
+            <button class="knop knop--primair" type="submit">{% translate "Bevestig mijn nieuwe e-mailadres" %}</button>
+        </form>
+    {% elif toestand == "gewijzigd" %}
+        <section class="kaart">
+            <p class="melding melding--goed" role="status">
+                {% translate "Je e-mailadres is gewijzigd. Log voortaan in met je nieuwe adres." %}
+            </p>
+            <a class="knop knop--secundair" href="{% url 'pad' %}">{% translate "Naar Mijn pad" %}</a>
+        </section>
+    {% elif toestand == "bezet" %}
+        <section class="kaart">
+            <p class="melding melding--fout" role="alert">
+                {% translate "Er is inmiddels al een account met dit e-mailadres. Je e-mailadres is niet gewijzigd." %}
+            </p>
+        </section>
+    {% else %}
+        <section class="kaart">
+            <p class="melding melding--fout" role="alert">
+                {% translate "Deze link werkt niet meer. Hij is verlopen of al gebruikt." %}
+            </p>
+            <a class="knop knop--secundair" href="{% url 'account' %}">{% translate "Naar Mijn account" %}</a>
+        </section>
+    {% endif %}
+{% endblock inhoud %}

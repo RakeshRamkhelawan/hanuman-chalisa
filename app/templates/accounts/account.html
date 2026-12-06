@@ -1,0 +1,48 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Mijn account" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Mijn account" %}
+{% endblock kop %}
+{% block inhoud %}
+    {% if gelukt == "naam" %}
+        <p class="melding melding--goed" role="status">{% translate "Je naam is opgeslagen." %}</p>
+    {% elif gelukt == "wachtwoord" %}
+        <p class="melding melding--goed" role="status">
+            {% translate "Je wachtwoord is gewijzigd. Op andere apparaten moet je opnieuw inloggen." %}
+        </p>
+    {% elif gelukt == "email" %}
+        <p class="melding melding--goed" role="status">
+            {% translate "We hebben een link gestuurd naar het nieuwe adres. Pas na een klik op die link log je met dat adres in; tot dan blijft je huidige adres gelden." %}
+        </p>
+    {% endif %}
+    <form class="kaart" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="onderdeel" value="naam">
+        <h2>{% translate "Naam" %}</h2>
+        {% include "accounts/velden.html" with formulier=naam %}
+        <button class="knop knop--primair" type="submit">{% translate "Naam opslaan" %}</button>
+    </form>
+    <form class="kaart" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="onderdeel" value="wachtwoord">
+        <h2>{% translate "Wachtwoord" %}</h2>
+        {% include "accounts/velden.html" with formulier=wachtwoord %}
+        <button class="knop knop--primair" type="submit">{% translate "Wachtwoord wijzigen" %}</button>
+    </form>
+    <form class="kaart" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="onderdeel" value="email">
+        <h2>{% translate "E-mailadres" %}</h2>
+        <p>{% blocktranslate with adres=request.user.email %}Je logt in met {{ adres }}.{% endblocktranslate %}</p>
+        {% include "accounts/velden.html" with formulier=email %}
+        <button class="knop knop--primair" type="submit">{% translate "E-mailadres wijzigen" %}</button>
+    </form>
+    <section class="kaart">
+        <h2>{% translate "Tweestapsverificatie" %}</h2>
+        <p>{% translate "Log in met je wachtwoord en een code uit een app op je telefoon." %}</p>
+        <a class="knop knop--secundair" href="{% url 'tweestap' %}">{% translate "Tweestapsverificatie instellen" %}</a>
+    </section>
+{% endblock inhoud %}
