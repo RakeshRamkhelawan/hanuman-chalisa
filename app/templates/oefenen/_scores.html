@@ -1,0 +1,16 @@
+{% load i18n %}
+{# FR-OEF-02/03: de laatste en de beste score van een station. #}
+<dl class="scores">
+    <div>
+        <dt>{% translate "Laatste score" %}</dt>
+        <dd>
+            {% blocktranslate with goed=scores.laatste.goed totaal=scores.laatste.totaal %}{{ goed }} van {{ totaal }} goed{% endblocktranslate %}
+        </dd>
+    </div>
+    <div>
+        <dt>{% translate "Beste score" %}</dt>
+        <dd>
+            {% blocktranslate with goed=scores.beste.goed totaal=scores.beste.totaal %}{{ goed }} van {{ totaal }} goed{% endblocktranslate %}
+        </dd>
+    </div>
+</dl>

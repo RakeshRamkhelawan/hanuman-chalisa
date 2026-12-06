@@ -1,0 +1,13 @@
+{% load i18n %}
+{# Op de stationspagina: de score en de knop naar het oefenen. #}
+{% if oefenvragen %}
+    <section class="kaart" aria-labelledby="oefenen-kop">
+        <h2 id="oefenen-kop">{% translate "Oefenen" %}</h2>
+        {% if scores %}
+            {% include "oefenen/_scores.html" %}
+        {% else %}
+            <p>{% translate "Kijk met een paar meerkeuzevragen wat je van dit station weet." %}</p>
+        {% endif %}
+        <a class="knop knop--primair" href="{% url 'oefenen' nummer %}">{% translate "Oefen dit station" %}</a>
+    </section>
+{% endif %}

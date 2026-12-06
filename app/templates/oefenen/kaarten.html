@@ -1,0 +1,56 @@
+{% extends "basis.html" %}
+{% load i18n opmaak %}
+{% block titel %}
+    {% translate "Leerkaarten" %}
+{% endblock titel %}
+{% block terug %}
+    <a class="kopbalk__terug" href="{% url 'woordenlijst' %}">
+        {% include "kern/icoon.html" with naam="pijl-terug" %}
+    {% translate "Woordenlijst" %}</a>
+{% endblock terug %}
+{% block kop %}
+    {% translate "Leerkaarten" %}
+{% endblock kop %}
+{% block ondertitel %}
+    <p class="kopbalk__ondertitel">
+        {% blocktranslate with n=ken_ik totaal=totaal %}Je kent {{ n }} van {{ totaal }} woorden.{% endblocktranslate %}
+    </p>
+{% endblock ondertitel %}
+{% block inhoud %}
+    {% if woord %}
+        {% if ken_ik == totaal %}
+            <div class="tipvlak" role="status">
+                <p>{% translate "Je kent alle woorden. Loop ze gerust nog eens door." %}</p>
+            </div>
+        {% endif %}
+        <section class="kaart leerkaart" aria-labelledby="kaart-woord">
+            <h2 id="kaart-woord" class="leerkaart__woord" lang="sa-Latn">{{ woord.woord }}</h2>
+            {% if woord.devanagari %}<p lang="hi">{{ woord.devanagari }}</p>{% endif %}
+            {% if leerkaart.status == "ken_ik" %}
+                <p class="badge badge--actief">{{ leerkaart.get_status_display }}</p>
+            {% elif leerkaart %}
+                <p class="badge badge--stil">{{ leerkaart.get_status_display }}</p>
+            {% endif %}
+            <details>
+                <summary>{% translate "Toon de betekenis" %}</summary>
+                <p>{{ woord.betekenis|nadruk }}</p>
+            </details>
+            <form class="knoppen" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="woord" value="{{ woord.pk }}">
+                <button class="knop knop--primair" type="submit" name="status" value="ken_ik">
+                    {% translate "Ken ik" %}
+                </button>
+                <button class="knop knop--secundair"
+                        type="submit"
+                        name="status"
+                        value="oefenen">{% translate "Nog oefenen" %}</button>
+            </form>
+        </section>
+    {% else %}
+        <p>{% translate "De woordenlijst is nog leeg." %}</p>
+    {% endif %}
+{% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="pad" %}
+{% endblock navigatie %}

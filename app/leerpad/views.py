@@ -14,9 +14,10 @@ from django.views.decorators.http import require_POST
 from django_otp import user_has_device
 
 from accounts.models import Gebruiker
-from inhoud.models import SOORTEN, Laag, Vers, Woord
+from inhoud.models import SOORTEN, Laag, Oefenvraag, Vers, Woord
 from kern.rechten import ingelogd
 from leerpad.models import VersAfgerond, Voortgang
+from oefenen.models import scores
 from reflecties.forms import ReflectieFormulier
 
 # ADR 0034; welke verzen in een station staan, staat bij het vers zelf (Vers.station).
@@ -85,7 +86,13 @@ def station(request: HttpRequest, nummer: int) -> HttpResponse:
         raise Http404
     afgerond = _afgerond(request.user)  # type: ignore[arg-type]  # ingelogd
     verzen = [(vers, vers.pk in afgerond) for vers in Vers.objects.filter(station=nummer)]
-    context = {"nummer": nummer, "thema": STATIONS[nummer], "verzen": verzen}
+    context = {
+        "nummer": nummer,
+        "thema": STATIONS[nummer],
+        "verzen": verzen,
+        "oefenvragen": Oefenvraag.objects.filter(station=nummer, taal=get_language()).exists(),
+        "scores": scores(request.user, nummer),
+    }
     return render(request, "leerpad/station.html", context)
 
 
