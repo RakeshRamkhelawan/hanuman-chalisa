@@ -2,7 +2,7 @@
 
 Wat er op de server draait, waar, met welke poorten en versies. Zonder geheimen. Bijwerken bij elke wijziging (P07).
 
-**Laatst bijgewerkt:** 5 december 2026: inventarisatie vooraf (#6, alleen gelezen), de inrichting voor deze app (#8), het DNS-record voor test (#14), de containers van de testomgeving (#13) test live achter Caddy (#15), de extensie vector (#58) en de dagelijkse back-up (#16).
+**Laatst bijgewerkt:** 5 december 2026: inventarisatie vooraf (#6, alleen gelezen), de inrichting voor deze app (#8), het DNS-record voor test (#14), de containers van de testomgeving (#13) test live achter Caddy (#15), de extensie vector (#58) en de dagelijkse back-up (#16); 6 december 2026: leerinhoud geïmporteerd op test (#32).
 
 ## Server
 
@@ -108,6 +108,16 @@ sudo sh -c "cd /srv/hanumanchalisa/<omgeving> && docker compose exec -T app pyth
 ```
 
 Terugzetten met `student`. Alleen na een verzoek van Loes in de chat.
+
+## Leerinhoud importeren (#32, FR-INH-01)
+
+Leest verzen, lagen en woorden uit `skill/` (in het image: `/skill`) in de database:
+
+```bash
+sudo sh -c "cd /srv/hanumanchalisa/<omgeving> && docker compose exec -T app python manage.py importeer_inhoud" </dev/null
+```
+
+Herhaalbaar. Wat Loes in de database heeft aangepast, slaat de import over en meldt hij; `--overschrijf` vervangt het toch, alleen na haar akkoord. Op test gedraaid op 6 december 2026: 43 verzen, 258 lagen, 47 woorden; de tweede keer bleef alles ongewijzigd.
 
 ## Domein
 
