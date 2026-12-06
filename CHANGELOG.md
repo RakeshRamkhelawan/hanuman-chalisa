@@ -26,4 +26,4 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 - Achtergrondtaken als timers op de server in plaats van een cron-container (ADR 0033); onderhoudsmodus met een nette melding, aan en uit zonder code te wijzigen (#18).
 - Eigen gebruikersmodel met e-mail als inlognaam, rol student of leraar (alleen te wijzigen met `manage.py zet_rol` op de server), wachtwoorden met Argon2id, links waarvan alleen een hash wordt bewaard (#20).
 - E-mail: mailbox info@hanumanchalisa.nl, domein geverifieerd bij Brevo, SPF, DKIM en DMARC in de DNS, testmail met SPF/DKIM/DMARC pass (#19).
-- Stations naar thema en zes lagen per vers langs lichaam, gevoel, verstand en ziel (ADR 0034); lagen van station 1 tot en met 3 uitgeschreven in `skill/lagen/` (#33).
+- Stations naar thema en zes lagen per vers langs lichaam, gevoel, verstand en ziel (ADR 0034); lagen van station 1 tot en met 4 uitgeschreven in `skill/lagen/` (#33).
