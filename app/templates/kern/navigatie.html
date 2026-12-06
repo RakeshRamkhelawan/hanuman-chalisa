@@ -1,6 +1,5 @@
 {% load i18n %}
-{# Onderste navigatie voor studentschermen (E8 §5). Gebruik: include met actief="pad|account". #}
-{# shortcut: alleen Pad en Account; Reflecties en Reciteren komen erbij zodra die schermen er zijn (stap 7). #}
+{# Onderste navigatie voor studentschermen (E8 §5). Gebruik: include met actief="pad|reflecties|reciteren|account". #}
 <nav class="navigatie" aria-label="{% translate 'Hoofdmenu' %}">
     <ul>
         <li>
@@ -14,6 +13,12 @@
                {% if actief == "reflecties" %}aria-current="page"{% endif %}>
                 {% include "kern/icoon.html" with naam="reflectie" %}
             {% translate "Reflecties" %}</a>
+        </li>
+        <li>
+            <a href="{% url 'reciteren' %}"
+               {% if actief == "reciteren" %}aria-current="page"{% endif %}>
+                {% include "kern/icoon.html" with naam="reciteren" %}
+            {% translate "Reciteren" %}</a>
         </li>
         <li>
             <a href="{% url 'account' %}"
