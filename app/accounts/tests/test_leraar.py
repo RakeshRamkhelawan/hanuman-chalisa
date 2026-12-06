@@ -12,6 +12,7 @@ from django.core.management import call_command
 from django.test import Client
 
 from accounts.apparaat import COOKIE, soort
+from accounts.forms import NieuwWachtwoordFormulier
 from accounts.models import BekendApparaat, Gebruiker
 from accounts.tests.test_inloggen import WACHTWOORD, inloggen, maak
 from meldingen.models import Uitgaand
@@ -123,3 +124,11 @@ def test_cookie_alleen_via_https_als_de_sessiecookie_dat_ook_is(client, settings
 )
 def test_soort_browser_en_apparaat_uit_de_user_agent(user_agent, verwacht):
     assert soort(user_agent) == verwacht
+
+
+@pytest.mark.eis("SEC-AUT-09")
+def test_hulptekst_noemt_16_tekens_voor_de_leraar():
+    leraar = maak("loes@voorbeeld.test", rol="leraar")
+    leraar.refresh_from_db()
+    assert "16 tekens" in str(NieuwWachtwoordFormulier(leraar).fields["wachtwoord"].help_text)
+    assert "12 tekens" in str(NieuwWachtwoordFormulier(maak()).fields["wachtwoord"].help_text)
