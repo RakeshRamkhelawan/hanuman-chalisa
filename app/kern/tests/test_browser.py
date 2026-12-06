@@ -100,3 +100,18 @@ def test_inlogscherm_met_foutmelding_zonder_ernstige_fouten(page, live_server):
         if v["impact"] in ("serious", "critical")
     ]
     assert fouten == []
+
+
+@pytest.mark.eis("NFR-GBR-03")
+def test_aanmeldscherm_met_foutmeldingen_zonder_ernstige_fouten(page, live_server):
+    page.goto(f"{live_server.url}/aanmelden/", wait_until="networkidle")
+    page.fill("#id_naam", "Sita")
+    page.fill("#id_wachtwoord", "kort")
+    page.click("button[type=submit]")
+    page.wait_for_selector(".melding--fout")
+    fouten = [
+        f"{v['id']}: {v['help']}"
+        for v in Axe().run(page).response["violations"]
+        if v["impact"] in ("serious", "critical")
+    ]
+    assert fouten == []

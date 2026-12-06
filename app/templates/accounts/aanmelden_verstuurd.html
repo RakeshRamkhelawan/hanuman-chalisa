@@ -1,0 +1,16 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Kijk in je mail" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Kijk in je mail" %}
+{% endblock kop %}
+{% block inhoud %}
+    <section class="kaart">
+        <p>
+            {% translate "We hebben je een mail gestuurd. Klik op de link in die mail om je e-mailadres te bevestigen; de link werkt 24 uur." %}
+        </p>
+        <p class="hulptekst">{% translate "Geen mail gezien? Kijk ook bij ongewenste mail." %}</p>
+    </section>
+{% endblock inhoud %}

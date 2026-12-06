@@ -1,7 +1,12 @@
 """Formulieren voor accounts."""
 
 from django import forms
+from django.contrib.auth import password_validation
 from django.utils.translation import gettext_lazy as _
+
+from accounts.models import Gebruiker
+
+VINKJE_NODIG = _("Zonder dit vinkje kunnen we geen account maken.")
 
 
 class InlogFormulier(forms.Form):
@@ -17,3 +22,57 @@ class InlogFormulier(forms.Form):
 
     def clean_email(self) -> str:
         return self.cleaned_data["email"].lower()
+
+
+class AanmeldFormulier(forms.Form):
+    """FR-ACC-01/02/12, SEC-AUT-01. Bewust geen ModelForm: die meldt een bestaand e-mailadres,
+    en dat mag de aanmeldpagina niet verraden (FR-ACC-06). Een rol kan niet mee (FR-ACC-10)."""
+
+    naam = forms.CharField(
+        label=_("Naam"),
+        max_length=80,
+        help_text=_("Een roepnaam is genoeg."),
+        widget=forms.TextInput(
+            attrs={"autocomplete": "given-name", "aria-describedby": "hulp_naam"}
+        ),
+    )
+    email = forms.EmailField(
+        label=_("E-mailadres"),
+        max_length=254,
+        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
+    )
+    wachtwoord = forms.CharField(
+        label=_("Wachtwoord"),
+        strip=False,
+        max_length=128,
+        help_text=_("Minstens 12 tekens. Een zin van een paar woorden werkt goed."),
+        widget=forms.PasswordInput(
+            attrs={"autocomplete": "new-password", "aria-describedby": "hulp_wachtwoord"}
+        ),
+    )
+    herkomst = forms.ChoiceField(
+        label=_("Hoe kwam je bij ons?"),
+        choices=[("", _("Kies er een")), *Gebruiker.Herkomst.choices],
+    )
+    leeftijd = forms.BooleanField(
+        label=_("Ik ben 16 jaar of ouder."), error_messages={"required": VINKJE_NODIG}
+    )
+    toestemming = forms.BooleanField(
+        label=_("Ik geef toestemming dat mijn voortgang en reflecties worden opgeslagen."),
+        error_messages={"required": VINKJE_NODIG},
+    )
+    # Lokveld (FR-ACC-12): onzichtbaar voor mensen, bots vullen het in.
+    website = forms.CharField(
+        label=_("Laat dit veld leeg"),
+        required=False,
+        max_length=200,
+        widget=forms.TextInput(attrs={"tabindex": "-1", "autocomplete": "off"}),
+    )
+
+    def clean_email(self) -> str:
+        return self.cleaned_data["email"].lower()
+
+    def clean_wachtwoord(self) -> str:
+        wachtwoord = self.cleaned_data["wachtwoord"]
+        password_validation.validate_password(wachtwoord)
+        return wachtwoord

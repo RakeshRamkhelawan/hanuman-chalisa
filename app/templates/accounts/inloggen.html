@@ -32,4 +32,7 @@
         </div>
         <button class="knop knop--primair" type="submit">{% translate "Inloggen" %}</button>
     </form>
+    <p>
+        {% translate "Nog geen account?" %} <a href="{% url 'aanmelden' %}">{% translate "Aanmelden" %}</a>
+    </p>
 {% endblock inhoud %}

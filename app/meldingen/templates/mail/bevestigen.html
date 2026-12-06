@@ -1,0 +1,12 @@
+{% extends "mail/basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Bevestig je e-mailadres" %}
+{% endblock titel %}
+{% block inhoud %}
+    <p>{% blocktranslate %}Welkom, {{ naam }}. Bevestig je e-mailadres met deze link; hij werkt 24 uur:{% endblocktranslate %}</p>
+    <p>
+        <a href="{{ link }}">{% translate "E-mailadres bevestigen" %}</a>
+    </p>
+    <p>{% translate "Heb jij je niet aangemeld? Dan kun je deze mail negeren." %}</p>
+{% endblock inhoud %}
