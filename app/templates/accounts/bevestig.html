@@ -1,0 +1,25 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "E-mailadres bevestigen" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "E-mailadres bevestigen" %}
+{% endblock kop %}
+{% block inhoud %}
+    {% if geldig %}
+        <form class="kaart" method="post">
+            {% csrf_token %}
+            <p>{% translate "Nog één klik, dan is je e-mailadres bevestigd." %}</p>
+            <button class="knop knop--primair" type="submit">{% translate "Bevestig mijn e-mailadres" %}</button>
+        </form>
+    {% else %}
+        <section class="kaart">
+            <p class="melding melding--fout" role="alert">
+                {% translate "Deze link werkt niet meer. Hij is verlopen of al gebruikt." %}
+            </p>
+            <a class="knop knop--secundair"
+               href="{% url 'bevestig_opnieuw' %}">{% translate "Stuur een nieuwe link" %}</a>
+        </section>
+    {% endif %}
+{% endblock inhoud %}

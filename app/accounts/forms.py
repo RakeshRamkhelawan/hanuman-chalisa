@@ -76,3 +76,14 @@ class AanmeldFormulier(forms.Form):
         wachtwoord = self.cleaned_data["wachtwoord"]
         password_validation.validate_password(wachtwoord)
         return wachtwoord
+
+
+class AdresFormulier(forms.Form):
+    email = forms.EmailField(
+        label=_("E-mailadres"),
+        max_length=254,
+        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
+    )
+
+    def clean_email(self) -> str:
+        return self.cleaned_data["email"].lower()

@@ -20,7 +20,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 
 from accounts import afremmen
-from accounts.forms import AanmeldFormulier, InlogFormulier
+from accounts.forms import AanmeldFormulier, AdresFormulier, InlogFormulier
 from accounts.models import Gebruiker, Token
 from kern.logboek import klant_ip
 from meldingen.mail import zet_klaar
@@ -73,16 +73,62 @@ def _maak_account(request: HttpRequest, gegevens: dict) -> None:
                 toestemming_op=nu,
                 toestemming_versie=settings.PRIVACY_VERSIE,
             )
-            ruw = Token.maak(gebruiker, Token.Soort.BEVESTIGEN, timedelta(hours=24))
-            # shortcut: het pad /bevestigen/ krijgt zijn view in #23; dan reverse("bevestigen").
-            link = request.build_absolute_uri(f"/bevestigen/{ruw}/")
-            zet_klaar(email, "bevestigen", naam=gebruiker.naam, link=link)
+            _stuur_bevestiging(request, gebruiker)
     except IntegrityError:
         zet_klaar(email, "al_aangemeld", link=request.build_absolute_uri(reverse("inloggen")))
 
 
 def aanmelden_verstuurd(request: HttpRequest) -> HttpResponse:
     return render(request, "accounts/aanmelden_verstuurd.html")
+
+
+def _stuur_bevestiging(request: HttpRequest, gebruiker: Gebruiker) -> None:
+    """Een nieuwe link van 24 uur (FR-ACC-03); een oudere, ongebruikte link vervalt."""
+    gebruiker.tokens.filter(soort=Token.Soort.BEVESTIGEN, gebruikt_op__isnull=True).delete()
+    ruw = Token.maak(gebruiker, Token.Soort.BEVESTIGEN, timedelta(hours=24))
+    link = request.build_absolute_uri(reverse("bevestig", args=[ruw]))
+    zet_klaar(gebruiker.email, "bevestigen", naam=gebruiker.naam, link=link)
+
+
+@csrf_protect
+@never_cache
+def bevestig(request: HttpRequest, token: str) -> HttpResponse:
+    """Openen toont een knop; pas de knop bevestigt (E7: geen wijzigingen via GET). Zo gebruikt
+    een mailprogramma dat links vooraf opent de link niet op (SEC-AUT-06)."""
+    gevonden = Token.geldig(token, Token.Soort.BEVESTIGEN)
+    if request.method == "POST" and gevonden:
+        nu = timezone.now()
+        with transaction.atomic():
+            gevonden.gebruikt_op = nu
+            gevonden.save(update_fields=["gebruikt_op", "gewijzigd"])
+            Gebruiker.objects.filter(pk=gevonden.gebruiker_id, email_bevestigd__isnull=True).update(
+                email_bevestigd=nu, gewijzigd=nu
+            )
+        return redirect("/inloggen/?bevestigd")
+    return render(request, "accounts/bevestig.html", {"geldig": gevonden is not None})
+
+
+@csrf_protect
+@never_cache
+def bevestig_opnieuw(request: HttpRequest) -> HttpResponse:
+    formulier = AdresFormulier(request.POST or None)
+    status = 200
+    if request.method == "POST" and formulier.is_valid():
+        email = formulier.cleaned_data["email"]
+        if not afremmen.opnieuw_versturen(email, klant_ip(request)):
+            formulier.add_error(None, _("Te veel aanvragen. Probeer het over een uur opnieuw."))
+            status = 429
+        else:
+            gebruiker = Gebruiker.objects.filter(
+                email=email, email_bevestigd__isnull=True, geblokkeerd=False
+            ).first()
+            if gebruiker:
+                _stuur_bevestiging(request, gebruiker)
+            # Dezelfde vervolgpagina, of er nu een onbevestigd account is of niet (FR-ACC-06).
+            return redirect("aanmelden_verstuurd")
+    return render(
+        request, "accounts/bevestig_opnieuw.html", {"formulier": formulier}, status=status
+    )
 
 
 @sensitive_post_parameters("wachtwoord")
@@ -92,7 +138,7 @@ def inloggen(request: HttpRequest) -> HttpResponse:
     if request.user.is_authenticated:
         return redirect("pad")
     formulier = InlogFormulier(request.POST or None)
-    status = 200
+    status, onbevestigd = 200, False
     if request.method == "POST" and formulier.is_valid():
         email, ip = formulier.cleaned_data["email"], klant_ip(request)
         if wacht := afremmen.wachttijd(email, ip):
@@ -111,6 +157,7 @@ def inloggen(request: HttpRequest) -> HttpResponse:
             formulier.add_error(
                 None, _("Bevestig eerst je e-mailadres met de link uit de mail die we je stuurden.")
             )
+            onbevestigd = True
         else:
             afremmen.gelukt(email)
             login(request, gebruiker)  # nieuwe sessie-ID (SEC-SES-02)
@@ -124,6 +171,8 @@ def inloggen(request: HttpRequest) -> HttpResponse:
     context = {
         "formulier": formulier,
         "uitgelogd": "uitgelogd" in request.GET,
+        "bevestigd": "bevestigd" in request.GET,
+        "onbevestigd": onbevestigd,
         "next": _verder(request),
     }
     return render(request, "accounts/inloggen.html", context, status=status)
