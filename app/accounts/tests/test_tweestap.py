@@ -4,6 +4,7 @@ voor de leraar (FR-ACC-08/09, SEC-AUT-04)."""
 import time
 
 import pytest
+from django.utils.html import escape
 from django_otp.oath import TOTP
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
@@ -53,6 +54,16 @@ def test_aanzetten_pas_na_een_goede_code_met_eenmalig_getoonde_herstelcodes(clie
     opgeslagen = set(Herstelcode.objects.values_list("code_hash", flat=True))
     assert len(opgeslagen) == 10 and not {c.replace("-", "") for c in codes} & opgeslagen
     assert codes[0] not in client.get("/account/tweestap/").content.decode()
+
+
+@pytest.mark.eis("FR-ACC-08")
+def test_knop_opent_de_authenticator_app_met_dezelfde_sleutel_als_de_qr_code(client):
+    maak()
+    inloggen(client)
+    pagina = client.get("/account/tweestap/").content.decode()
+    link = escape(TOTPDevice.objects.get().config_url)
+    assert link.startswith("otpauth://totp/") and f'href="{link}"' in pagina
+    assert "Open in je authenticator-app" in pagina
 
 
 def test_tweestap_alleen_ingelogd(client):
