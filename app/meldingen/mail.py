@@ -9,9 +9,12 @@ import re
 from pathlib import Path
 
 from django.conf import settings
+from django.http import HttpRequest
 from django.template.loader import render_to_string
+from django.urls import NoReverseMatch, reverse
 from django.utils.translation import gettext_lazy as _
 
+from accounts.models import Gebruiker
 from meldingen.models import Uitgaand
 
 ONDERWERPEN = {
@@ -25,6 +28,8 @@ ONDERWERPEN = {
     "email_wijzigen": _("Bevestig je nieuwe e-mailadres"),
     "email_in_gebruik": _("Er is al een account met dit e-mailadres"),
     "email_wijziging_gemeld": _("Je e-mailadres wordt gewijzigd"),
+    "reflectie_gedeeld": _("Een student heeft een reflectie met je gedeeld"),
+    "nieuwe_feedback": _("Nieuwe feedback van een student"),
 }
 # FR-MAIL-03: alleen deze velden mogen in een mail, nooit de tekst van een reflectie, gesprek of
 # feedback. Een nieuw veld hier is een bewuste keuze, met een test.
@@ -51,3 +56,19 @@ def zet_klaar(aan: str, sjabloon: str, **velden: str) -> Uitgaand:
         tekst=render_to_string(f"mail/{sjabloon}.txt", context).strip() + "\n",
         html=render_to_string(f"mail/{sjabloon}.html", context),
     )
+
+
+def aan_leraar(sjabloon: str, **velden: str) -> None:
+    """Een mail aan de leraar: elk account met de rol leraar (alleen Loes)."""
+    for email in Gebruiker.objects.filter(rol=Gebruiker.Rol.LERAAR).values_list("email", flat=True):
+        zet_klaar(email, sjabloon, **velden)
+
+
+def beheerlink(request: HttpRequest, naam: str, *args: object) -> str:
+    """Een pagina in het beheerscherm, voor een link in een mail aan de leraar. Zonder BEHEER_PAD
+    (lokaal) is er geen beheerscherm; dan de voorpagina."""
+    try:
+        adres = reverse(f"beheer:{naam}", args=args)
+    except NoReverseMatch:
+        adres = "/"
+    return request.build_absolute_uri(adres)

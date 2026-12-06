@@ -1,0 +1,47 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Geef feedback" %}
+{% endblock titel %}
+{% block terug %}
+    {% if vers %}
+        <a class="kopbalk__terug" href="{% url 'vers' vers.code %}">
+            {% include "kern/icoon.html" with naam="pijl-terug" %}
+        {{ vers.naam }}</a>
+    {% else %}
+        <a class="kopbalk__terug" href="{% url 'pad' %}">
+            {% include "kern/icoon.html" with naam="pijl-terug" %}
+        {% translate "Mijn pad" %}</a>
+    {% endif %}
+{% endblock terug %}
+{% block kop %}
+    {% translate "Geef feedback" %}
+{% endblock kop %}
+{% block ondertitel %}
+    <p class="kopbalk__ondertitel">
+        {% if vers %}
+            {% blocktranslate with naam=vers.naam %}Over {{ naam }}{% endblocktranslate %}
+        {% else %}
+            {% translate "Over de site of het leren" %}
+        {% endif %}
+    </p>
+{% endblock ondertitel %}
+{% block inhoud %}
+    {% if verstuurd %}
+        <p class="melding melding--goed"
+           role="status">{% translate "Dank je wel. Je feedback is verstuurd naar Loes." %}</p>
+    {% endif %}
+    <form class="kaart" method="post" action="{% url 'feedback' %}">
+        {% csrf_token %}
+        {% if vers %}<input type="hidden" name="vers" value="{{ vers.code }}">{% endif %}
+        <p>{% translate "Klopt er iets niet, is iets onduidelijk, of heb je een idee? Laat het weten." %}</p>
+        {% include "accounts/velden.html" with formulier=formulier %}
+        <button class="knop knop--primair" type="submit">
+            {% include "kern/icoon.html" with naam="versturen" %}
+            {% translate "Versturen" %}
+        </button>
+    </form>
+{% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="pad" %}
+{% endblock navigatie %}

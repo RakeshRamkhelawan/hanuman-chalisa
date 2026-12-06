@@ -1,0 +1,32 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% blocktranslate with naam=vers.naam %}Reflectie bij {{ naam }}{% endblocktranslate %}
+{% endblock titel %}
+{% block terug %}
+    {% if nieuw %}
+        <a class="kopbalk__terug"
+           href="{% url 'vers_laag' vers.code 'stilte' %}">
+            {% include "kern/icoon.html" with naam="pijl-terug" %}
+        {{ vers.naam }}</a>
+    {% else %}
+        <a class="kopbalk__terug" href="{% url 'reflecties' %}">
+            {% include "kern/icoon.html" with naam="pijl-terug" %}
+        {% translate "Mijn reflecties" %}</a>
+    {% endif %}
+{% endblock terug %}
+{% block kop %}
+    {% blocktranslate with naam=vers.naam %}Reflectie bij {{ naam }}{% endblocktranslate %}
+{% endblock kop %}
+{% block inhoud %}
+    <form class="kaart"
+          method="post"
+          action="{% if nieuw %}{% url 'reflectie_opslaan' vers.code %}{% else %}{% url 'reflectie_wijzigen' reflectie.pk %}{% endif %}">
+        {% csrf_token %}
+        {% include "accounts/velden.html" with formulier=formulier %}
+        <button class="knop knop--primair" type="submit">{% translate "Reflectie opslaan" %}</button>
+    </form>
+{% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="reflecties" %}
+{% endblock navigatie %}

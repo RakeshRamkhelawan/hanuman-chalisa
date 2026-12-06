@@ -69,6 +69,9 @@
             </li>
         {% endfor %}
     </ol>
+    <p>
+        <a href="{% url 'feedback' %}">{% translate "Geef feedback" %}</a>
+    </p>
     <form method="post" action="{% url 'uitloggen' %}">
         {% csrf_token %}
         <button class="knop knop--secundair" type="submit">{% translate "Uitloggen" %}</button>

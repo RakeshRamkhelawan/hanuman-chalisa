@@ -10,6 +10,12 @@
             {% translate "Pad" %}</a>
         </li>
         <li>
+            <a href="{% url 'reflecties' %}"
+               {% if actief == "reflecties" %}aria-current="page"{% endif %}>
+                {% include "kern/icoon.html" with naam="reflectie" %}
+            {% translate "Reflecties" %}</a>
+        </li>
+        <li>
             <a href="{% url 'account' %}"
                {% if actief == "account" %}aria-current="page"{% endif %}>
                 {% include "kern/icoon.html" with naam="account" %}

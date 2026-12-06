@@ -337,11 +337,18 @@ a:hover { color: var(--kleur-indigo-hover); }
 .badge--stil { background: var(--kleur-let-op-vlak); color: var(--kleur-let-op-tekst); }
 .badge--nieuw { background: var(--kleur-nieuw-vlak); color: var(--kleur-indigo); }
 
+/* Reflectiekaart */
+.reflectie__vers { margin-top: 0; }
+.reflectie__onderbalk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ruimte-3); padding-top: var(--ruimte-3); border-top: 1px solid var(--kleur-scheiding); }
+.reflectie__onderbalk form { margin: 0; }
+.reflectie__onderbalk > a { display: inline-flex; align-items: center; min-height: var(--aanraakdoel); }
+
 /* Formulierveld */
 .veld { margin-bottom: var(--ruimte-5); }
 .veld label { display: block; font-weight: 600; margin-bottom: var(--ruimte-1); }
 .veld input,
-.veld select {
+.veld select,
+.veld textarea {
   width: 100%;
   min-height: 48px;
   padding: 0 var(--ruimte-3);
@@ -352,6 +359,7 @@ a:hover { color: var(--kleur-indigo-hover); }
   font: 17px var(--letter-tekst);
 }
 .veld .hulptekst { margin: var(--ruimte-1) 0 0; }
+.veld textarea { padding: var(--ruimte-3); line-height: 1.5; resize: vertical; }
 .veld--vink { display: flex; align-items: center; gap: var(--ruimte-2); }
 .veld--vink label { margin: 0; font-weight: 400; }
 .veld--vink input { width: 24px; min-height: 24px; height: 24px; }

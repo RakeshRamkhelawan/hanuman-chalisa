@@ -49,6 +49,9 @@
             <p>{% translate "Deze laag is nog niet geschreven." %}</p>
         {% endif %}
     </section>
+    {% if reflectieformulier %}
+        {% include "reflecties/_bij_vers.html" %}
+    {% endif %}
     <form class="afronden"
           method="post"
           action="{% url 'afronden' vers.code %}">

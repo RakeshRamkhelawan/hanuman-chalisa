@@ -1,0 +1,27 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Mijn reflecties" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Mijn reflecties" %}
+{% endblock kop %}
+{% block inhoud %}
+    {% if gelukt == "gewijzigd" %}
+        <p class="melding melding--goed" role="status">{% translate "Je reflectie is gewijzigd." %}</p>
+    {% elif gelukt == "verwijderd" %}
+        <p class="melding melding--goed" role="status">{% translate "Je reflectie is verwijderd." %}</p>
+    {% elif gelukt == "gedeeld" %}
+        <p class="melding melding--goed" role="status">{% translate "Je reflectie is gedeeld met je leraar." %}</p>
+    {% elif gelukt == "prive" %}
+        <p class="melding melding--goed" role="status">{% translate "Je reflectie is weer privé." %}</p>
+    {% endif %}
+    {% for reflectie in reflecties %}
+        {% include "reflecties/_kaart.html" %}
+    {% empty %}
+        <p class="kaart">{% translate "Nog geen reflecties. Schrijf je eerste bij een vers." %}</p>
+    {% endfor %}
+{% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="reflecties" %}
+{% endblock navigatie %}
