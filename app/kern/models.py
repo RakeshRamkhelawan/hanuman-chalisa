@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class Tijdstempels(models.Model):
@@ -9,3 +10,38 @@ class Tijdstempels(models.Model):
 
     class Meta:
         abstract = True
+
+
+class Beveiligingslog(Tijdstempels):
+    """SEC-LOG-01/02 (E7 §5): wie, wat en vanaf welk netwerk; `aangemaakt` is de tijd. Nooit een
+    wachtwoord, link, sleutel, e-mailadres of inhoud. Na 90 dagen weg (`ruim_tokens_op`,
+    SEC-LOG-03)."""
+
+    class Soort(models.TextChoices):
+        INLOGGEN_GELUKT = "inloggen_gelukt", _("Inloggen gelukt")
+        INLOGGEN_MISLUKT = "inloggen_mislukt", _("Inloggen mislukt")
+        GEBLOKKEERD = "geblokkeerd", _("Geblokkeerd na te veel pogingen")
+        WACHTWOORD_GEWIJZIGD = "wachtwoord_gewijzigd", _("Wachtwoord gewijzigd")
+        EMAIL_GEWIJZIGD = "email_gewijzigd", _("E-mailadres gewijzigd")
+        TWEESTAP_AAN = "tweestap_aan", _("Tweestapsverificatie aangezet")
+        TWEESTAP_UIT = "tweestap_uit", _("Tweestapsverificatie uitgezet")
+        CODE_FOUT = "code_fout", _("Foute code bij inloggen")
+        TOEGANG_GEWEIGERD = "toegang_geweigerd", _("Toegang geweigerd")
+        GEGEVENS_GEDOWNLOAD = "gegevens_gedownload", _("Gegevens gedownload")
+        ACCOUNT_VERWIJDERD = "account_verwijderd", _("Account verwijderd")
+        ROL_GEWIJZIGD = "rol_gewijzigd", _("Rol gewijzigd")
+
+    gebeurtenis = models.CharField(_("gebeurtenis"), max_length=30, choices=Soort.choices)
+    # Een getal, geen verwijzing: de regel blijft staan als het account verdwijnt (stap 10).
+    gebruiker_id = models.PositiveBigIntegerField(_("gebruiker-ID"), null=True, blank=True)
+    ip = models.CharField(_("IP-adres (ingekort)"), max_length=43, blank=True)
+    extra = models.JSONField(_("extra"), default=dict, blank=True)
+
+    class Meta:
+        verbose_name = _("beveiligingsgebeurtenis")
+        verbose_name_plural = _("beveiligingslog")
+        ordering = ["-aangemaakt"]
+        indexes = [models.Index(fields=["aangemaakt"])]
+
+    def __str__(self) -> str:
+        return f"{self.get_gebeurtenis_display()} ({self.aangemaakt:%Y-%m-%d %H:%M})"

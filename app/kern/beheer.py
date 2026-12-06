@@ -26,6 +26,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 
 from accounts import afremmen
 from accounts.views import uitloggen
+from kern.beveiliging import Soort, log
 from kern.logboek import klant_ip
 
 BEVESTIGD = "beheer_bevestigd"  # sessiesleutel: tijdstip (time.time) van de laatste bevestiging
@@ -49,8 +50,7 @@ class Beheer(AdminSite):
         beschermd = super().admin_view(view, cacheable)
 
         def inner(request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
-            if not self.has_permission(request):
-                raise Http404
+            self._alleen_leraar(request)
             # Een gebonden methode is elke keer een nieuw object; == vergelijkt functie en site.
             verlopen = time.time() - request.session.get(BEVESTIGD, 0) > GELDIG
             if view != self.logout and verlopen:  # pylint: disable=comparison-with-callable
@@ -63,7 +63,15 @@ class Beheer(AdminSite):
     def get_urls(self) -> list[URLResolver | URLPattern]:
         return [path("bevestigen/", self.bevestigen, name="bevestigen"), *super().get_urls()]
 
+    def _alleen_leraar(self, request: HttpRequest) -> None:
+        """404 voor ieder ander, ook anoniem: wie BEHEER_PAD kent en geen leraar is, staat in het
+        beveiligingslog (SEC-LOG-01)."""
+        if not self.has_permission(request):
+            log(Soort.TOEGANG_GEWEIGERD)
+            raise Http404
+
     def login(self, request: HttpRequest, extra_context: Any = None) -> HttpResponse:
+        self._alleen_leraar(request)
         raise Http404  # inloggen gaat via /inloggen/?next=…
 
     def logout(self, request: HttpRequest, extra_context: Any = None) -> Any:
@@ -76,8 +84,7 @@ class Beheer(AdminSite):
     @method_decorator(csrf_protect)
     @method_decorator(never_cache)
     def bevestigen(self, request: HttpRequest) -> HttpResponse:
-        if not self.has_permission(request):
-            raise Http404
+        self._alleen_leraar(request)
         formulier = BevestigFormulier(request.POST or None)
         status = 200
         if request.method == "POST" and formulier.is_valid():
