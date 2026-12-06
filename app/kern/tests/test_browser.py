@@ -84,3 +84,18 @@ def test_geen_horizontaal_scrollen(voorbeeld, breedte):
     page, _, _ = voorbeeld
     page.set_viewport_size({"width": breedte, "height": 800})
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+
+@pytest.mark.eis("NFR-GBR-03")
+def test_inlogscherm_met_foutmelding_zonder_ernstige_fouten(page, live_server):
+    page.goto(f"{live_server.url}/inloggen/", wait_until="networkidle")
+    page.fill("#id_email", "niemand@voorbeeld.test")
+    page.fill("#id_wachtwoord", "fout-wachtwoord-123")
+    page.click("button[type=submit]")
+    page.wait_for_selector(".melding--fout")
+    fouten = [
+        f"{v['id']}: {v['help']}"
+        for v in Axe().run(page).response["violations"]
+        if v["impact"] in ("serious", "critical")
+    ]
+    assert fouten == []

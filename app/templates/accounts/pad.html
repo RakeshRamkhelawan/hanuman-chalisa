@@ -1,0 +1,17 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Mijn pad" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Mijn pad" %}
+{% endblock kop %}
+{% block inhoud %}
+    <section class="kaart">
+        <p>{% blocktranslate with naam=request.user.naam %}Welkom, {{ naam }}. Je pad door de Hanuman Chalisa komt hier.{% endblocktranslate %}</p>
+        <form method="post" action="{% url 'uitloggen' %}">
+            {% csrf_token %}
+            <button class="knop knop--secundair" type="submit">{% translate "Uitloggen" %}</button>
+        </form>
+    </section>
+{% endblock inhoud %}

@@ -16,6 +16,7 @@ from meldingen.models import Uitgaand
 
 ONDERWERPEN = {
     "proef": _("Proefmail van hanumanchalisa.nl"),
+    "leraar_geblokkeerd": _("Leraarsaccount tijdelijk geblokkeerd"),
 }
 # FR-MAIL-03: alleen deze velden mogen in een mail, nooit de tekst van een reflectie, gesprek of
 # feedback. Een nieuw veld hier is een bewuste keuze, met een test.

@@ -25,10 +25,11 @@ def database_uit_url(url: str) -> dict:
     }
 
 
-# Sessies komen met inloggen (#24), het beheerscherm met #27.
+# Het beheerscherm komt met #27.
 INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.auth",
+    "django.contrib.sessions",
     "django.contrib.staticfiles",
     "accounts",
     "inhoud",
@@ -55,8 +56,11 @@ MIDDLEWARE = [
     "kern.middleware.onderhoudsmodus",
     "kern.middleware.snelheidslimiet",
     "kern.middleware.testomgeving_wachtwoord",
+    "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "accounts.middleware.sessieduur",
 ]
 
 # Browserbeveiliging (SEC-HDR-02/03, E7 §11). Ook lokaal, zodat tests een inline script meteen zien.
@@ -80,6 +84,9 @@ SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
 SESSION_COOKIE_HTTPONLY = True
+# Sessies in de database (SEC-SES-01/05); hoe lang ze gelden beslist accounts.middleware.
+SESSION_COOKIE_AGE = 14 * 24 * 3600
+LOGIN_URL = "inloggen"
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 

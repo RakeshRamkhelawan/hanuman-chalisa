@@ -8,6 +8,7 @@ from typing import Any
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.db import models
 from django.utils import timezone
+from django.utils.crypto import salted_hmac
 from django.utils.translation import gettext_lazy as _
 
 from kern.models import Tijdstempels
@@ -72,6 +73,11 @@ class Gebruiker(Tijdstempels, AbstractBaseUser):
     def is_active(self) -> bool:  # type: ignore[override]
         """Een geblokkeerd account kan niet inloggen (FR-LER-04)."""
         return not self.geblokkeerd
+
+    def get_session_auth_hash(self) -> str:
+        """Elke sessie vervalt bij een ander wachtwoord of een andere rol (SEC-SES-02/05)."""
+        sleutel = "accounts.Gebruiker.get_session_auth_hash"
+        return salted_hmac(sleutel, f"{self.password}:{self.rol}", algorithm="sha256").hexdigest()
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         self.email = self.email.lower()
