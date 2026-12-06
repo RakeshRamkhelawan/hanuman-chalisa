@@ -6,7 +6,7 @@ Django-webapp waarin studenten de Hanuman Chalisa leren en de leraar, Loes, hen 
 
 | Wanneer | Lees |
 | --- | --- |
-| Je begint aan een issue of wijziging | `docs/procedures/P01-werkwijze-per-bouwstap.md`, daarna de index `docs/procedures/README.md` voor de procedure van die handeling |
+| Je begint aan een issue of wijziging | `docs/procedures/P01-werkwijze-per-bouwstap.md`, daarna de index `docs/procedures/README.md` voor de procedure van die handeling. Noem de tak volgens P02 (`bouw/nummer-naam`), niet alleen met het nummer |
 | Een issue noemt eisnummers (`FR-`, `SEC-`, `NFR-`) | `docs/eisen/`: E6 zegt hoe een test naar een eis verwijst |
 | Je maakt of twijfelt over een technische keuze | `docs/adr/README.md`; een nieuw besluit krijgt een nieuw ADR (P06) |
 | Je raakt de server | P07 (inrichten), P10 (uitrollen), `docs/server.md` (wat er draait). Stuur een script naar de server via Bash (`ssh … 'bash -s' < bestand`), niet via PowerShell: die zet er een BOM en CRLF in. Geef `docker compose exec` in zo'n script `</dev/null` mee, anders leest het de rest van het script weg. Haal je bestanden terug met `tar`, geef de lokale map dan als `/c/…`: met `$TEMP` (`C:\…`) ziet `tar` de `C:` als een andere computer. Raakt een wijziging SSH of de firewall, zet dan eerst een terugval (`sudo systemd-run --on-active=300 …` die de wijziging ongedaan maakt) en hef die pas op na een controle met een nieuwe verbinding. Handwerk van Loes op de server: één bash-opdracht die zij daar plakt, zonder `ssh` ervoor (meestal is zij al ingelogd) |
