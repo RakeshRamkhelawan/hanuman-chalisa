@@ -1,4 +1,5 @@
-from django.urls import path
+from django.conf import settings
+from django.urls import URLPattern, URLResolver, path
 
 from accounts.views import (
     aanmelden,
@@ -11,9 +12,10 @@ from accounts.views import (
     wachtwoord_nieuw,
     wachtwoord_vergeten,
 )
+from kern.beheer import beheer
 from kern.views import gezond, voorbeeld
 
-urlpatterns = [
+urlpatterns: list[URLPattern | URLResolver] = [
     path("gezond", gezond, name="gezond"),
     path("voorbeeld", voorbeeld, name="voorbeeld"),
     path("aanmelden/", aanmelden, name="aanmelden"),
@@ -26,3 +28,7 @@ urlpatterns = [
     path("uitloggen/", uitloggen, name="uitloggen"),
     path("pad/", pad, name="pad"),
 ]
+
+# SEC-TOE-04: het beheerscherm alleen op het geheime pad uit .env; zonder pad is er geen.
+if settings.BEHEER_PAD:
+    urlpatterns.append(path(f"{settings.BEHEER_PAD}/", beheer.urls))

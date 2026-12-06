@@ -74,6 +74,17 @@ class Gebruiker(Tijdstempels, AbstractBaseUser):
         """Een geblokkeerd account kan niet inloggen (FR-LER-04)."""
         return not self.geblokkeerd
 
+    # Voor het beheerscherm (kern.beheer, SEC-TOE-04): alleen de leraar, en dan alles.
+    @property
+    def is_staff(self) -> bool:
+        return self.is_active and self.rol == self.Rol.LERAAR
+
+    def has_perm(self, perm: str, obj: object = None) -> bool:
+        return self.is_staff
+
+    def has_module_perms(self, app_label: str) -> bool:
+        return self.is_staff
+
     def get_session_auth_hash(self) -> str:
         """Elke sessie vervalt bij een ander wachtwoord of een andere rol (SEC-SES-02/05)."""
         sleutel = "accounts.Gebruiker.get_session_auth_hash"
@@ -86,6 +97,26 @@ class Gebruiker(Tijdstempels, AbstractBaseUser):
 
 def _hash(ruw: str) -> str:
     return hashlib.sha256(ruw.encode()).hexdigest()
+
+
+class BekendApparaat(Tijdstempels):
+    """Een browser waarmee de leraar eerder inlogde (FR-ACC-11). Alleen de hash van het kenmerk
+    uit de cookie; het kenmerk zelf staat alleen in die browser."""
+
+    gebruiker = models.ForeignKey(Gebruiker, on_delete=models.CASCADE, related_name="apparaten")
+    kenmerk_hash = models.CharField(max_length=64)
+    eerst_gezien = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["gebruiker", "kenmerk_hash"], name="apparaat_uniek")
+        ]
+
+    @classmethod
+    def nieuw(cls, gebruiker: Gebruiker, kenmerk: str) -> bool:
+        """Legt het apparaat vast; True als het nog niet bekend was."""
+        _, gemaakt = cls.objects.get_or_create(gebruiker=gebruiker, kenmerk_hash=_hash(kenmerk))
+        return gemaakt
 
 
 class Token(Tijdstempels):
