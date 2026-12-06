@@ -1,0 +1,43 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Welkom" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Hanuman Chalisa" %}
+{% endblock kop %}
+{% block ondertitel %}
+    {# E8 §1: Devanagari in crème op saffraan-diep; goud haalt hier het contrast niet. #}
+    <p class="kopbalk__vers" lang="hi">{{ vers.devanagari }}</p>
+    <p class="kopbalk__ondertitel">{% translate "Leer de Hanuman Chalisa, vers voor vers" %}</p>
+{% endblock ondertitel %}
+{% block inhoud %}
+    <section class="kaart">
+        <h2>{% translate "Welkom" %}</h2>
+        <p>
+            {% translate "Hier leer je de Hanuman Chalisa in je eigen tempo, vers voor vers. Bij elk vers ontdek je laag voor laag de klank, de woorden, het verhaal en wat het vers voor jou kan betekenen." %}
+        </p>
+        <ul class="welkom__punten">
+            <li>
+                {% include "kern/icoon.html" with naam="pad" %}
+                {% translate "Je volgt een pad langs alle verzen, met lagen die je zelf opent." %}
+            </li>
+            <li>
+                {% include "kern/icoon.html" with naam="reflectie" %}
+                {% translate "Je schrijft een korte reflectie bij een vers. Die blijft privé, tenzij je hem deelt." %}
+            </li>
+            <li>
+                {% include "kern/icoon.html" with naam="reciteren" %}
+                {% translate "Je oefent en reciteert hardop, tot je de verzen kent." %}
+            </li>
+            <li>
+                {% include "kern/icoon.html" with naam="account" %}
+                {% translate "Je leraar Loes volgt je voortgang en helpt je verder." %}
+            </li>
+        </ul>
+    </section>
+    <div class="knoppen welkom__knoppen">
+        <a class="knop knop--primair" href="{% url 'aanmelden' %}">{% translate "Aanmelden" %}</a>
+        <a class="knop knop--secundair" href="{% url 'inloggen' %}">{% translate "Inloggen" %}</a>
+    </div>
+{% endblock inhoud %}

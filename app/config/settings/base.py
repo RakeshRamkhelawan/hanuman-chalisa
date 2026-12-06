@@ -109,6 +109,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "kern.context.donatie",
             ],
         },
     },
@@ -164,7 +165,10 @@ EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
 EMAIL_TIMEOUT = 30
-DEFAULT_FROM_EMAIL = f"Hanuman Chalisa <{os.environ.get('EMAIL_FROM') or 'info@hanumanchalisa.nl'}>"
+CONTACT_EMAIL = os.environ.get("EMAIL_FROM") or "info@hanumanchalisa.nl"
+DEFAULT_FROM_EMAIL = f"Hanuman Chalisa <{CONTACT_EMAIL}>"
+# FR-OPN-03: link voor een vrijwillige donatie; leeg (of geen https://) = geen link (kern.context).
+DONATIE_URL = os.environ.get("DONATIE_URL", "")
 
 # Mistral (ADR 0016, 0027); de sleutel staat alleen in .env (P08). Het EU-endpoint wordt in stap 8
 # vastgesteld; tot dan de standaard-API.

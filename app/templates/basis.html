@@ -32,18 +32,21 @@
         {% block navigatie %}{% endblock %}
         {% block voettekst %}
             <footer class="voettekst">
-                {# shortcut: links wijzen nog nergens heen; ze krijgen een adres zodra de pagina's bestaan (stap 4 en 10). #}
-                {# Doneren komt erbij zodra er een doneerlink is ingesteld (E8 §5). #}
                 <ul>
                     <li>
-                        <a href="#">{% translate "Privacy" %}</a>
+                        <a href="{% url 'privacy' %}">{% translate "Privacy" %}</a>
                     </li>
                     <li>
-                        <a href="#">{% translate "Voorwaarden" %}</a>
+                        <a href="{% url 'voorwaarden' %}">{% translate "Voorwaarden" %}</a>
                     </li>
                     <li>
-                        <a href="#">{% translate "Toegankelijkheid" %}</a>
+                        <a href="{% url 'toegankelijkheid' %}">{% translate "Toegankelijkheid" %}</a>
                     </li>
+                    {% if donatie_url %}
+                        <li>
+                            <a href="{{ donatie_url }}" rel="noopener noreferrer">{% translate "Doneren" %}</a>
+                        </li>
+                    {% endif %}
                 </ul>
             </footer>
         {% endblock %}
