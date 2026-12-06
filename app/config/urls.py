@@ -16,9 +16,13 @@ from accounts.views import (
     wachtwoord_vergeten,
 )
 from kern.beheer import beheer
-from kern.views import gezond, voorbeeld
+from kern.views import gezond, privacy, toegankelijkheid, voorbeeld, voorwaarden, welkom
 
 urlpatterns: list[URLPattern | URLResolver] = [
+    path("", welkom, name="welkom"),
+    path("privacy/", privacy, name="privacy"),
+    path("voorwaarden/", voorwaarden, name="voorwaarden"),
+    path("toegankelijkheid/", toegankelijkheid, name="toegankelijkheid"),
     path("gezond", gezond, name="gezond"),
     path("voorbeeld", voorbeeld, name="voorbeeld"),
     path("aanmelden/", aanmelden, name="aanmelden"),

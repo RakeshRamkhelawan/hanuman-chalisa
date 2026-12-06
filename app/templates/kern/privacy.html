@@ -1,0 +1,30 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Privacy" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Privacy" %}
+{% endblock kop %}
+{% block inhoud %}
+    {% include "kern/concept.html" %}
+    <section class="kaart">
+        <h2>{% translate "Wat we bewaren" %}</h2>
+        <p>{% translate "Als je een account hebt, bewaart de app:" %}</p>
+        <ul>
+            <li>{% translate "je naam en e-mailadres;" %}</li>
+            <li>{% translate "hoe je de app hebt gevonden;" %}</li>
+            <li>{% translate "je voortgang op het pad;" %}</li>
+            <li>{% translate "je reflecties." %}</li>
+        </ul>
+        <p>{% translate "Een reflectie is privé. Je leraar Loes leest hem alleen als jij hem met haar deelt." %}</p>
+        <h2>{% translate "Waar het staat" %}</h2>
+        <p>{% translate "Alle gegevens staan op een server in de Europese Unie." %}</p>
+        <h2>{% translate "Vragen" %}</h2>
+        <p>
+            {% blocktranslate trimmed %}
+                Heb je een vraag over je gegevens? Mail naar <a href="mailto:{{ contact }}">{{ contact }}</a>.
+            {% endblocktranslate %}
+        </p>
+    </section>
+{% endblock inhoud %}

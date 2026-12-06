@@ -1,6 +1,7 @@
+from django.conf import settings
 from django.db import DatabaseError, connection
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
@@ -32,6 +33,36 @@ ICONEN = [
     ("versturen", _("Versturen")),
     ("lotus", _("Lotus")),
 ]
+
+
+@openbaar
+@require_GET
+def welkom(request: HttpRequest) -> HttpResponse:
+    """Welkomscherm (FR-OPN-01); wie al ingelogd is, gaat door naar Mijn pad."""
+    if request.user.is_authenticated:
+        return redirect("pad")
+    return render(request, "kern/welkom.html", {"vers": VOORBEELDVERS})
+
+
+@openbaar
+@require_GET
+def privacy(request: HttpRequest) -> HttpResponse:
+    """Privacyverklaring, voorlopig een concept (FR-OPN-02; de echte tekst komt met #52)."""
+    return render(request, "kern/privacy.html", {"contact": settings.CONTACT_EMAIL})
+
+
+@openbaar
+@require_GET
+def voorwaarden(request: HttpRequest) -> HttpResponse:
+    """Voorwaarden, voorlopig een concept (FR-OPN-02)."""
+    return render(request, "kern/voorwaarden.html", {"contact": settings.CONTACT_EMAIL})
+
+
+@openbaar
+@require_GET
+def toegankelijkheid(request: HttpRequest) -> HttpResponse:
+    """Toegankelijkheidsverklaring, voorlopig een concept (FR-OPN-02, P17)."""
+    return render(request, "kern/toegankelijkheid.html", {"contact": settings.CONTACT_EMAIL})
 
 
 @openbaar

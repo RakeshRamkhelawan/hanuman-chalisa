@@ -6,6 +6,7 @@ import pytest
 from django.http import HttpRequest
 from django.urls import path
 
+import config.urls
 from kern.logboek import JsonOpmaak, kort_ip
 from kern.rechten import openbaar
 
@@ -18,7 +19,8 @@ def kapot(request: HttpRequest, sleutel: str):
     raise ValueError(f"invoer van een student: {sleutel}")
 
 
-urlpatterns = [path("kapot/<str:sleutel>", kapot)]
+# De echte adressen erbij: de foutpagina linkt in de voettekst naar privacy en de andere pagina's.
+urlpatterns = [path("kapot/<str:sleutel>", kapot), *config.urls.urlpatterns]
 
 
 @pytest.fixture
