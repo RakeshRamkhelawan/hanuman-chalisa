@@ -1,0 +1,20 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{# Kop en navigatie van de drie oefenschermen: begin en score, vraag, uitleg. #}
+{% block titel %}
+    {% blocktranslate with n=nummer %}Oefenen: station {{ n }}{% endblocktranslate %}
+{% endblock titel %}
+{% block terug %}
+    <a class="kopbalk__terug" href="{% url 'station' nummer %}">
+        {% include "kern/icoon.html" with naam="pijl-terug" %}
+        {% blocktranslate with n=nummer %}Station {{ n }}{% endblocktranslate %}</a>
+{% endblock terug %}
+{% block kop %}
+    {% blocktranslate with n=nummer %}Oefenen: station {{ n }}{% endblocktranslate %}
+{% endblock kop %}
+{% block ondertitel %}
+    <p class="kopbalk__ondertitel">{{ thema }}</p>
+{% endblock ondertitel %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="pad" %}
+{% endblock navigatie %}

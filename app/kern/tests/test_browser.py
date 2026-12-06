@@ -272,3 +272,48 @@ def test_pad_station_en_versscherm_zonder_csp_meldingen_en_ernstige_fouten(page,
     page.emulate_media(reduced_motion="reduce")
     assert page.evaluate(duur) == "0s"
     assert fouten == [] and meldingen == []
+
+
+@pytest.mark.eis("SEC-HDR-02", "NFR-GBR-03", "FR-OEF-01", "FR-WRD-01", "FR-WRD-02")
+def test_oefenen_woordenlijst_en_kaarten_zonder_csp_meldingen_en_ernstige_fouten(page, live_server):
+    meldingen: list[str] = []
+    page.on("console", lambda m: meldingen.append(m.text) if m.type == "error" else None)
+    fouten: list[str] = []
+
+    def axe(naam: str) -> None:
+        fouten.extend(
+            f"{naam} {v['id']}: {v['help']}"
+            for v in Axe().run(page).response["violations"]
+            if v["impact"] in ("serious", "critical")
+        )
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), naam
+
+    maak()
+    Oefenvraag.objects.create(
+        station=1, nummer=1, vraag="Wat poetst de *dichter*?", opties=["a", "b", "c"], juist=1
+    )
+    Woord.objects.create(woord="Śrī", devanagari="श्री", betekenis="eerbiedig, *heilig*")
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.goto(f"{live_server.url}/inloggen/?next=/oefenen/station/1/", wait_until="networkidle")
+    page.fill("#id_email", "student@voorbeeld.test")
+    page.fill("#id_wachtwoord", WACHTWOORD)
+    page.click("button[type=submit]")
+    page.click("text=Begin met oefenen")
+    page.wait_for_selector("fieldset")
+    axe("vraag")
+    page.click("text=Controleer je antwoord")  # zonder keuze: de browser houdt het tegen
+    assert page.locator(".melding--fout").count() == 0
+    page.check("input[value='0']")
+    page.click("text=Controleer je antwoord")
+    page.wait_for_selector("#uitleg-kop")
+    axe("uitleg")
+    page.click("text=Bekijk je score")
+    page.wait_for_selector(".scores")
+    axe("score")
+    page.goto(f"{live_server.url}/woordenlijst/?q=sri", wait_until="networkidle")
+    axe("woordenlijst")
+    page.goto(f"{live_server.url}/woordenlijst/kaarten/", wait_until="networkidle")
+    page.click("summary")
+    assert page.locator("details p").is_visible()
+    axe("kaarten")
+    assert fouten == [] and meldingen == []

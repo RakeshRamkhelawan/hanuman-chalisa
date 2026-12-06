@@ -1,5 +1,6 @@
 """Leerinhoud (E7 §5, ADR 0009): los van wat studenten doen, ingelezen uit `skill/`."""
 
+import unicodedata
 from typing import Any
 
 from django.core.exceptions import ValidationError
@@ -97,8 +98,20 @@ class Laag(UitDeSkill):
 
 class WoordQuerySet(QuerySet["Woord"]):
     def zoek(self, term: str) -> "WoordQuerySet":
-        """FR-WRD-01: zoeken in het woord en in de betekenis."""
-        return self.filter(Q(woord__icontains=term) | Q(betekenis__icontains=term))
+        """FR-WRD-01: zoeken in het woord en in de betekenis, zonder op accenten en hoofdletters
+        te letten: "sri" vindt "śrī"."""
+        term = _plat(term)
+        # shortcut: filtert in Python; prima voor de ~50 woorden uit de skill. Bij duizenden
+        # woorden naar `unaccent` in PostgreSQL.
+        return self.filter(
+            pk__in=[w.pk for w in self if term in _plat(w.woord) or term in _plat(w.betekenis)]
+        )
+
+
+def _plat(tekst: str) -> str:
+    """Kleine letters zonder accenten: "Śrī" wordt "sri"."""
+    ontleed = unicodedata.normalize("NFKD", tekst.casefold())
+    return "".join(teken for teken in ontleed if not unicodedata.combining(teken))
 
 
 class Woord(UitDeSkill):

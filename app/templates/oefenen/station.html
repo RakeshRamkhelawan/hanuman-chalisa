@@ -1,0 +1,26 @@
+{% extends "oefenen/_basis.html" %}
+{% load i18n %}
+{% block inhoud %}
+    <section class="kaart">
+        {% if totaal %}
+            {% if scores %}
+                {% include "oefenen/_scores.html" %}
+            {% endif %}
+            <p>
+                {% blocktranslate count n=totaal %}Dit station heeft {{ n }} vraag. Na elk antwoord lees je de uitleg.{% plural %}Dit station heeft {{ n }} vragen. Na elk antwoord lees je de uitleg.{% endblocktranslate %}
+            </p>
+            <form method="post">
+                {% csrf_token %}
+                <button class="knop knop--primair" type="submit" name="begin" value="1">
+                    {% if scores %}
+                        {% translate "Opnieuw oefenen" %}
+                    {% else %}
+                        {% translate "Begin met oefenen" %}
+                    {% endif %}
+                </button>
+            </form>
+        {% else %}
+            <p>{% translate "Voor dit station zijn nog geen oefenvragen." %}</p>
+        {% endif %}
+    </section>
+{% endblock inhoud %}
