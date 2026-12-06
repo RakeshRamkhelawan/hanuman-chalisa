@@ -16,7 +16,7 @@ from datetime import date
 from pathlib import Path
 
 import httpx
-from django.core.management.base import BaseCommand, CommandParser
+from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
 from django.utils import timezone
 
@@ -48,6 +48,12 @@ class Command(BaseCommand):
         parser.add_argument("--skill", type=Path, default=SKILL, help="De map met de skill.")
 
     def handle(self, *args: object, map: Path, skill: Path, **opties: object) -> None:  # noqa: A002
+        # Een typefout in de map zou alle documenten "verwijderd" laten lijken, en ze wissen (#112).
+        for naam, pad in (("--map", map), ("--skill", skill)):
+            if not pad.is_dir():
+                raise CommandError(
+                    f"{naam} {pad} bestaat niet; de kennisbank blijft zoals hij was."
+                )
         telling: Counter[str] = Counter()
         geldig = set()
         gewijzigd = []

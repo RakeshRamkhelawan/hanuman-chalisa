@@ -1,0 +1,10 @@
+# Elke nacht om 02:00 (E7); Persistent haalt een gemiste run in na een herstart van de server.
+[Unit]
+Description=Oude links en sessies opruimen hanumanchalisa elke nacht (%i)
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 Europe/Amsterdam
+Persistent=true
+
+[Install]
+WantedBy=timers.target

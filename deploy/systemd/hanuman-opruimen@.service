@@ -1,0 +1,11 @@
+# Oude links en sessies opruimen (E7, #112); %i is de omgeving (test of prod).
+# Installeren: zie docs/server.md, sectie Opruimen.
+[Unit]
+Description=Oude links en sessies opruimen hanumanchalisa (%i)
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/hanumanchalisa/%i
+ExecStart=/usr/bin/docker compose exec -T app python manage.py ruim_tokens_op
