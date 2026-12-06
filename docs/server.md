@@ -121,11 +121,15 @@ Herhaalbaar. Wat Loes in de database heeft aangepast, slaat de import over en me
 
 ## Leerinhoud exporteren (#35, FR-INH-03, P15)
 
-Schrijft de inhoud uit de database terug naar een kopie van de skill in de container, en stuurt die als tar naar de eigen computer. Vanuit de repository, via Bash:
+Schrijft de inhoud uit de database terug naar een kopie van de skill in een nieuwe tijdelijke map in de container, en stuurt die als tar naar de eigen computer. Het script (`<omgeving>` invullen):
 
 ```bash
-mkdir -p "$TEMP/export" && ssh ubuntu@git.kindstem.nl 'sudo sh -c "cd /srv/hanumanchalisa/<omgeving> && docker compose exec -T app sh -c \"rm -rf /tmp/skill && cp -r /skill /tmp/skill && python manage.py exporteer_inhoud --map /tmp/skill >&2 && tar -C /tmp -c skill\""' </dev/null | tar -x -C "$TEMP/export"
+set -e
+cd /tmp
+sudo sh -c 'cd /srv/hanumanchalisa/<omgeving> && docker compose exec -T app sh -c "d=\$(mktemp -d) && cp -r /skill \$d/ && python manage.py exporteer_inhoud --map \$d/skill >&2 && tar -C \$d -c skill"' </dev/null
 ```
+
+Vanuit Bash: `mkdir <map> && ssh ubuntu@git.kindstem.nl 'bash -s' < export.sh | tar -x -C <map>`. Geef `<map>` als POSIX-pad (`/c/…`): met het Windows-pad uit `$TEMP` faalt `tar`.
 
 De export noemt de bestanden die anders zijn dan de skill in het image ("Bijgewerkt: …"), of meldt dat er geen verschil is. Kopieer alleen die bestanden naar `skill/`, op een eigen tak; Loes keurt de wijziging goed in een pull request. De database verandert niet.
 
