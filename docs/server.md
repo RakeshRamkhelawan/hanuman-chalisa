@@ -112,6 +112,16 @@ sudo systemctl daemon-reload && sudo systemctl enable --now hanuman-mail@<omgevi
 
 Controleren: `systemctl list-timers 'hanuman-mail@*'` en `journalctl -u hanuman-mail@<omgeving> -n 5`.
 
+## Testaccount (#24)
+
+Zolang aanmelden (#22) er nog niet is, maakt Loes op test zelf een bevestigd testaccount. Het wachtwoord typt ze in, onzichtbaar; het komt alleen als hash in de database:
+
+```bash
+sudo sh -c "cd /srv/hanumanchalisa/test && docker compose exec app python manage.py maak_testaccount <e-mail> <naam>"
+```
+
+Op productie weigert het commando (`OMGEVING=prod`).
+
 ## Rol toekennen (#20, FR-ACC-10)
 
 De leraarsrol kan alleen hier, nooit via de app:

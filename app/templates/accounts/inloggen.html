@@ -1,0 +1,35 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Inloggen" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Inloggen" %}
+{% endblock kop %}
+{% block inhoud %}
+    {% if uitgelogd %}
+        <p class="melding melding--goed" role="status">{% translate "Je bent uitgelogd." %}</p>
+    {% endif %}
+    <form class="kaart" method="post" action="{% url 'inloggen' %}" novalidate>
+        {% csrf_token %}
+        {% for fout in formulier.non_field_errors %}
+            <p class="melding melding--fout" role="alert">{{ fout }}</p>
+        {% endfor %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="veld">
+            <label for="id_email">{{ formulier.email.label }}</label>
+            {{ formulier.email }}
+            {% for fout in formulier.email.errors %}<p class="melding melding--fout">{{ fout }}</p>{% endfor %}
+        </div>
+        <div class="veld">
+            <label for="id_wachtwoord">{{ formulier.wachtwoord.label }}</label>
+            {{ formulier.wachtwoord }}
+            {% for fout in formulier.wachtwoord.errors %}<p class="melding melding--fout">{{ fout }}</p>{% endfor %}
+        </div>
+        <div class="veld veld--vink">
+            {{ formulier.blijven }}
+            <label for="id_blijven">{{ formulier.blijven.label }}</label>
+        </div>
+        <button class="knop knop--primair" type="submit">{% translate "Inloggen" %}</button>
+    </form>
+{% endblock inhoud %}

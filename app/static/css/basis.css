@@ -261,6 +261,14 @@ a:hover { color: var(--kleur-indigo-hover); }
   font: 17px var(--letter-tekst);
 }
 .veld .hulptekst { margin: var(--ruimte-1) 0 0; }
+.veld--vink { display: flex; align-items: center; gap: var(--ruimte-2); }
+.veld--vink label { margin: 0; font-weight: 400; }
+.veld--vink input { width: 24px; min-height: 24px; height: 24px; }
+
+/* Meldingen bij een formulier */
+.melding { margin: 0 0 var(--ruimte-5); padding: var(--ruimte-3) var(--ruimte-4); border-radius: var(--afronding-invoer); }
+.melding--fout { background: var(--kleur-let-op-vlak); color: var(--kleur-fout); }
+.melding--goed { background: var(--kleur-goed-vlak); color: var(--kleur-goed-tekst); }
 
 /* Pictogrammen op de voorbeeldpagina */
 .iconen { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--ruimte-3); list-style: none; padding: 0; margin: 0; }

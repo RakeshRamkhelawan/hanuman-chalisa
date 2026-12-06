@@ -1,0 +1,3 @@
+{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% blocktranslate %}Er is vijf keer een fout wachtwoord ingevoerd voor het leraarsaccount. Inloggen is geblokkeerd tot {{ tot }}.{% endblocktranslate %}
+
+{% translate "Was jij dit niet? Wijzig dan je wachtwoord zodra je weer kunt inloggen." %}{% endblock %}

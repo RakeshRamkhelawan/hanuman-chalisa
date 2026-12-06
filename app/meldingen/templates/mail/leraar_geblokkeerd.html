@@ -1,0 +1,9 @@
+{% extends "mail/basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Leraarsaccount tijdelijk geblokkeerd" %}
+{% endblock titel %}
+{% block inhoud %}
+    <p>{% blocktranslate %}Er is vijf keer een fout wachtwoord ingevoerd voor het leraarsaccount. Inloggen is geblokkeerd tot {{ tot }}.{% endblocktranslate %}</p>
+    <p>{% translate "Was jij dit niet? Wijzig dan je wachtwoord zodra je weer kunt inloggen." %}</p>
+{% endblock inhoud %}
