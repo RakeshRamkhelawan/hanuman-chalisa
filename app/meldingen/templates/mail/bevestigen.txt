@@ -1,0 +1,5 @@
+{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% blocktranslate %}Welkom, {{ naam }}. Bevestig je e-mailadres met deze link; hij werkt 24 uur:{% endblocktranslate %}
+
+{{ link }}
+
+{% translate "Heb jij je niet aangemeld? Dan kun je deze mail negeren." %}{% endblock %}

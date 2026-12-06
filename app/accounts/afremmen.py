@@ -1,4 +1,4 @@
-"""Afremmen en blokkeren bij foute inlogpogingen (SEC-AUT-03, SEC-AUT-11).
+"""Afremmen bij foute inlogpogingen (SEC-AUT-03/11) en bij aanmelden (SEC-AUT-12).
 
 Geteld per e-mailadres (ook als er geen account bij hoort, zodat de reactie niets verraadt,
 SEC-AUT-07) en per IP-adres. Vanaf de eerste drempel wacht je steeds langer (2, 4, 8 … seconden),
@@ -32,14 +32,18 @@ IP = Regel(5, 10, timedelta(minutes=15))
 def _sleutels(email: str, ip: str) -> list[tuple[str, Regel]]:
     leraar = Gebruiker.objects.filter(email=email, rol=Gebruiker.Rol.LERAAR).exists()
     sleutels = [(f"inloggen:email:{email}", LERAAR if leraar else STUDENT)]
-    try:
-        # Bezoekers via IPv6 komen nu binnen met één intern Docker-adres (docs/server.md, #17);
-        # tellen per IP zou dan iedereen op IPv6 samen blokkeren. Daarom alleen echte adressen.
-        if not ipaddress.ip_address(ip).is_private:
-            sleutels.append((f"inloggen:ip:{ip}", IP))
-    except ValueError:
-        pass
+    if _telt(ip):
+        sleutels.append((f"inloggen:ip:{ip}", IP))
     return sleutels
+
+
+def _telt(ip: str) -> bool:
+    # Bezoekers via IPv6 komen nu binnen met één intern Docker-adres (docs/server.md, #17);
+    # tellen per IP zou dan iedereen op IPv6 samen blokkeren. Daarom alleen echte adressen.
+    try:
+        return not ipaddress.ip_address(ip).is_private
+    except ValueError:
+        return False
 
 
 def _wacht(telling: dict, regel: Regel) -> float:
@@ -71,3 +75,18 @@ def fout(email: str, ip: str) -> None:
 
 def gelukt(email: str) -> None:
     cache.delete(f"inloggen:email:{email}")
+
+
+AANMELDEN_PER_UUR = 5
+
+
+def aanmelden(ip: str) -> bool:
+    """Telt een aanmelding van dit IP-adres; False vanaf de 6e binnen het uur (FR-ACC-12)."""
+    if not _telt(ip):
+        return True
+    sleutel, nu = f"aanmelden:ip:{ip}", time.time()
+    tijden = [t for t in cache.get(sleutel, []) if nu - t < 3600]
+    if len(tijden) >= AANMELDEN_PER_UUR:
+        return False
+    cache.set(sleutel, [*tijden, nu], 3600)
+    return True

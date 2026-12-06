@@ -1,0 +1,55 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Aanmelden" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Aanmelden" %}
+{% endblock kop %}
+{% block inhoud %}
+    <form class="kaart" method="post" action="{% url 'aanmelden' %}" novalidate>
+        {% csrf_token %}
+        {% for fout in formulier.non_field_errors %}
+            <p class="melding melding--fout" role="alert">{{ fout }}</p>
+        {% endfor %}
+        {% for veld in formulier.visible_fields %}
+            {% if veld.name == "website" %}
+                <div class="lokveld" aria-hidden="true">
+                    <label for="{{ veld.id_for_label }}">{{ veld.label }}</label>
+                    {{ veld }}
+                </div>
+            {% elif veld.widget_type == "checkbox" %}
+                <div class="veld veld--vink">
+                    {{ veld }}
+                    <label for="{{ veld.id_for_label }}">{{ veld.label }}</label>
+                </div>
+                {% for fout in veld.errors %}
+                    <p class="melding melding--fout" id="fout_{{ veld.name }}" role="alert">{{ fout }}</p>
+                {% endfor %}
+            {% else %}
+                <div class="veld">
+                    <label for="{{ veld.id_for_label }}">{{ veld.label }}</label>
+                    {{ veld }}
+                    {% if veld.help_text %}
+                        <p class="hulptekst" id="hulp_{{ veld.name }}">{{ veld.help_text }}</p>
+                    {% endif %}
+                    {% for fout in veld.errors %}
+                        <p class="melding melding--fout" id="fout_{{ veld.name }}" role="alert">{{ fout }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% if veld.name == "herkomst" %}
+                <div class="tipvlak">
+                    {% include "kern/icoon.html" with naam="info" %}
+                    <p>
+                        {% translate "We bewaren je naam, je e-mailadres, je voortgang en je reflecties. Een reflectie ziet de leraar alleen als jij die deelt." %}
+                    </p>
+                </div>
+            {% endif %}
+        {% endfor %}
+        <button class="knop knop--primair" type="submit">{% translate "Account maken" %}</button>
+    </form>
+    <p>
+        {% translate "Heb je al een account?" %} <a href="{% url 'inloggen' %}">{% translate "Inloggen" %}</a>
+    </p>
+{% endblock inhoud %}

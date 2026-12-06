@@ -1,7 +1,6 @@
 """Inloggen, uitloggen, sessies en afremmen (FR-ACC-03/04/06, SEC-AUT-03/07/11, SEC-SES)."""
 
 import secrets
-import time
 
 import pytest
 from django.contrib.sessions.models import Session
@@ -10,30 +9,13 @@ from django.core.management.base import CommandError
 from django.utils import timezone
 
 from accounts.models import Gebruiker
+from accounts.tests.conftest import Klok
 from meldingen.models import Uitgaand
 
 pytestmark = pytest.mark.django_db
 WACHTWOORD = secrets.token_urlsafe(16)  # per testrun anders; nooit een vaste waarde
 FOUT = secrets.token_urlsafe(16)
 PUBLIEK = "8.8.8.8"
-
-
-class Klok:
-    def __init__(self) -> None:
-        self.nu = time.time()
-
-    def __call__(self) -> float:
-        return self.nu
-
-    def verder(self, seconden: float) -> None:
-        self.nu += seconden
-
-
-@pytest.fixture
-def klok(monkeypatch) -> Klok:
-    klok = Klok()
-    monkeypatch.setattr(time, "time", klok)
-    return klok
 
 
 def maak(

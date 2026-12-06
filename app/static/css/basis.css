@@ -250,7 +250,8 @@ a:hover { color: var(--kleur-indigo-hover); }
 /* Formulierveld */
 .veld { margin-bottom: var(--ruimte-5); }
 .veld label { display: block; font-weight: 600; margin-bottom: var(--ruimte-1); }
-.veld input {
+.veld input,
+.veld select {
   width: 100%;
   min-height: 48px;
   padding: 0 var(--ruimte-3);
@@ -264,6 +265,8 @@ a:hover { color: var(--kleur-indigo-hover); }
 .veld--vink { display: flex; align-items: center; gap: var(--ruimte-2); }
 .veld--vink label { margin: 0; font-weight: 400; }
 .veld--vink input { width: 24px; min-height: 24px; height: 24px; }
+/* Lokveld tegen bots (FR-ACC-12): buiten beeld en buiten de tabvolgorde */
+.lokveld { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
 /* Meldingen bij een formulier */
 .melding { margin: 0 0 var(--ruimte-5); padding: var(--ruimte-3) var(--ruimte-4); border-radius: var(--afronding-invoer); }

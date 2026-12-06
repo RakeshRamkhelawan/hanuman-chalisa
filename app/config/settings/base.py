@@ -112,6 +112,17 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Eigen gebruikersmodel met e-mail als inlognaam (E7 §5); wachtwoorden met Argon2id (SEC-AUT-02).
 AUTH_USER_MODEL = "accounts.Gebruiker"
 PASSWORD_HASHERS = ["accounts.hashers.Argon2idHasher"]
+# SEC-AUT-01: minstens 12 tekens, geen eisen aan tekensoorten, niet op Django's lijst van 20.000
+# veelgebruikte wachtwoorden.
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        "NAME": "accounts.wachtwoord.MinimaleLengte",
+        "OPTIONS": {"min_length": 12},
+    },
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+]
+# Versie van de privacyverklaring waarmee een student instemt (FR-ACC-02); "concept" tot #52.
+PRIVACY_VERSIE = "concept"
 
 # Gedeelde cache voor alle werkprocessen (snelheidslimiet, ADR 0029); tabel via createcachetable.
 CACHES = {

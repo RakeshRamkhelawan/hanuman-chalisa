@@ -1,0 +1,12 @@
+{% extends "mail/basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Je hebt al een account" %}
+{% endblock titel %}
+{% block inhoud %}
+    <p>{% translate "Iemand wilde zich aanmelden met dit e-mailadres, maar er is al een account mee. Was jij dat? Log dan in:" %}</p>
+    <p>
+        <a href="{{ link }}">{% translate "Inloggen" %}</a>
+    </p>
+    <p>{% translate "Was jij dit niet? Dan kun je deze mail negeren; er is niets veranderd." %}</p>
+{% endblock inhoud %}
