@@ -43,6 +43,10 @@ De tekst, in gewone alinea's…
 5. **Samenvoegen en inlezen.** Na samenvoegen bij de volgende uitrol (P10, stap 5) of direct: `manage.py importeer_kennis`. Alleen nieuwe of gewijzigde documenten worden opnieuw ingelezen.
 6. **Controle.** Eén proefvraag aan de gids over het nieuwe document; de bron moet onder het antwoord staan.
 
+## De skill
+
+De referentiebestanden in `skill/references/` worden zonder kop ingelezen, via een vaste toewijzing in `app/kennis/skill.py`: per bestand de bron en licentie, en het bestand geknipt per vers (regel `**19**`), per tabelrij (episodes) of per kopje. Stukken die aanwijzingen aan de AI zijn, staan daar in `UITGESLOTEN`. Komt er een referentiebestand bij, dan krijgt het daar eerst een regel (#60).
+
 ## Intrekken of wijzigen
 
 - Wijzigen: zelfde stappen; het document wordt opnieuw ingelezen.

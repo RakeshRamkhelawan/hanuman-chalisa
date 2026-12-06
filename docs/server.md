@@ -135,7 +135,7 @@ De export noemt de bestanden die anders zijn dan de skill in het image ("Bijgewe
 
 ## Kennis importeren (#59, FR-KEN-03, P18)
 
-Leest de kennisdocumenten uit `kennis/` (in het image: `/kennis`) in de kennisbank:
+Leest de kennisdocumenten uit `kennis/` (in het image: `/kennis`) en de referentiebestanden van de skill (`/skill/references`) in de kennisbank:
 
 ```bash
 sudo sh -c "cd /srv/hanumanchalisa/<omgeving> && docker compose exec -T app python manage.py importeer_kennis" </dev/null

@@ -61,7 +61,10 @@ def schrijf(
 
 def importeer(map: Path) -> tuple[str, str]:
     uit, fout = StringIO(), StringIO()
-    call_command("importeer_kennis", "--map", str(map), stdout=uit, stderr=fout)
+    geen_skill = str(map.parent / "geen-skill")
+    call_command(
+        "importeer_kennis", "--map", str(map), "--skill", geen_skill, stdout=uit, stderr=fout
+    )
     return uit.getvalue().strip(), fout.getvalue()
 
 
