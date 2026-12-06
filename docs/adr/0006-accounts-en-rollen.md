@@ -1,6 +1,6 @@
 # 0006. Accounts: e-mail en wachtwoord, e-mailbevestiging, twee rollen
 
-- **Status:** Geaccepteerd
+- **Status:** Geaccepteerd; het deel over rollen is vervangen door [0035](0035-meerdere-leraren.md)
 - **Datum:** 2026-12-04
 - **Besloten door:** Loes
 

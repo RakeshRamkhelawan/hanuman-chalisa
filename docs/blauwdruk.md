@@ -15,27 +15,28 @@ Versie 1 van hanumanchalisa.nl is een leeromgeving waarin een student met een ei
 - Het leerpad: 6 stations, per vers 6 lagen (klank, woord, verhaal, stemmen, binnenkant, stilte) die de student vrij kan openen, inhoud uit de Hanuman Chalisa-skill.
 - Voortgang, oefenvragen per station, reflecties per vers, reciteerlogboek.
 - Een AI-gids bij elk vers: de student stelt vragen en krijgt antwoord op basis van de inhoud uit de skill (Mistral Small 4 via het EU-endpoint, met een daglimiet).
-- Leraarsomgeving: overzicht van alle studenten, opdrachten, feedback, eigen notities.
+- Leraarsomgeving: overzicht van de eigen studenten (Loes: alle), opdrachten, feedback, notities; meerdere leraren, elke student heeft één leraar.
 - AVG-basis: toestemming, privacyverklaring, gegevens downloaden en account verwijderen.
 
 **Niet in versie 1:**
 
 - Eigen audio-opnames van de recitatie.
 - Betalingen of abonnementen (wel een link voor een vrijwillige donatie).
-- Meerdere leraren of groepen.
+- Groepen met meerdere leraren per student.
 - Een mobiele app (de website werkt wel goed op de telefoon).
 - Forum of contact tussen studenten onderling.
 
 ## Rollen
 
-Er zijn twee rollen. Omdat Loes de enige leraar is, is de leraar ook de beheerder; er zijn geen groepen nodig.
+Er zijn drie rollen (ADR 0035). Elke student heeft één leraar; Loes is beheerder en ziet alle studenten.
 
 | Rol | Wie | Mag |
 | --- | --- | --- |
 | Student | Iedereen die zich aanmeldt | Eigen pad volgen, eigen gegevens zien, reflecties delen met de leraar, eigen account downloaden of verwijderen |
-| Leraar (= beheerder) | Alleen Loes | Alle studenten zien, opdrachten geven, lagen openzetten, feedback geven, eigen notities per student, accounts blokkeren |
+| Leraar | Wie Loes daarvoor aanwijst | Eigen studenten zien, opdrachten geven, feedback geven, notities per student, eigen studenten blokkeren |
+| Beheerder | Loes | Alles van een leraar voor alle studenten, plus studenten koppelen en verplaatsen, beheerscherm, inhoud en kennisbank |
 
-Een leraarsaccount kan niet via de aanmeldpagina ontstaan; die rol wordt eenmalig op de server toegekend. Komt er later een tweede leraar, dan wordt een groepsindeling toegevoegd (versie 2).
+Een leraars- of beheerdersaccount kan niet via de aanmeldpagina ontstaan; die rol wordt op de server toegekend. Wordt een student verplaatst, dan gaan gedeelde reflecties, opdrachten en notities mee naar de nieuwe leraar en ziet de vorige niets meer. Feedback gaat naar de eigen leraar en naar Loes.
 
 ## Gebruikersreizen
 
@@ -288,7 +289,7 @@ Alle open vragen zijn op 4 december 2026 beantwoord en hierboven verwerkt.
 | Herkomstkanalen | Sociale media, tempel of satsang, via een bekende, zoekmachine (plus "anders") |
 | Betaling | Gratis, met een link voor een vrijwillige donatie |
 | Lagen | Vrij bladeren; de leraar ziet wat gelezen is |
-| Melding bij gedeelde reflectie | Direct een e-mail aan Loes |
+| Melding bij gedeelde reflectie | Direct een e-mail aan de eigen leraar |
 | Minimumleeftijd | 16 jaar |
 | Inactieve accounts | Waarschuwing na 12 maanden zonder gebruik, verwijderd na 1 maand zonder reactie |
 | Code-review | Door een tweede AI-model (Gemini of Mistral), vóór livegang; geen menselijke reviewer (bewust geaccepteerd risico) |
@@ -310,3 +311,4 @@ Alle open vragen zijn op 4 december 2026 beantwoord en hierboven verwerkt.
 | Privacyverklaring | Concept door Claude; Loes is verwerkingsverantwoordelijke onder haar eigen naam |
 | Stijl | Naar het traditionele Chalisa-boekje: saffraan, goud, crème, indigo; toegankelijk volgens WCAG 2.1 AA |
 | Architectuurbesluiten | Per onderwerp een ADR in de repository, map docs/adr |
+| Meerdere leraren (6 december 2026) | Elke student heeft één leraar, Loes is beheerder; bij verplaatsen gaat alles mee, ook notities; feedback naar de eigen leraar en naar Loes (ADR 0035) |

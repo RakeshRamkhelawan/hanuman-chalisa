@@ -4,7 +4,7 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 
 **Prioriteit (MoSCoW):** **M** = moet in versie 1 · **S** = zou in versie 1 moeten, mag schuiven bij tijdgebrek (alleen met akkoord van Loes) · **C** = kan, als er ruimte is · **W** = niet in versie 1.
 
-**Rollen:** *bezoeker* (niet ingelogd), *student*, *leraar* (Loes, tevens beheerder).
+**Rollen:** *bezoeker* (niet ingelogd), *student*, *leraar* (begeleidt de eigen studenten), *beheerder* (Loes: alles van een leraar, voor alle studenten, plus beheer; ADR 0035). Waar "leraar" staat, geldt het ook voor de beheerder.
 
 ---
 
@@ -29,10 +29,10 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 | FR-ACC-05 | Wachtwoord vergeten: herstellink per mail (1 uur geldig, één keer bruikbaar) | M | Link werkt één keer; daarna en na 1 uur ongeldig |
 | FR-ACC-06 | Meldingen verraden niet of een e-mailadres al een account heeft (aanmelden, inloggen, herstel) | M | Zelfde melding voor bestaand en niet-bestaand adres |
 | FR-ACC-07 | Mijn account: naam en wachtwoord wijzigen; e-mail wijzigen met bevestiging op het nieuwe adres | M | Wijzigingen werken; nieuw adres pas actief na bevestiging |
-| FR-ACC-08 | Tweestapsverificatie (app-code) is een keuze voor iedereen, ook voor de leraar; aan- en uitzetten in Mijn account, met eenmalige herstelcodes (ADR 0023) | M | Aanzetten, inloggen met code en uitzetten werken voor student en leraar |
-| FR-ACC-09 | Leraar zonder tweestapsverificatie ziet bij elke keer inloggen een herinnering om het aan te zetten | S | Herinnering zichtbaar zolang het uit staat |
-| FR-ACC-10 | De leraarsrol kan alleen op de server worden toegekend, nooit via de app | M | Geen enkel formulier of verzoek kan de rol wijzigen |
-| FR-ACC-11 | E-mail aan de leraar bij inloggen op het leraarsaccount vanaf een nieuw apparaat of nieuwe browser (ADR 0023) | M | Mail komt aan bij eerste login op nieuw apparaat |
+| FR-ACC-08 | Tweestapsverificatie (app-code) is een keuze voor student en beheerder en verplicht voor een leraar (ADR 0023, 0035); aan- en uitzetten in Mijn account, met eenmalige herstelcodes | M | Aanzetten, inloggen met code en uitzetten werken voor student, leraar en beheerder |
+| FR-ACC-09 | Beheerder zonder tweestapsverificatie ziet bij elke keer inloggen een herinnering om het aan te zetten; een leraar zonder tweestapsverificatie ziet geen studentgegevens, alleen de vraag om het aan te zetten (ADR 0035) | S | Herinnering zichtbaar zolang het uit staat; leraar zonder tweestap krijgt geen studentgegevens |
+| FR-ACC-10 | De rollen leraar en beheerder kunnen alleen op de server worden toegekend, nooit via de app | M | Geen enkel formulier of verzoek kan de rol wijzigen |
+| FR-ACC-11 | E-mail aan de leraar of beheerder bij inloggen op diens account vanaf een nieuw apparaat of nieuwe browser (ADR 0023) | M | Mail komt aan bij eerste login op nieuw apparaat |
 | FR-ACC-12 | Bescherming tegen nepaccounts: max. 5 aanmeldingen per IP-adres per uur, en een onzichtbaar lokveld voor bots; geen externe captcha (ADR 0025) | M | 6e aanmelding binnen het uur geweigerd; ingevuld lokveld → geen account, nette melding |
 
 ## PAD — Leerpad
@@ -107,7 +107,7 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 | FR-GDS-11 | De gids blijft bij het onderwerp: alleen vragen over de Hanuman Chalisa, het vers en de achtergrond ervan; andere verzoeken (huiswerk, code, algemeen gesprek) weigert hij vriendelijk | M | Evaluatievragen hierover goed beoordeeld |
 | FR-GDS-12 | Inhoudsfilter: elke vraag wordt vóór verzenden en elk antwoord vóór tonen gecontroleerd met Mistral Moderation; afgekeurde vragen worden vriendelijk geweigerd zonder aanroep van het hoofdmodel, afgekeurde antwoorden niet getoond (ADR 0025) | M | Test met nep-moderatie: afgekeurde vraag → geen aanroep hoofdmodel |
 | FR-GDS-13 | Limiet voor alle studenten samen (start 500 vragen per dag) en een lagere limiet voor nieuwe accounts (start 5 per dag in de eerste 3 dagen) | M | Boven de limiet geweigerd met nette melding |
-| FR-GDS-14 | Signalering zonder meelezen: na 3 geweigerde vragen binnen 24 uur wordt de gids voor dat account 24 uur uitgeschakeld en krijgt de leraar een melding met alleen soort en aantal, nooit de tekst | M | Melding bevat geen vraagtekst; gids na 24 uur weer beschikbaar |
+| FR-GDS-14 | Signalering zonder meelezen: na 3 geweigerde vragen binnen 24 uur wordt de gids voor dat account 24 uur uitgeschakeld en krijgen de eigen leraar en de beheerder een melding met alleen soort en aantal, nooit de tekst | M | Melding bevat geen vraagtekst; gids na 24 uur weer beschikbaar |
 
 ## KEN — Kennisbank voor de gids (ADR 0027)
 
@@ -127,7 +127,7 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 
 | Nr | Eis | Prio | Toetsbaar als |
 | --- | --- | --- | --- |
-| FR-FBK-01 | Knop "Geef feedback" bij elk vers en op Mijn pad; max. 2.000 tekens | M | Feedback komt bij de leraar binnen |
+| FR-FBK-01 | Knop "Geef feedback" bij elk vers en op Mijn pad; max. 2.000 tekens | M | Feedback komt bij de eigen leraar en bij de beheerder binnen (ADR 0035) |
 | FR-FBK-02 | Leraar markeert feedback als verwerkt / niet verwerkt met korte notitie | S | Status wordt bewaard |
 
 ## OPD — Opdrachten en berichten
@@ -143,12 +143,14 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 
 | Nr | Eis | Prio | Toetsbaar als |
 | --- | --- | --- | --- |
-| FR-LER-01 | Overzicht van alle studenten: naam, huidig station, laatste activiteit, markering "staat stil" (14 dagen geen activiteit) | M | Gegevens kloppen |
+| FR-LER-01 | Overzicht van de eigen studenten (beheerder: alle studenten): naam, huidig station, laatste activiteit, markering "staat stil" (14 dagen geen activiteit) | M | Gegevens kloppen |
 | FR-LER-02 | Per student: pad met gelezen lagen, oefenresultaten, gedeelde reflecties, opdrachten | M | Geen niet-gedeelde reflecties of gidsgesprekken zichtbaar |
-| FR-LER-03 | Eigen notitie per student, nooit zichtbaar voor de student | M | Toegangstest |
-| FR-LER-04 | Aanmeldingen: nieuwe studenten met herkomstkanaal; student blokkeren en deblokkeren | M | Geblokkeerde student kan niet inloggen |
-| FR-LER-05 | Feedback-overzicht (zie FBK) | M | Alle feedback zichtbaar |
+| FR-LER-03 | Notities per student met de naam van wie ze schreef; zichtbaar voor de huidige leraar van de student (ook notities van eerdere leraren) en de beheerder, nooit voor de student | M | Toegangstest |
+| FR-LER-04 | Aanmeldingen: nieuwe studenten met herkomstkanaal; student blokkeren en deblokkeren (leraar: eigen studenten; beheerder: iedereen) | M | Geblokkeerde student kan niet inloggen |
+| FR-LER-05 | Feedback-overzicht (zie FBK): leraar ziet feedback van de eigen studenten, beheerder alle feedback | M | Juiste feedback zichtbaar |
 | FR-LER-06 | Lagen of verzen voor een student als aandachtspunt markeren | C | — |
+| FR-LER-07 | Elke student heeft één begeleider (leeg = de beheerder); de beheerder koppelt en verplaatst studenten, ook bij overdracht als een leraar stopt; elke koppeling in het beveiligingslog; de student ziet wie de begeleider is (ADR 0035) | M | Na verplaatsen ziet de nieuwe leraar alles (gedeelde reflecties, reacties, opdrachten, oefenresultaten, notities) en de vorige niets meer |
+| FR-LER-08 | Een leraar ziet alleen de eigen studenten; elk adres van een andere student geeft 404 (ADR 0035) | M | Toegangstest met twee leraren |
 
 ## INH — Inhoudsbeheer
 
@@ -173,11 +175,11 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 
 | Nr | Eis | Prio | Toetsbaar als |
 | --- | --- | --- | --- |
-| FR-MAIL-01 | Mails: bevestiging, wachtwoordherstel, wijziging e-mail, feedback/opdracht van leraar (aan student), gedeelde reflectie en nieuwe feedback (aan Loes), waarschuwing inactiviteit | M | Elke mail heeft een test |
+| FR-MAIL-01 | Mails: bevestiging, wachtwoordherstel, wijziging e-mail, feedback/opdracht van leraar (aan student), gedeelde reflectie (aan de eigen leraar) en nieuwe feedback (aan de eigen leraar en de beheerder), waarschuwing inactiviteit | M | Elke mail heeft een test |
 | FR-MAIL-02 | Afzender info@hanumanchalisa.nl; Nederlandstalig; platte tekst + eenvoudige HTML-versie | M | Beide versies aanwezig |
 | FR-MAIL-03 | Mails bevatten nooit inhoud van reflecties, gesprekken of feedback, alleen een link | M | Test op inhoud van de mail |
 | FR-MAIL-04 | Mislukte mails worden opnieuw geprobeerd (wachtrij) en gelogd | M | Test met tijdelijk onbereikbare mailserver |
 
 ## W — Bewust niet in versie 1
 
-Eigen audio-opnames · betalingen · meerdere leraren of groepen · mobiele app · contact tussen studenten · inloggen met Google/Facebook · Engelse vertaling (wel voorbereid, FR-INH-04).
+Eigen audio-opnames · betalingen · groepen (meerdere leraren per student) · mobiele app · contact tussen studenten · inloggen met Google/Facebook · Engelse vertaling (wel voorbereid, FR-INH-04).

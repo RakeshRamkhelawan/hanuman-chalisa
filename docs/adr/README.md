@@ -9,7 +9,7 @@ Elk technisch besluit voor hanumanchalisa.nl, met het waarom. Zie [0001](0001-we
 | 0003 | [Django als framework](0003-django.md) | Geaccepteerd |
 | 0004 | [PostgreSQL als database](0004-postgresql.md) | Geaccepteerd |
 | 0005 | [Docker Compose en Caddy, naast Kindstem op één OVH-server](0005-docker-caddy-ovh.md) | Geaccepteerd |
-| 0006 | [Accounts: e-mail en wachtwoord, e-mailbevestiging, twee rollen](0006-accounts-en-rollen.md) | Geaccepteerd |
+| 0006 | [Accounts: e-mail en wachtwoord, e-mailbevestiging, twee rollen](0006-accounts-en-rollen.md) | Geaccepteerd; rollen vervangen door 0035 |
 | 0007 | [Autorisatie server-side, bewezen met toegangstests](0007-autorisatie-server-side.md) | Geaccepteerd |
 | 0008 | [Privacy by design](0008-privacy-by-design.md) | Geaccepteerd |
 | 0009 | [Leerinhoud gescheiden van gebruikersgegevens, met de skill als bron](0009-inhoud-gescheiden.md) | Geaccepteerd |
@@ -38,3 +38,4 @@ Elk technisch besluit voor hanumanchalisa.nl, met het waarom. Zie [0001](0001-we
 | 0032 | [Bewaking: logbestand met logrotate, fouten en schijfruimte via een heartbeat](0032-bewaking-met-heartbeat-en-logbestand.md) | Geaccepteerd |
 | 0033 | [Achtergrondtaken als timers op de server, niet in een cron-container](0033-achtergrondtaken-als-timers.md) | Geaccepteerd |
 | 0034 | [Stations naar thema, en zes lagen langs lichaam, gevoel, verstand en ziel](0034-stations-en-lagen-per-vers.md) | Geaccepteerd |
+| 0035 | [Meerdere leraren: elke student heeft één leraar, Loes is beheerder](0035-meerdere-leraren.md) | Geaccepteerd |

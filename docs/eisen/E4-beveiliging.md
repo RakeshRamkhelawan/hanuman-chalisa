@@ -36,7 +36,7 @@ De app voldoet aan OWASP ASVS 5.0.0 niveau 2 (ADR 0020). Hieronder staat wat dat
 | SEC-TOE-01 | Alles standaard dicht; elke view heeft een expliciete regel (E2) |
 | SEC-TOE-02 | Gegevens van een student alleen op te vragen via selectors die op eigenaar filteren; "niet van jou" geeft 404 |
 | SEC-TOE-03 | Leraar ziet nooit niet-gedeelde reflecties, gidsgesprekken of wachtwoordgegevens |
-| SEC-TOE-04 | Beheerscherm alleen voor de leraar, op een niet-standaard adres; extra wachtwoordbevestiging bij openen na 30 minuten |
+| SEC-TOE-04 | Beheerscherm alleen voor de beheerder (ADR 0035), op een niet-standaard adres; extra wachtwoordbevestiging bij openen na 30 minuten |
 | SEC-TOE-05 | Alle toegangsregels uit de blauwdruk hebben een automatische test (100% dekking rechtenlogica) |
 
 ## INV — Invoer en uitvoer
