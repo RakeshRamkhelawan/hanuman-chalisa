@@ -21,6 +21,7 @@ from kern.beheer import beheer
 from kern.views import gezond, privacy, toegankelijkheid, voorbeeld, voorwaarden, welkom
 from leerpad.views import afronden, pad, station, vers
 from oefenen.views import kaarten, oefenen, woordenlijst
+from reciteren.views import reciteren
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path("", welkom, name="welkom"),
@@ -46,6 +47,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("oefenen/station/<int:nummer>/", oefenen, name="oefenen"),
     path("woordenlijst/", woordenlijst, name="woordenlijst"),
     path("woordenlijst/kaarten/", kaarten, name="kaarten"),
+    path("reciteren/", reciteren, name="reciteren"),
     path("account/", account, name="account"),
     path("account/email/<str:token>/", email_bevestig, name="email_bevestig"),
     path("account/tweestap/", tweestap, name="tweestap"),

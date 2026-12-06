@@ -1,0 +1,88 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Reciteren" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Reciteren" %}
+{% endblock kop %}
+{% block inhoud %}
+    <p>
+        <a href="#logboek">{% translate "Naar je logboek" %}</a>
+    </p>
+    <section class="kaart" aria-labelledby="leerschema">
+        <h2 id="leerschema">{% translate "Leerschema van vier weken" %}</h2>
+        <ol class="weken">
+            {% for nummer, blok, thema, tip in weken %}
+                <li {% if nummer == week %}class="weken__huidig" aria-current="step"{% endif %}>
+                    <span>
+                        <strong>{% blocktranslate with n=nummer %}Week {{ n }}{% endblocktranslate %}</strong>
+                        {% if nummer == week %}
+                            <span class="weken__nu">· {% translate "deze week" %}</span>
+                        {% endif %}
+                    </span>
+                    <span>{{ blok }} ({{ thema }})</span>
+                    {% if tip %}<span class="hulptekst">{{ tip }}</span>{% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+        <ul class="weken__tips">
+            {% for tip in tips %}<li>{{ tip }}</li>{% endfor %}
+        </ul>
+    </section>
+    <h2>{% translate "De Hanuman Chalisa" %}</h2>
+    <ol class="chalisa">
+        {% for vers in verzen %}
+            <li>
+                <h3>{{ vers.naam }}</h3>
+                <p class="verskaart__devanagari" lang="hi">{{ vers.devanagari }}</p>
+                <p class="verskaart__transliteratie" lang="sa-Latn">{{ vers.transliteratie }}</p>
+            </li>
+        {% endfor %}
+    </ol>
+    <section id="logboek" class="kaart" aria-labelledby="logboek-kop">
+        <h2 id="logboek-kop">{% translate "Logboek" %}</h2>
+        {% if gelukt == "opgeslagen" %}
+            <p class="melding melding--goed" role="status">{% translate "Opgeslagen in je logboek." %}</p>
+        {% elif gelukt == "verwijderd" %}
+            <p class="melding melding--goed" role="status">{% translate "De regel is verwijderd." %}</p>
+        {% endif %}
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% include "accounts/velden.html" with formulier=formulier %}
+            <button class="knop knop--primair" type="submit">{% translate "Opslaan" %}</button>
+        </form>
+        {% if logregels %}
+            <p class="logboek__totaal">
+                {% blocktranslate count n=totaal %}Samen {{ n }} keer gereciteerd.{% plural %}Samen {{ n }} keer gereciteerd.{% endblocktranslate %}
+            </p>
+            <ul class="logboek">
+                {% for regel in logregels %}
+                    <li>
+                        <span>
+                            <strong>{{ regel.datum|date:"j F Y" }}</strong>
+                            · {% blocktranslate count n=regel.aantal %}{{ n }} keer{% plural %}{{ n }} keer{% endblocktranslate %}
+                        </span>
+                        <form method="post">
+                            {% csrf_token %}
+                            <button class="knop knop--secundair"
+                                    type="submit"
+                                    name="verwijder"
+                                    value="{{ regel.pk }}">
+                                {% translate "Verwijderen" %}<span class="verborgen"> {{ regel.datum|date:"j F Y" }}</span>
+                            </button>
+                        </form>
+                        {% if regel.notitie %}<p class="logboek__notitie">{{ regel.notitie }}</p>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="hulptekst">
+                {% translate "Nog niets in je logboek. Reciteer de Chalisa en noteer hier hoe vaak." %}
+            </p>
+        {% endif %}
+    </section>
+{% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="reciteren" %}
+{% endblock navigatie %}
