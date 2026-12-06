@@ -7,7 +7,10 @@ from accounts.views import (
     bevestig,
     bevestig_opnieuw,
     inloggen,
+    inloggen_code,
     pad,
+    tweestap,
+    tweestap_uit,
     uitloggen,
     wachtwoord_nieuw,
     wachtwoord_vergeten,
@@ -25,8 +28,11 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("wachtwoord/vergeten/", wachtwoord_vergeten, name="wachtwoord_vergeten"),
     path("wachtwoord/nieuw/<str:token>/", wachtwoord_nieuw, name="wachtwoord_nieuw"),
     path("inloggen/", inloggen, name="inloggen"),
+    path("inloggen/code/", inloggen_code, name="inloggen_code"),
     path("uitloggen/", uitloggen, name="uitloggen"),
     path("pad/", pad, name="pad"),
+    path("account/tweestap/", tweestap, name="tweestap"),
+    path("account/tweestap/uit/", tweestap_uit, name="tweestap_uit"),
 ]
 
 # SEC-TOE-04: het beheerscherm alleen op het geheime pad uit .env; zonder pad is er geen.

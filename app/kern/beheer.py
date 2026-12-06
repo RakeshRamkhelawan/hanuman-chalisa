@@ -51,7 +51,9 @@ class Beheer(AdminSite):
         def inner(request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
             if not self.has_permission(request):
                 raise Http404
-            if view != self.logout and time.time() - request.session.get(BEVESTIGD, 0) > GELDIG:
+            # Een gebonden methode is elke keer een nieuw object; == vergelijkt functie en site.
+            verlopen = time.time() - request.session.get(BEVESTIGD, 0) > GELDIG
+            if view != self.logout and verlopen:  # pylint: disable=comparison-with-callable
                 adres = reverse("beheer:bevestigen", current_app=self.name)
                 return redirect(f"{adres}?{urlencode({'next': request.get_full_path()})}")
             return beschermd(request, *args, **kwargs)

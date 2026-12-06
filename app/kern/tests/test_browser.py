@@ -5,6 +5,11 @@ import secrets
 
 import pytest
 from axe_playwright_python.sync_playwright import Axe
+from django_otp.plugins.otp_totp.models import TOTPDevice
+
+from accounts.tests.test_inloggen import WACHTWOORD, maak
+from accounts.tests.test_tweestap import code
+from inhoud.models import Oefenvraag, Vers
 
 # Playwright draait een eigen event-loop; Django weigert dan databasewerk zonder deze vlag.
 os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
@@ -39,9 +44,6 @@ def test_geen_meldingen_van_de_csp(page, live_server):
 
 @pytest.mark.eis("SEC-HDR-02", "SEC-TOE-04")
 def test_beheerscherm_zonder_meldingen_van_de_csp(page, live_server, beheer_pad):
-    from accounts.tests.test_inloggen import WACHTWOORD, maak
-    from inhoud.models import Oefenvraag, Vers
-
     maak("loes@voorbeeld.test", rol="leraar")
     vers = Vers.objects.create(
         code="1", volgorde=3, station=1, devanagari="श्री", transliteratie="śrī", vertaling="eer"
@@ -143,3 +145,42 @@ def test_aanmeldscherm_met_foutmeldingen_zonder_ernstige_fouten(page, live_serve
         if v["impact"] in ("serious", "critical")
     ]
     assert fouten == []
+
+
+@pytest.mark.eis("SEC-HDR-02", "NFR-GBR-03", "FR-ACC-08")
+def test_tweestapschermen_zonder_csp_meldingen_en_ernstige_fouten(page, live_server):
+    meldingen: list[str] = []
+    page.on("console", lambda m: meldingen.append(m.text) if m.type == "error" else None)
+    fouten: list[str] = []
+
+    def axe() -> None:
+        fouten.extend(
+            f"{page.url} {v['id']}: {v['help']}"
+            for v in Axe().run(page).response["violations"]
+            if v["impact"] in ("serious", "critical")
+        )
+
+    def log_in() -> None:
+        page.goto(f"{live_server.url}/inloggen/", wait_until="networkidle")
+        page.fill("#id_email", "student@voorbeeld.test")
+        page.fill("#id_wachtwoord", WACHTWOORD)
+        page.click("button[type=submit]")
+
+    maak()
+    log_in()
+    page.goto(f"{live_server.url}/account/tweestap/", wait_until="networkidle")
+    assert page.locator("svg.qr").bounding_box()["width"] >= 150
+    axe()
+    page.fill("#id_code", code(TOTPDevice.objects.get()))
+    page.click("button[type=submit]")
+    page.wait_for_selector(".herstelcodes")
+    axe()
+    page.goto(f"{live_server.url}/pad/", wait_until="networkidle")
+    page.click("text=Uitloggen")
+    log_in()
+    page.wait_for_url("**/inloggen/code/")
+    page.fill("#id_code", "abcdef")
+    page.click("button[type=submit]")
+    page.wait_for_selector(".melding--fout")
+    axe()
+    assert fouten == [] and meldingen == []

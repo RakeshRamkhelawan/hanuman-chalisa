@@ -114,3 +114,23 @@ class NieuwWachtwoordFormulier(forms.Form):
         wachtwoord = self.cleaned_data["wachtwoord"]
         password_validation.validate_password(wachtwoord, self.gebruiker)
         return wachtwoord
+
+
+class CodeFormulier(forms.Form):
+    """Tweestapsverificatie: een code uit de app of een herstelcode (FR-ACC-08)."""
+
+    code = forms.CharField(
+        label=_("Code"),
+        max_length=20,
+        widget=forms.TextInput(
+            attrs={"autocomplete": "one-time-code", "aria-describedby": "hulp_code"}
+        ),
+    )
+
+
+class WachtwoordFormulier(forms.Form):
+    wachtwoord = forms.CharField(
+        label=_("Wachtwoord"),
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )

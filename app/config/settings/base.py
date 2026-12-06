@@ -33,6 +33,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
     "accounts",
     "inhoud",
     "leerpad",
@@ -130,6 +132,10 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 # Het beheerscherm (SEC-TOE-04) staat op dit pad; leeg = geen beheerscherm. Alleen in .env (P08).
 BEHEER_PAD = os.environ.get("BEHEER_PAD", "").strip("/")
+# Tweestapsverificatie (FR-ACC-08, ADR 0023). Foute codes remt accounts.afremmen af, net als foute
+# wachtwoorden; de eigen afremming van django-otp staat daarom uit.
+OTP_TOTP_ISSUER = "hanumanchalisa.nl"
+OTP_TOTP_THROTTLE_FACTOR = 0
 # Versie van de privacyverklaring waarmee een student instemt (FR-ACC-02); "concept" tot #52.
 PRIVACY_VERSIE = "concept"
 

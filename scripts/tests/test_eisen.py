@@ -20,7 +20,7 @@ def test_overzicht_noemt_ongedekt_rood_en_onbekend():
     }
     tekst = maak_overzicht(eisen, uitkomsten)
     assert "**2 van 3 eisen hebben een test; 1 daarvan" in tekst
-    assert "| NFR-B-01 |  |" in tekst.split("## Gedekt")[0]
+    assert "| NFR-B-01 |  |" in tekst.split("## Gedekt", maxsplit=1)[0]
     assert "`FR-X-99`" in tekst
     assert "| FR-A-01 | M | ✅ |" in tekst
     assert "| FR-A-02 | S | 🔴 |" in tekst

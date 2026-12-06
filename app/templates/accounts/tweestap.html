@@ -1,0 +1,74 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Tweestapsverificatie" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Tweestapsverificatie" %}
+{% endblock kop %}
+{% block inhoud %}
+    {% if codes %}
+        <section class="kaart">
+            <p class="melding melding--goed" role="status">{% translate "Tweestapsverificatie staat aan." %}</p>
+            <h2>{% translate "Je herstelcodes" %}</h2>
+            <p>
+                {% translate "Ben je je telefoon kwijt, dan log je in met een van deze codes. Elke code werkt één keer. Schrijf ze op of bewaar ze op een veilige plek: je ziet ze hier maar één keer." %}
+            </p>
+            <ul class="herstelcodes">
+                {% for code in codes %}<li>{{ code }}</li>{% endfor %}
+            </ul>
+            <a class="knop knop--primair" href="{% url 'pad' %}">{% translate "Ik heb ze bewaard" %}</a>
+        </section>
+    {% elif aan %}
+        <form class="kaart"
+              method="post"
+              action="{% url 'tweestap_uit' %}"
+              novalidate>
+            {% csrf_token %}
+            <p>{% translate "Tweestapsverificatie staat aan. Na je wachtwoord vraagt de site om een code uit je authenticator-app." %}</p>
+            {% for fout in formulier.non_field_errors %}
+                <p class="melding melding--fout" role="alert">{{ fout }}</p>
+            {% endfor %}
+            <div class="veld">
+                <label for="id_wachtwoord">{{ formulier.wachtwoord.label }}</label>
+                {{ formulier.wachtwoord }}
+            </div>
+            <button class="knop knop--secundair" type="submit">{% translate "Uitzetten" %}</button>
+        </form>
+    {% else %}
+        {% if uit %}
+            <p class="melding melding--goed" role="status">{% translate "Tweestapsverificatie staat uit." %}</p>
+        {% endif %}
+        <form class="kaart" method="post" novalidate>
+            {% csrf_token %}
+            <p>
+                {% translate "Met tweestapsverificatie log je in met je wachtwoord en een code uit een app op je telefoon. Wie je wachtwoord kent, komt er dan nog niet in." %}
+            </p>
+            <h2>{% translate "1. Scan de QR-code" %}</h2>
+            <p>
+                {% translate "Open een authenticator-app, zoals Google Authenticator, Microsoft Authenticator of FreeOTP, en scan deze code." %}
+            </p>
+            <svg class="qr"
+                 viewBox="0 0 {{ qr.maat }} {{ qr.maat }}"
+                 role="img"
+                 aria-labelledby="qr_titel">
+                <title id="qr_titel">{% translate "QR-code voor je authenticator-app" %}</title>
+                <path d="{{ qr.pad }}" />
+            </svg>
+            <p>{% translate "Scannen lukt niet? Typ dan deze sleutel over:" %}</p>
+            <p class="sleutel">
+                <code>{{ sleutel }}</code>
+            </p>
+            <h2>{% translate "2. Vul de code in" %}</h2>
+            <div class="veld">
+                <label for="id_code">{{ formulier.code.label }}</label>
+                {{ formulier.code }}
+                <p class="hulptekst" id="hulp_code">{% translate "De zes cijfers die de app nu laat zien." %}</p>
+                {% for fout in formulier.code.errors %}
+                    <p class="melding melding--fout" role="alert">{{ fout }}</p>
+                {% endfor %}
+            </div>
+            <button class="knop knop--primair" type="submit">{% translate "Aanzetten" %}</button>
+        </form>
+    {% endif %}
+{% endblock inhoud %}

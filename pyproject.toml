@@ -42,6 +42,10 @@ exclude = ["/migrations/", "/tests/"]
 module = ["config.settings.*"]
 disallow_untyped_defs = false
 
+[[tool.mypy.overrides]]
+module = ["django_otp.*", "qrcode.*"]  # zonder typen; geen extra stub-pakket voor twee aanroepen
+ignore_missing_imports = true
+
 [tool.django-stubs]
 django_settings_module = "config.settings.dev"
 
@@ -60,3 +64,38 @@ profile = "django"
 
 [tool.bandit]
 exclude_dirs = ["app/kern/tests", "scripts/tests"]
+
+# Pylint draait alleen via de commit-hook van de plugin ecc; de normen van het project zijn ruff en
+# mypy (E5). Pylint gebruikt de projectomgeving, en de regels hieronder staan uit: ruff of mypy
+# dekt ze al, of ze geven bij Django en pytest vals alarm.
+[tool.pylint.main]
+init-hook = "import sys; sys.path[:0] = ['.venv/Lib/site-packages', 'app']"
+
+[tool.pylint."messages control"]
+disable = [
+    "missing-module-docstring",
+    "missing-class-docstring",
+    "missing-function-docstring",
+    "too-few-public-methods",      # Django-modellen, -formulieren en Meta-klassen
+    "too-many-ancestors",          # Django-klassen
+    "invalid-name",                # migraties heten 0001_…
+    "no-member",                   # Django-managers (objects); mypy met django-stubs controleert dit
+    "redefined-outer-name",        # pytest-fixtures
+    "unused-argument",             # vaste handtekeningen van Django (has_perm, signalen)
+    "use-implicit-booleaness-not-comparison",  # `== []` geeft in pytest een duidelijker verschil
+    "invalid-str-returned",        # een CharField is tekst; pylint ziet dat zonder Django niet
+    "arguments-differ",            # handle(**opties) van Django-commando's
+    "protected-access",            # _meta en _registry zijn de gewone weg in Django
+    "attribute-defined-outside-init",  # handle() in commando's, request-attributen
+    "import-outside-toplevel",     # AppConfig.ready() importeert pas daar
+    "redefined-builtin",           # "map" is hier de kaart van de skill
+    "wildcard-import",             # settings: from .base import * (ruff F403 met noqa)
+    "unused-wildcard-import",
+    "line-too-long",               # ruff bewaakt de regellengte
+    "duplicate-code",              # migraties en tests lijken op elkaar
+    "too-many-locals",             # ruff (mccabe) bewaakt de complexiteit
+    "too-many-boolean-expressions",
+    "consider-using-with",         # backup.py houdt processen bewust open
+    "broad-exception-caught",      # alleen op plekken die alles moeten opvangen en loggen
+    "no-name-in-module",           # vals alarm over kern.beheer bij veel bestanden; mypy controleert imports
+]

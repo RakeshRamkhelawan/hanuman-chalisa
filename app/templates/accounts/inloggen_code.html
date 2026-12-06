@@ -1,0 +1,31 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Code invullen" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Code invullen" %}
+{% endblock kop %}
+{% block inhoud %}
+    <form class="kaart"
+          method="post"
+          action="{% url 'inloggen_code' %}"
+          novalidate>
+        {% csrf_token %}
+        {% for fout in formulier.non_field_errors %}
+            <p class="melding melding--fout" role="alert">{{ fout }}</p>
+        {% endfor %}
+        <div class="veld">
+            <label for="id_code">{{ formulier.code.label }}</label>
+            {{ formulier.code }}
+            <p class="hulptekst" id="hulp_code">
+                {% translate "De code uit je authenticator-app. Telefoon niet bij de hand? Gebruik een van je herstelcodes." %}
+            </p>
+            {% for fout in formulier.code.errors %}<p class="melding melding--fout">{{ fout }}</p>{% endfor %}
+        </div>
+        <button class="knop knop--primair" type="submit">{% translate "Inloggen" %}</button>
+    </form>
+    <p>
+        <a href="{% url 'inloggen' %}">{% translate "Opnieuw beginnen" %}</a>
+    </p>
+{% endblock inhoud %}
