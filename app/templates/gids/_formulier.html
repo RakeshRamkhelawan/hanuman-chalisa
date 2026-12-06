@@ -1,0 +1,23 @@
+{% load i18n %}
+<form id="vraagformulier"
+      class="kaart"
+      method="post"
+      action="{% url 'gids' vers.code %}"
+      hx-post="{% url 'gids' vers.code %}"
+      hx-target="#gesprek"
+      hx-indicator="#gids-denkt"
+      hx-disabled-elt="find button"
+      {% if oob %}hx-swap-oob="true"{% endif %}>
+    {% csrf_token %}
+    <div class="tipvlak" id="gids-tip">
+        {% include "kern/icoon.html" with naam="info" %}
+        <p>
+            {% translate "Typ geen namen of gezondheidsgegevens: je vraag gaat naar Mistral, een Europese AI-dienst." %}
+        </p>
+    </div>
+    {% include "accounts/velden.html" with formulier=formulier %}
+    <button class="knop knop--primair" type="submit">
+        {% translate "Vraag stellen" %}
+        {% include "kern/icoon.html" with naam="versturen" %}
+    </button>
+</form>

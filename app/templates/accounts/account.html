@@ -45,6 +45,7 @@
         <p>{% translate "Log in met je wachtwoord en een code uit een app op je telefoon." %}</p>
         <a class="knop knop--secundair" href="{% url 'tweestap' %}">{% translate "Tweestapsverificatie instellen" %}</a>
     </section>
+    {% include "gids/_account.html" %}
 {% endblock inhoud %}
 {% block navigatie %}
     {% include "kern/navigatie.html" with actief="account" %}

@@ -379,6 +379,19 @@ a:hover { color: var(--kleur-indigo-hover); }
 .reflectie__onderbalk form { margin: 0; }
 .reflectie__onderbalk > a { display: inline-flex; align-items: center; min-height: var(--aanraakdoel); }
 
+/* Gidsgesprek (E8 §5): vraag indigo rechts, antwoord als kaart links met bronregel */
+.bericht { max-width: 85%; margin-bottom: var(--ruimte-4); }
+.bericht p:last-child { margin-bottom: 0; }
+.bericht--student { margin-left: auto; padding: var(--ruimte-3) var(--ruimte-4); border-radius: var(--afronding-kaart); background: var(--kleur-indigo); color: var(--kleur-creme); overflow-wrap: anywhere; }
+.bericht--gids { margin-right: auto; }
+.bericht__wie { margin-bottom: var(--ruimte-1); font-size: 15px; font-weight: 600; }
+.bericht__bron { padding-top: var(--ruimte-3); border-top: 1px solid var(--kleur-scheiding); font-size: 15px; color: var(--kleur-tekst-zacht); }
+/* Laden (E8 §6): drie stipjes in goud, alleen zichtbaar terwijl htmx wacht */
+.gids-denkt { display: none; align-items: center; gap: var(--ruimte-1); }
+.gids-denkt.htmx-request { display: flex; }
+.gids-denkt__stip { width: 8px; height: 8px; border-radius: 50%; background: var(--kleur-goud); }
+.gids-denkt__stip:last-of-type { margin-right: var(--ruimte-2); }
+
 /* Formulierveld */
 .veld { margin-bottom: var(--ruimte-5); }
 .veld label { display: block; font-weight: 600; margin-bottom: var(--ruimte-1); }

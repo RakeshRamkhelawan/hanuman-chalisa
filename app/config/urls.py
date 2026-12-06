@@ -53,6 +53,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("account/tweestap/", tweestap, name="tweestap"),
     path("account/tweestap/uit/", tweestap_uit, name="tweestap_uit"),
     path("", include("reflecties.urls")),
+    path("", include("gids.urls")),
     path("feedback/", feedback, name="feedback"),
 ]
 

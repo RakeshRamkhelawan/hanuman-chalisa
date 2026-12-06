@@ -1,0 +1,82 @@
+"""Gesprekken met de gids en de tellers voor de limieten (E7 §5, FR-GDS-04/06/13).
+
+Een gesprek hoort bij één student en één vers, en is alleen voor die student zichtbaar. Een
+Dagteller zonder gebruiker is het totaal van alle studenten samen.
+"""
+
+from django.conf import settings
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+
+from inhoud.models import Vers
+from kern.models import Tijdstempels
+
+
+class Gesprek(Tijdstempels):
+    gebruiker = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="gids_gesprekken"
+    )
+    vers = models.ForeignKey(Vers, on_delete=models.CASCADE, related_name="+")
+
+    class Meta:
+        verbose_name = _("gesprek met de gids")
+        verbose_name_plural = _("gesprekken met de gids")
+        constraints = [
+            models.UniqueConstraint(fields=["gebruiker", "vers"], name="gesprek_uniek"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.vers} ({self.aangemaakt:%Y-%m-%d})"
+
+
+class Bericht(Tijdstempels):
+    class Rol(models.TextChoices):
+        STUDENT = "student", _("student")
+        GIDS = "gids", _("gids")
+
+    gesprek = models.ForeignKey(Gesprek, on_delete=models.CASCADE, related_name="berichten")
+    rol = models.CharField(_("rol"), max_length=10, choices=Rol.choices)
+    tekst = models.TextField(_("tekst"))
+    tokens_in = models.PositiveIntegerField(default=0)
+    tokens_uit = models.PositiveIntegerField(default=0)
+    model = models.CharField(max_length=60, blank=True)
+    geweigerd = models.CharField(max_length=40, blank=True)  # leeg of categorie (PR B, #46)
+    # FR-KEN-05: [titel, auteur of traditie] van de meegestuurde kennisblokken, voor de bronregel.
+    bronnen = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        verbose_name = _("bericht")
+        verbose_name_plural = _("berichten")
+        ordering = ["aangemaakt", "pk"]
+
+    def __str__(self) -> str:
+        return f"{self.get_rol_display()} ({self.aangemaakt:%Y-%m-%d %H:%M})"
+
+    @property
+    def bronregel(self) -> str:
+        return "; ".join(f"{titel} ({auteur})" for titel, auteur in self.bronnen)
+
+
+class Dagteller(Tijdstempels):
+    gebruiker = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    datum = models.DateField(_("datum"))
+    aantal = models.PositiveIntegerField(_("aantal"), default=0)
+
+    class Meta:
+        verbose_name = _("dagteller")
+        verbose_name_plural = _("dagtellers")
+        constraints = [
+            # Ook maar één totaalregel (gebruiker leeg) per datum.
+            models.UniqueConstraint(
+                fields=["gebruiker", "datum"], name="dagteller_uniek", nulls_distinct=False
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.datum}: {self.aantal}"

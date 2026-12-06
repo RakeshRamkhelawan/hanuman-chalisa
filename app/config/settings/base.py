@@ -178,6 +178,15 @@ DONATIE_URL = os.environ.get("DONATIE_URL", "")
 MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY", "")
 MISTRAL_BASE_URL = os.environ.get("MISTRAL_BASE_URL") or "https://api.mistral.ai/v1"
 EMBED_MODEL = os.environ.get("EMBED_MODEL") or "mistral-embed"
+# De gids (E7 §4/§8, P16): Mistral Small 4 en de startwaarden van de limieten.
+MISTRAL_MODEL = os.environ.get("MISTRAL_MODEL") or "mistral-small-2603"
+GIDS_TIMEOUT_SECONDEN = int(os.environ.get("GIDS_TIMEOUT_SECONDEN") or 30)
+GIDS_MAX_VRAAG_TEKENS = int(os.environ.get("GIDS_MAX_VRAAG_TEKENS") or 1000)
+GIDS_DAGLIMIET = int(os.environ.get("GIDS_DAGLIMIET") or 20)
+GIDS_NIEUW_DAGLIMIET = int(os.environ.get("GIDS_NIEUW_DAGLIMIET") or 5)
+GIDS_NIEUW_DAGEN = int(os.environ.get("GIDS_NIEUW_DAGEN") or 3)
+GIDS_TOTAAL_DAGLIMIET = int(os.environ.get("GIDS_TOTAAL_DAGLIMIET") or 500)
+KENNIS_TOP_N = int(os.environ.get("KENNIS_TOP_N") or 6)
 # Kennisbank (E7 §4): blokken van 600 tokens met 80 tokens overlap.
 KENNIS_BLOK_TOKENS = int(os.environ.get("KENNIS_BLOK_TOKENS") or 600)
 KENNIS_OVERLAP_TOKENS = int(os.environ.get("KENNIS_OVERLAP_TOKENS") or 80)

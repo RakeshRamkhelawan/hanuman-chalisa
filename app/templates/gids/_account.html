@@ -1,0 +1,35 @@
+{% load i18n %}
+{# Mijn account: toestemming voor de gids intrekken en gesprekken verwijderen (FR-GDS-02, FR-PRV-04). #}
+<section class="kaart" id="gids" aria-labelledby="gids-kop">
+    <h2 id="gids-kop">{% translate "AI-gids" %}</h2>
+    {% if "gids_ingetrokken" in request.GET %}
+        <p class="melding melding--goed" role="status">
+            {% translate "Je toestemming voor de gids is ingetrokken. Je gesprekken staan er nog." %}
+        </p>
+    {% elif "gids_gewist" in request.GET %}
+        <p class="melding melding--goed" role="status">{% translate "Je gesprekken met de gids zijn verwijderd." %}</p>
+    {% endif %}
+    {% if request.user.gids_toestemming_op %}
+        <form method="post" action="{% url 'gids_intrekken' %}">
+            {% csrf_token %}
+            <p>
+                {% blocktranslate with datum=request.user.gids_toestemming_op|date:"j F Y" %}Je gaf toestemming voor de gids op {{ datum }}. Na intrekken kun je de gids geen vragen meer stellen, tot je opnieuw toestemming geeft.{% endblocktranslate %}
+            </p>
+            <div class="veld veld--vink">
+                <input type="checkbox" name="wissen" id="id_gids_wissen" value="ja">
+                <label for="id_gids_wissen">{% translate "Verwijder ook al mijn gesprekken met de gids" %}</label>
+            </div>
+            <button class="knop knop--secundair" type="submit">{% translate "Toestemming intrekken" %}</button>
+        </form>
+    {% elif request.user.gids_gesprekken.exists %}
+        <form method="post" action="{% url 'gids_intrekken' %}">
+            {% csrf_token %}
+            <p>
+                {% translate "Je gebruikt de gids niet meer. Je eerdere gesprekken staan er nog; verwijderen kan niet ongedaan worden." %}
+            </p>
+            <button class="knop knop--secundair" type="submit">{% translate "Gesprekken verwijderen" %}</button>
+        </form>
+    {% else %}
+        <p>{% translate "Je gebruikt de gids niet. Bij je eerste vraag vragen we je toestemming." %}</p>
+    {% endif %}
+</section>

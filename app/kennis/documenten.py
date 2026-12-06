@@ -83,8 +83,9 @@ def knip(tekst: str) -> list[str]:
     return ["".join(woorden[i : i + lengte]).strip() for i in range(0, eind, stap)]
 
 
-def embed(teksten: list[str]) -> list[list[float]]:
-    """Vectoren van Mistral Embed. Alleen documenttekst gaat naar Mistral (SEC-KEN-04)."""
+def embed(teksten: list[str], timeout: float = 60) -> list[list[float]]:
+    """Vectoren van Mistral Embed. Alleen documenttekst of de vraag gaat naar Mistral
+    (SEC-KEN-04)."""
     if not settings.MISTRAL_API_KEY:
         raise ValueError("MISTRAL_API_KEY ontbreekt in .env (P08)")
     for wacht in [1, 2, 4, 0]:  # bij 429 (te veel aanvragen) even wachten en opnieuw
@@ -92,7 +93,7 @@ def embed(teksten: list[str]) -> list[list[float]]:
             f"{settings.MISTRAL_BASE_URL}/embeddings",
             headers={"Authorization": f"Bearer {settings.MISTRAL_API_KEY}"},
             json={"model": settings.EMBED_MODEL, "input": teksten},
-            timeout=60,
+            timeout=timeout,
         )
         if antwoord.status_code != httpx.codes.TOO_MANY_REQUESTS or not wacht:
             break
