@@ -112,6 +112,19 @@ sudo systemctl daemon-reload && sudo systemctl enable --now hanuman-mail@<omgevi
 
 Controleren: `systemctl list-timers 'hanuman-mail@*'` en `journalctl -u hanuman-mail@<omgeving> -n 5`.
 
+## Opruimen (#112, E7)
+
+De timer `hanuman-opruimen@<omgeving>.timer` start elke nacht om 02:00 `docker compose exec -T app python manage.py ruim_tokens_op`. Dat verwijdert gebruikte en verlopen links (bevestigen, wachtwoord herstellen) en verlopen sessies. Een run met werk schrijft één regel `taak ruim_tokens_op klaar …` met de aantallen.
+
+Installeren (bestanden uit `deploy/systemd/`):
+
+```bash
+sudo install -m 644 deploy/systemd/hanuman-opruimen@.service deploy/systemd/hanuman-opruimen@.timer /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now hanuman-opruimen@<omgeving>.timer
+```
+
+Controleren: `systemctl list-timers 'hanuman-opruimen@*'` en `journalctl -u hanuman-opruimen@<omgeving> -n 5`.
+
 ## Testaccount (#24)
 
 Zolang aanmelden (#22) er nog niet is, maakt Loes op test zelf een bevestigd testaccount. Het wachtwoord typt ze in, onzichtbaar; het komt alleen als hash in de database:

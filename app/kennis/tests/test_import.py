@@ -7,6 +7,7 @@ from pathlib import Path
 import httpx
 import pytest
 from django.core.management import call_command
+from django.core.management.base import CommandError
 
 from kennis import documenten
 from kennis.models import AFMETING, Blok, Document, Koppeling
@@ -61,11 +62,23 @@ def schrijf(
 
 def importeer(map: Path) -> tuple[str, str]:
     uit, fout = StringIO(), StringIO()
-    geen_skill = str(map.parent / "geen-skill")
+    lege_skill = map.parent / "lege-skill"
+    lege_skill.mkdir(exist_ok=True)
     call_command(
-        "importeer_kennis", "--map", str(map), "--skill", geen_skill, stdout=uit, stderr=fout
+        "importeer_kennis", "--map", str(map), "--skill", str(lege_skill), stdout=uit, stderr=fout
     )
     return uit.getvalue().strip(), fout.getvalue()
+
+
+@pytest.mark.django_db
+@pytest.mark.eis("FR-KEN-03")
+def test_niet_bestaande_map_wist_de_kennisbank_niet(map, nep_embed):
+    schrijf(map, "a.md")
+    importeer(map)
+    for opties in (["--map", str(map.parent / "kennnis")], ["--skill", str(map.parent / "skil")]):
+        with pytest.raises(CommandError, match="bestaat niet"):
+            call_command("importeer_kennis", *opties)
+    assert Document.objects.count() == 1
 
 
 @pytest.mark.eis("FR-KEN-03", "FR-KEN-06")

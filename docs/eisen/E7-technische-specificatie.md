@@ -256,7 +256,7 @@ Elke taak is een systemd-timer op de server (ADR 0033). Django-taken draaien in 
 | Taak | Wanneer | Commando | Sinds |
 | --- | --- | --- | --- |
 | Mailwachtrij versturen | elke minuut | `manage.py verstuur_mail` | #21 |
-| Verlopen tokens opruimen | dagelijks 02:00 | `manage.py ruim_tokens_op` | stap 4 |
+| Verlopen tokens en sessies opruimen | dagelijks 02:00 | `manage.py ruim_tokens_op` | #112 |
 | Inactieve accounts waarschuwen / verwijderen | dagelijks 02:30 | `manage.py inactieve_accounts` | stap 4 |
 | Verstuurde mails opruimen | dagelijks 03:00 | `manage.py ruim_mails_op` | #21 |
 | Database-back-up | dagelijks 03:30 | `hanuman-backup@.timer` → `app/backup.py` (ADR 0031) | #16 |
