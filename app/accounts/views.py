@@ -8,7 +8,6 @@ from datetime import timedelta
 import qrcode
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
@@ -36,6 +35,7 @@ from accounts.forms import (
 )
 from accounts.models import Gebruiker, Herstelcode, Token
 from kern.logboek import klant_ip
+from kern.rechten import ingelogd, openbaar
 from meldingen.mail import zet_klaar
 
 # FR-ACC-06, SEC-AUT-07: dezelfde melding voor een onbekend adres en een fout wachtwoord.
@@ -52,6 +52,7 @@ def _verder(request: HttpRequest) -> str:
     return volgende if veilig else "pad"
 
 
+@openbaar
 @sensitive_post_parameters("wachtwoord")
 @csrf_protect
 @never_cache
@@ -95,6 +96,7 @@ def _maak_account(request: HttpRequest, gegevens: dict) -> None:
         zet_klaar(email, "al_aangemeld", link=request.build_absolute_uri(reverse("inloggen")))
 
 
+@openbaar
 def aanmelden_verstuurd(request: HttpRequest) -> HttpResponse:
     return render(request, "accounts/aanmelden_verstuurd.html")
 
@@ -107,6 +109,7 @@ def _stuur_bevestiging(request: HttpRequest, gebruiker: Gebruiker) -> None:
     zet_klaar(gebruiker.email, "bevestigen", naam=gebruiker.naam, link=link)
 
 
+@openbaar
 @csrf_protect
 @never_cache
 def bevestig(request: HttpRequest, token: str) -> HttpResponse:
@@ -125,6 +128,7 @@ def bevestig(request: HttpRequest, token: str) -> HttpResponse:
     return render(request, "accounts/bevestig.html", {"geldig": gevonden is not None})
 
 
+@openbaar
 @csrf_protect
 @never_cache
 def bevestig_opnieuw(request: HttpRequest) -> HttpResponse:
@@ -148,6 +152,7 @@ def bevestig_opnieuw(request: HttpRequest) -> HttpResponse:
     )
 
 
+@openbaar
 @sensitive_post_parameters("wachtwoord")
 @csrf_protect
 @never_cache
@@ -215,6 +220,7 @@ def _code_klopt(gebruiker: Gebruiker, code: str) -> bool:
     return Herstelcode.gebruik(gebruiker, code)
 
 
+@openbaar
 @sensitive_post_parameters("code")
 @csrf_protect
 @never_cache
@@ -243,6 +249,7 @@ def inloggen_code(request: HttpRequest) -> HttpResponse:
     return render(request, "accounts/inloggen_code.html", {"formulier": formulier}, status=status)
 
 
+@openbaar
 @csrf_protect
 @never_cache
 def wachtwoord_vergeten(request: HttpRequest) -> HttpResponse:
@@ -270,6 +277,7 @@ def _stuur_herstel(request: HttpRequest, gebruiker: Gebruiker) -> None:
     zet_klaar(gebruiker.email, "wachtwoord_herstel", naam=gebruiker.naam, link=link)
 
 
+@openbaar
 @sensitive_post_parameters("wachtwoord")
 @csrf_protect
 @never_cache
@@ -295,18 +303,16 @@ def wachtwoord_nieuw(request: HttpRequest, token: str) -> HttpResponse:
     return render(request, "accounts/wachtwoord_nieuw.html", context)
 
 
+@openbaar
 @require_POST
 def uitloggen(request: HttpRequest) -> HttpResponse:
     logout(request)  # wist de sessie ook op de server (SEC-SES-05)
     return redirect("/inloggen/?uitgelogd")
 
 
-@login_required
+@ingelogd
 def pad(request: HttpRequest) -> HttpResponse:
-    # shortcut: plekhouder tot Mijn pad in stap 6; de rechten per rol komen met kern.rechten (#29).
-    if not request.user.email_bevestigd:  # type: ignore[union-attr]
-        logout(request)
-        return redirect("inloggen")
+    # shortcut: plekhouder tot Mijn pad in stap 6.
     leraar = request.user.rol == Gebruiker.Rol.LERAAR  # type: ignore[union-attr]
     # FR-ACC-09: zolang tweestapsverificatie uit staat, bij elke inlog een herinnering.
     herinnering = leraar and not user_has_device(request.user, confirmed=True)
@@ -320,13 +326,13 @@ def _qr(apparaat: TOTPDevice) -> dict:
 
 
 @sensitive_post_parameters("code")
-@login_required
+@ingelogd
 @csrf_protect
 @never_cache
 def tweestap(request: HttpRequest) -> HttpResponse:
     """Tweestapsverificatie aanzetten (FR-ACC-08, SEC-AUT-04): pas na een goede code staat het
     aan; dan volgen de herstelcodes, die alleen in dit antwoord staan."""
-    gebruiker: Gebruiker = request.user  # type: ignore[assignment]  # login_required
+    gebruiker: Gebruiker = request.user  # type: ignore[assignment]  # ingelogd
     if user_has_device(gebruiker, confirmed=True):
         context = {"aan": True, "formulier": WachtwoordFormulier()}
         return render(request, "accounts/tweestap.html", context)
@@ -353,12 +359,12 @@ def tweestap(request: HttpRequest) -> HttpResponse:
 
 
 @sensitive_post_parameters("wachtwoord")
-@login_required
+@ingelogd
 @require_POST
 @csrf_protect
 def tweestap_uit(request: HttpRequest) -> HttpResponse:
     """Uitzetten kan alleen met het wachtwoord; apparaat en herstelcodes verdwijnen."""
-    gebruiker: Gebruiker = request.user  # type: ignore[assignment]  # login_required
+    gebruiker: Gebruiker = request.user  # type: ignore[assignment]  # ingelogd
     email, ip = gebruiker.email, klant_ip(request)
     formulier = WachtwoordFormulier(request.POST)
     status = 200

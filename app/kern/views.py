@@ -5,6 +5,8 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from kern.rechten import openbaar
+
 # Chaupai 1 uit skill/references/tekst.md; de echte verzen komen in stap 5 uit de database.
 VOORBEELDVERS = {
     "devanagari": "जय हनुमान ज्ञान गुन सागर। जय कपीस तिहुँ लोक उजागर॥",
@@ -32,12 +34,14 @@ ICONEN = [
 ]
 
 
+@openbaar
 @require_GET
 def voorbeeld(request: HttpRequest) -> HttpResponse:
     """Voorbeeldpagina van het ontwerpsysteem (E8, #11)."""
     return render(request, "kern/voorbeeld.html", {"vers": VOORBEELDVERS, "iconen": ICONEN})
 
 
+@openbaar
 @never_cache
 @require_GET
 def gezond(request: HttpRequest) -> HttpResponse:

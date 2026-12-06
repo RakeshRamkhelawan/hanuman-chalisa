@@ -7,11 +7,13 @@ from django.http import HttpRequest
 from django.urls import path
 
 from kern.logboek import JsonOpmaak, kort_ip
+from kern.rechten import openbaar
 
 # Elke pagina telt mee in de snelheidslimiet, en die staat in de databasecache.
 pytestmark = pytest.mark.django_db
 
 
+@openbaar
 def kapot(request: HttpRequest, sleutel: str):
     raise ValueError(f"invoer van een student: {sleutel}")
 

@@ -62,6 +62,8 @@ MIDDLEWARE = [
     "kern.middleware.testomgeving_wachtwoord",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    # Vóór CSRF: een view zonder regel geeft 404, ook bij een POST zonder token (SEC-TOE-01).
+    "kern.middleware.Rechtencontrole",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
