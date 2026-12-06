@@ -8,6 +8,8 @@ from django.test import Client
 
 from accounts.models import Gebruiker, Token
 from accounts.tests.test_inloggen import FOUT, WACHTWOORD, inloggen, maak
+from kern.beveiliging import Soort
+from kern.models import Beveiligingslog
 from kern.tests.toegang import A, B
 from meldingen.models import Uitgaand
 
@@ -143,3 +145,18 @@ def test_adres_dat_intussen_bezet_is_wordt_niet_overgenomen(client_a, student_a)
     assert "al een account met dit e-mailadres" in client_a.post(adres).content.decode()
     student_a.refresh_from_db()
     assert student_a.email == A
+
+
+@pytest.mark.eis("SEC-LOG-01", "SEC-LOG-02")
+def test_wachtwoord_en_email_gewijzigd_staan_in_het_beveiligingslog(client_a, student_a):
+    nieuw = secrets.token_urlsafe(16)
+    wijzig_wachtwoord(client_a, WACHTWOORD, nieuw)
+    wijzig_email(client_a, huidig=nieuw)
+    client_a.post("/uitloggen/")
+    Client().post(link(Uitgaand.objects.get(sjabloon="email_wijzigen")))  # ander apparaat
+    regels = list(Beveiligingslog.objects.values_list("gebeurtenis", "gebruiker_id", "extra"))
+    assert (Soort.WACHTWOORD_GEWIJZIGD, student_a.pk, {"via": "mijn_account"}) in [
+        (g, i, {k: v for k, v in e.items() if k != "waar"}) for g, i, e in regels
+    ]
+    assert (Soort.EMAIL_GEWIJZIGD, student_a.pk) in [(g, i) for g, i, _ in regels]
+    assert NIEUW_ADRES not in str(regels) and A not in str(regels)

@@ -392,6 +392,7 @@ def _wijzig_wachtwoord(request: HttpRequest, gebruiker: Gebruiker, nieuw: str) -
     gebruiker.set_password(nieuw)
     gebruiker.save(update_fields=["password", "gewijzigd"])
     update_session_auth_hash(request, gebruiker)
+    log(Soort.WACHTWOORD_GEWIJZIGD, gebruiker, via="mijn_account")
     link = request.build_absolute_uri(reverse("wachtwoord_vergeten"))
     zet_klaar(gebruiker.email, "wachtwoord_gewijzigd", naam=gebruiker.naam, link=link)
 
@@ -428,6 +429,8 @@ def email_bevestig(request: HttpRequest, token: str) -> HttpResponse:
                 gebruiker = gevonden.gebruiker
                 gebruiker.email, gebruiker.email_bevestigd = gevonden.nieuw_email, nu
                 gebruiker.save(update_fields=["email", "email_bevestigd", "gewijzigd"])
+            # Openbare pagina: de link kan op een ander apparaat geopend zijn, dus het account mee.
+            log(Soort.EMAIL_GEWIJZIGD, gebruiker)
             toestand = "gewijzigd"
         except IntegrityError:
             toestand = "bezet"
