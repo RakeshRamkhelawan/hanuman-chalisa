@@ -39,7 +39,7 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 
 | Nr | Eis | Prio | Toetsbaar als |
 | --- | --- | --- | --- |
-| FR-PAD-01 | Mijn pad toont de 6 stations met per station de voortgang (aantal verzen gelezen / totaal) | M | Juiste aantallen per station |
+| FR-PAD-01 | Mijn pad toont de 6 stations met per station de voortgang (aantal verzen afgerond / totaal; een vers telt mee als de student het als afgerond markeert, besloten door Loes op 6 december 2026) | M | Juiste aantallen per station |
 | FR-PAD-02 | Stations naar thema (ADR 0034): 1 De spiegel poetsen; wie Hanuman is (D1, D2, 1–5), 2 Zijn aard (6–10), 3 Het levenskruid en Rama's omhelzing (11–15), 4 Wat hij deed (16–20), 5 De wachter (21–30), 6 De gaven en het wonen in het hart (31–40, SD) | M | Indeling klopt met de inhoud |
 | FR-PAD-03 | Opdrachten van de leraar staan bovenaan Mijn pad, met streefdatum | M | Nieuwe opdracht verschijnt direct |
 | FR-PAD-04 | Vers van de dag: elke dag een ander vers, voor iedereen hetzelfde | S | Wisselt om middernacht (Nederlandse tijd) |
