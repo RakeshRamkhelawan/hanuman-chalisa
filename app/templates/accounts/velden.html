@@ -1,0 +1,16 @@
+{# Fouten en velden van een formulier op Mijn account; elk veld met label, hulptekst en fouten. #}
+{% for fout in formulier.non_field_errors %}
+    <p class="melding melding--fout" role="alert">{{ fout }}</p>
+{% endfor %}
+{% for veld in formulier %}
+    <div class="veld">
+        <label for="{{ veld.id_for_label }}">{{ veld.label }}</label>
+        {{ veld }}
+        {% if veld.help_text %}
+            <p class="hulptekst" id="hulp_{{ veld.name }}">{{ veld.help_text }}</p>
+        {% endif %}
+        {% for fout in veld.errors %}
+            <p class="melding melding--fout" role="alert">{{ fout }}</p>
+        {% endfor %}
+    </div>
+{% endfor %}

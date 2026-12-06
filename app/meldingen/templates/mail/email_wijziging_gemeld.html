@@ -1,0 +1,13 @@
+{% extends "mail/basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Je e-mailadres wordt gewijzigd" %}
+{% endblock titel %}
+{% block inhoud %}
+    <p>{% blocktranslate %}Dag {{ naam }}, er is gevraagd om het e-mailadres van je account te wijzigen. Het nieuwe adres kreeg een link; pas na een klik daarop log je met dat adres in.{% endblocktranslate %}</p>
+    <p>{% translate "Was jij dit? Dan hoef je niets te doen." %}</p>
+    <p>{% translate "Was jij dit niet? Dan kent iemand anders misschien je wachtwoord. Kies meteen een nieuw wachtwoord:" %}</p>
+    <p>
+        <a href="{{ link }}">{% translate "Nieuw wachtwoord kiezen" %}</a>
+    </p>
+{% endblock inhoud %}

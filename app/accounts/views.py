@@ -1,13 +1,14 @@
-"""Aanmelden, inloggen, uitloggen, tweestapsverificatie en Mijn pad (FR-ACC-01 t/m 09/12, SEC-AUT,
-SEC-SES-01 t/m 05)."""
+"""Aanmelden, inloggen, uitloggen, Mijn account, tweestapsverificatie en Mijn pad (FR-ACC-01 t/m
+09/12, SEC-AUT, SEC-SES-01 t/m 05)."""
 
 import time
 from base64 import b32encode
 from datetime import timedelta
 
 import qrcode
+from django import forms
 from django.conf import settings
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.db import IntegrityError, transaction
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
@@ -29,9 +30,12 @@ from accounts.forms import (
     AanmeldFormulier,
     AdresFormulier,
     CodeFormulier,
+    EmailWijzigenFormulier,
     InlogFormulier,
+    NaamFormulier,
     NieuwWachtwoordFormulier,
     WachtwoordFormulier,
+    WachtwoordWijzigenFormulier,
 )
 from accounts.models import Gebruiker, Herstelcode, Token
 from kern.beveiliging import Soort, log
@@ -320,6 +324,117 @@ def pad(request: HttpRequest) -> HttpResponse:
     # FR-ACC-09: zolang tweestapsverificatie uit staat, bij elke inlog een herinnering.
     herinnering = leraar and not user_has_device(request.user, confirmed=True)
     return render(request, "accounts/pad.html", {"herinnering": herinnering})
+
+
+@sensitive_post_parameters("huidig", "wachtwoord")
+@ingelogd
+@csrf_protect
+@never_cache
+def account(request: HttpRequest) -> HttpResponse:
+    """Mijn account: naam, wachtwoord en e-mailadres wijzigen (FR-ACC-07, SEC-AUT-08). Drie
+    formulieren op één pagina; het verborgen veld `onderdeel` zegt welk er verstuurd is."""
+    gebruiker: Gebruiker = request.user  # type: ignore[assignment]  # ingelogd
+    onderdeel = request.POST.get("onderdeel") if request.method == "POST" else None
+    gegevens = {
+        o: request.POST if onderdeel == o else None for o in ("naam", "wachtwoord", "email")
+    }
+    naam = NaamFormulier(gegevens["naam"], initial={"naam": gebruiker.naam})
+    # Eigen id's per formulier: beide hebben een veld "huidig".
+    wachtwoord = WachtwoordWijzigenFormulier(gebruiker, gegevens["wachtwoord"], auto_id="id_ww_%s")
+    email = EmailWijzigenFormulier(gegevens["email"], auto_id="id_mail_%s")
+    status = 200
+    if onderdeel == "naam" and naam.is_valid():
+        gebruiker.naam = naam.cleaned_data["naam"]
+        gebruiker.save(update_fields=["naam", "gewijzigd"])
+        return redirect("/account/?naam")
+    if onderdeel in ("wachtwoord", "email"):
+        formulier = wachtwoord if onderdeel == "wachtwoord" else email
+        if formulier.is_valid() or "huidig" in formulier.cleaned_data:
+            status = _toets_huidig(request, formulier)
+        if formulier.is_valid() and onderdeel == "wachtwoord":
+            _wijzig_wachtwoord(request, gebruiker, formulier.cleaned_data["wachtwoord"])
+            return redirect("/account/?wachtwoord")
+        if formulier.is_valid():
+            nieuw = formulier.cleaned_data["email"]
+            if afremmen.per_adres("emailwijzigen", nieuw, klant_ip(request)):
+                _vraag_email_wijziging(request, gebruiker, nieuw)
+                return redirect("/account/?email")
+            formulier.add_error(None, _("Te veel aanvragen. Probeer het over een uur opnieuw."))
+            status = 429
+    context = {
+        "naam": naam,
+        "wachtwoord": wachtwoord,
+        "email": email,
+        "gelukt": next((o for o in ("naam", "wachtwoord", "email") if o in request.GET), None),
+    }
+    return render(request, "accounts/account.html", context, status=status)
+
+
+def _toets_huidig(request: HttpRequest, formulier: forms.Form) -> int:
+    """Het huidige wachtwoord, afgeremd zoals bij inloggen (SEC-AUT-03/08). Klopt het niet, dan
+    krijgt het formulier een fout. Geeft de status van het antwoord."""
+    gebruiker: Gebruiker = request.user  # type: ignore[assignment]  # ingelogd
+    email, ip = gebruiker.email, klant_ip(request)
+    if wacht := afremmen.wachttijd(email, ip):
+        formulier.add_error(
+            None, _("Te veel pogingen. Probeer het over %(n)s seconden opnieuw.") % {"n": wacht}
+        )
+        return 429
+    if not gebruiker.check_password(formulier.cleaned_data["huidig"]):
+        afremmen.fout(email, ip)
+        formulier.add_error("huidig", ONJUIST_WACHTWOORD)
+    return 200
+
+
+def _wijzig_wachtwoord(request: HttpRequest, gebruiker: Gebruiker, nieuw: str) -> None:
+    # Een ander wachtwoord laat alle andere sessies vervallen (get_session_auth_hash, SEC-SES-05);
+    # deze sessie krijgt de nieuwe hash en blijft ingelogd.
+    gebruiker.set_password(nieuw)
+    gebruiker.save(update_fields=["password", "gewijzigd"])
+    update_session_auth_hash(request, gebruiker)
+    log(Soort.WACHTWOORD_GEWIJZIGD, gebruiker, via="mijn_account")
+    link = request.build_absolute_uri(reverse("wachtwoord_vergeten"))
+    zet_klaar(gebruiker.email, "wachtwoord_gewijzigd", naam=gebruiker.naam, link=link)
+
+
+def _vraag_email_wijziging(request: HttpRequest, gebruiker: Gebruiker, nieuw: str) -> None:
+    """Een link van 24 uur naar het nieuwe adres (FR-ACC-07); een oudere, ongebruikte link vervalt.
+    Is het adres al van een account, dan krijgt dat adres een mail daarover en geen link; de pagina
+    zegt in beide gevallen hetzelfde (FR-ACC-06). Het oude adres hoort het meteen (SEC-AUT-08)."""
+    gebruiker.tokens.filter(soort=Token.Soort.EMAIL_WIJZIGEN, gebruikt_op__isnull=True).delete()
+    if Gebruiker.objects.filter(email=nieuw).exists():
+        zet_klaar(nieuw, "email_in_gebruik", link=request.build_absolute_uri(reverse("inloggen")))
+    else:
+        ruw = Token.maak(gebruiker, Token.Soort.EMAIL_WIJZIGEN, timedelta(hours=24), nieuw)
+        link = request.build_absolute_uri(reverse("email_bevestig", args=[ruw]))
+        zet_klaar(nieuw, "email_wijzigen", naam=gebruiker.naam, link=link)
+    link = request.build_absolute_uri(reverse("wachtwoord_vergeten"))
+    zet_klaar(gebruiker.email, "email_wijziging_gemeld", naam=gebruiker.naam, link=link)
+
+
+@openbaar
+@csrf_protect
+@never_cache
+def email_bevestig(request: HttpRequest, token: str) -> HttpResponse:
+    """Het nieuwe adres wordt pas het inlogadres na de knop op deze pagina (FR-ACC-07), zoals bij
+    `bevestig`. Is het adres intussen van een ander account, dan verandert er niets."""
+    gevonden = Token.geldig(token, Token.Soort.EMAIL_WIJZIGEN)
+    toestand = "geldig" if gevonden else "ongeldig"
+    if request.method == "POST" and gevonden:
+        nu = timezone.now()
+        try:
+            with transaction.atomic():
+                gevonden.gebruikt_op = nu
+                gevonden.save(update_fields=["gebruikt_op", "gewijzigd"])
+                gebruiker = gevonden.gebruiker
+                gebruiker.email, gebruiker.email_bevestigd = gevonden.nieuw_email, nu
+                gebruiker.save(update_fields=["email", "email_bevestigd", "gewijzigd"])
+            # Openbare pagina: de link kan op een ander apparaat geopend zijn, dus het account mee.
+            log(Soort.EMAIL_GEWIJZIGD, gebruiker)
+            toestand = "gewijzigd"
+        except IntegrityError:
+            toestand = "bezet"
+    return render(request, "accounts/email_bevestig.html", {"toestand": toestand})
 
 
 def _qr(apparaat: TOTPDevice) -> dict:

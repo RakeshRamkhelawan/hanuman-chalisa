@@ -200,3 +200,27 @@ def test_tweestapschermen_zonder_csp_meldingen_en_ernstige_fouten(page, live_ser
     page.wait_for_selector(".melding--fout")
     axe()
     assert fouten == [] and meldingen == []
+
+
+@pytest.mark.eis("SEC-HDR-02", "NFR-GBR-03", "FR-ACC-07")
+def test_mijn_account_met_foutmeldingen_zonder_csp_meldingen_en_ernstige_fouten(page, live_server):
+    meldingen: list[str] = []
+    page.on("console", lambda m: meldingen.append(m.text) if m.type == "error" else None)
+    maak()
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.goto(f"{live_server.url}/inloggen/?next=/account/", wait_until="networkidle")
+    page.fill("#id_email", "student@voorbeeld.test")
+    page.fill("#id_wachtwoord", WACHTWOORD)
+    page.click("button[type=submit]")
+    page.wait_for_url("**/account/")
+    page.fill("#id_ww_huidig", secrets.token_urlsafe(16))
+    page.fill("#id_ww_wachtwoord", "kort")
+    page.click("text=Wachtwoord wijzigen")
+    page.wait_for_selector(".melding--fout")
+    fouten = [
+        f"{v['id']}: {v['help']}"
+        for v in Axe().run(page).response["violations"]
+        if v["impact"] in ("serious", "critical")
+    ]
+    assert fouten == [] and meldingen == []
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")

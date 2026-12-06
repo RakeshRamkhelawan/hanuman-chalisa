@@ -134,3 +134,35 @@ class WachtwoordFormulier(forms.Form):
         strip=False,
         widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
     )
+
+
+class NaamFormulier(forms.Form):
+    naam = forms.CharField(
+        label=_("Naam"),
+        max_length=80,
+        widget=forms.TextInput(attrs={"autocomplete": "given-name"}),
+    )
+
+
+HUIDIG = forms.CharField(
+    label=_("Huidig wachtwoord"),
+    strip=False,
+    widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+)
+
+
+class WachtwoordWijzigenFormulier(NieuwWachtwoordFormulier):
+    """SEC-AUT-08: eerst het huidige wachtwoord; het nieuwe volgt de regels van aanmelden. Of het
+    huidige klopt, toetst de view: die remt foute pogingen af."""
+
+    huidig = HUIDIG
+    field_order = ["huidig", "wachtwoord"]
+
+
+class EmailWijzigenFormulier(AdresFormulier):
+    email = forms.EmailField(
+        label=_("Nieuw e-mailadres"),
+        max_length=254,
+        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
+    )
+    huidig = HUIDIG

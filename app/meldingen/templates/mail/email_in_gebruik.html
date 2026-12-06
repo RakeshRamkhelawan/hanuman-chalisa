@@ -1,0 +1,12 @@
+{% extends "mail/basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Er is al een account met dit e-mailadres" %}
+{% endblock titel %}
+{% block inhoud %}
+    <p>{% translate "Iemand wilde het e-mailadres van een account wijzigen naar dit adres, maar er is al een account mee. Daarom is er niets veranderd. Wil je inloggen? Dat kan hier:" %}</p>
+    <p>
+        <a href="{{ link }}">{% translate "Inloggen" %}</a>
+    </p>
+    <p>{% translate "Was jij dit niet? Dan kun je deze mail negeren." %}</p>
+{% endblock inhoud %}

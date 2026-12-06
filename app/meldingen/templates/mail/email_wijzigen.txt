@@ -1,0 +1,5 @@
+{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% blocktranslate %}Dag {{ naam }}, je wilt voortaan inloggen met dit e-mailadres. Bevestig dat met deze link; hij werkt 24 uur en één keer:{% endblocktranslate %}
+
+{{ link }}
+
+{% translate "Heb jij dit niet gevraagd? Dan kun je deze mail negeren; er verandert niets." %}{% endblock %}

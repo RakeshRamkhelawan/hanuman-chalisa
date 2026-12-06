@@ -21,6 +21,10 @@ ONDERWERPEN = {
     "al_aangemeld": _("Je hebt al een account"),
     "wachtwoord_herstel": _("Een nieuw wachtwoord kiezen"),
     "nieuw_apparaat": _("Ingelogd op het leraarsaccount vanaf een nieuw apparaat"),
+    "wachtwoord_gewijzigd": _("Je wachtwoord is gewijzigd"),
+    "email_wijzigen": _("Bevestig je nieuwe e-mailadres"),
+    "email_in_gebruik": _("Er is al een account met dit e-mailadres"),
+    "email_wijziging_gemeld": _("Je e-mailadres wordt gewijzigd"),
 }
 # FR-MAIL-03: alleen deze velden mogen in een mail, nooit de tekst van een reflectie, gesprek of
 # feedback. Een nieuw veld hier is een bewuste keuze, met een test.
