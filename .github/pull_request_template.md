@@ -15,7 +15,7 @@ Closes #
 
 **Testomgeving:** <!-- adres en testaccounts, of n.v.t. -->
 
-**Testscenario's voor Loes:**
+**Testverslag (Claude, ADR 0036):** <!-- lokaal in de browser (telefoon en breed), op test via de container, mailwachtrij, bij de gids de evaluatie; wat niet getest kon worden -->
 1.
 
 **Bekende beperkingen:** <!-- wat nog niet kan -->

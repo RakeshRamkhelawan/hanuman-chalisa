@@ -15,7 +15,7 @@ ADR 0012 legde één tak per bouwstap vast. Een bouwstap omvat echter tien tot t
 - **Kanbanbord** in GitHub Projects met vijf kolommen: Te doen, Deze iteratie, Bezig, Ter beoordeling, Klaar. In Bezig staan **maximaal 2** issues tegelijk.
 - **Iteraties van maximaal 5 dagen.** Claude stelt een selectie voor, Loes kiest. Aan het eind volgt een kort overzicht van wat klaar is, wat doorschuift en de lessen voor het harnas.
 - **Per issue een eigen tak en pull request** met stapverslag. Werk komt in `main` alleen via die pull request, samengevoegd met een merge-commit na akkoord van Loes.
-- **Testen:** Loes test per pull request de scenario's van dat issue. Aan het eind van een bouwstap loopt ze de acceptatiecriteria uit de blauwdruk nog één keer in samenhang na.
+- **Testen:** (vervangen door ADR 0036: Claude test, Loes geeft akkoord) Loes test per pull request de scenario's van dat issue. Aan het eind van een bouwstap loopt ze de acceptatiecriteria uit de blauwdruk nog één keer in samenhang na.
 - **Blijft uit 0012:** live zetten pas na een uitdrukkelijk startsein van Loes; nooit geheimen in de repository.
 - **Toeschrijving:** commits krijgen geen Co-Authored-By-regel. Dat Claude het werk deed, blijkt uit de blauwdruk (Claude bouwt), het stapverslag en het akkoord van Loes in elke samenvoeg-commit.
 

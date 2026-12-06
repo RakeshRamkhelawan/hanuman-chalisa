@@ -34,14 +34,14 @@ Beslispunten (`beslispunt`) en taken van Loes (`taak-loes`) lopen door dezelfde 
 4. **Controleren.** `make check` (P03) moet volledig groen zijn. Niet groen = niet pushen.
 5. **Uitrollen naar test.** Als er iets draait: volgens P10, alleen naar test.hanumanchalisa.nl.
 6. **Pull request.** Claude opent een pull request met het stapverslag (sjabloon `.github/pull_request_template.md`) en "Closes #nummer" (GitHub kent alleen Engelse sleutelwoorden). Het issue gaat naar Ter beoordeling.
-7. **Handmatig testen.** Loes doorloopt de testscenario's van dit issue (P04): op de testomgeving, of bij documentatie door de tekst te lezen.
+7. **Testen.** Claude test volgens ADR 0036: lokaal in de ingebouwde browser, op test via de container met een testaccount, en bij de gids met de evaluatievragen. Het testverslag staat in de pull request.
 8. **Akkoord.** Loes zegt "akkoord" of geeft feedback. Bij feedback: terug naar stap 3.
 9. **Samenvoegen.** Na akkoord voegt Claude de pull request samen (P02). GitHub sluit het issue; het gaat naar Klaar.
 10. **Documentatie bijwerken.** Volgens P06: blauwdruk, ADR's, procedures en `CLAUDE.md`.
 
 ## Einde van een bouwstap
 
-Als alle issues van een mijlpaal klaar zijn, loopt Loes de acceptatiecriteria van die bouwstap uit de blauwdruk nog één keer in samenhang na, op de testomgeving. Pas dan is de bouwstap klaar en wordt de mijlpaal gesloten.
+Als alle issues van een mijlpaal klaar zijn, loopt Claude de acceptatiecriteria van die bouwstap uit de blauwdruk nog één keer in samenhang na, op de testomgeving, en meldt de uitkomst aan Loes. Pas dan is de bouwstap klaar en wordt de mijlpaal gesloten.
 
 ## Definitie van klaar (voor elk issue)
 
@@ -50,7 +50,7 @@ Als alle issues van een mijlpaal klaar zijn, loopt Loes de acceptatiecriteria va
 - [ ] Alle tests groen, nieuwe functies hebben tests
 - [ ] `make check` volledig groen
 - [ ] Draait op de testomgeving (als er iets draait)
-- [ ] Loes heeft de testscenario's doorlopen en akkoord gegeven
+- [ ] Claude heeft getest (testverslag in de pull request) en Loes heeft akkoord gegeven
 - [ ] Documentatie bijgewerkt (P06), inclusief de lessen voor het harnas
 - [ ] Geen geheimen in code of commits
 

@@ -62,7 +62,7 @@ Het werk staat als issues op een kanbanbord en wordt gepland in iteraties van ma
 2. Bouwen op een eigen tak, met tests erbij.
 3. Automatisch controleren: alle tests, Bandit (code), pip-audit (bibliotheken), Gitleaks (geheimen).
 4. Uitrollen naar de testomgeving.
-5. Pull request met stapverslag; Loes test de handmatige scenario's en geeft akkoord.
+5. Pull request met stapverslag en testverslag van Claude; Loes geeft akkoord (ADR 0036).
 6. Samenvoegen via de pull request.
 7. Pas daarna naar live.
 
