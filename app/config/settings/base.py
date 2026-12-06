@@ -116,6 +116,15 @@ TESTOMGEVING_WACHTWOORD = os.environ.get("TESTOMGEVING_WACHTWOORD", "")
 # NFR-BES-05: "1" = elke pagina toont de onderhoudsmelding (P10); /gezond blijft werken.
 ONDERHOUDSMODUS = os.environ.get("ONDERHOUDSMODUS", "0") == "1"
 
+# Mistral (ADR 0016, 0027); de sleutel staat alleen in .env (P08). Het EU-endpoint wordt in stap 8
+# vastgesteld; tot dan de standaard-API.
+MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY", "")
+MISTRAL_BASE_URL = os.environ.get("MISTRAL_BASE_URL") or "https://api.mistral.ai/v1"
+EMBED_MODEL = os.environ.get("EMBED_MODEL") or "mistral-embed"
+# Kennisbank (E7 §4): blokken van 600 tokens met 80 tokens overlap.
+KENNIS_BLOK_TOKENS = int(os.environ.get("KENNIS_BLOK_TOKENS") or 600)
+KENNIS_OVERLAP_TOKENS = int(os.environ.get("KENNIS_OVERLAP_TOKENS") or 80)
+
 # Taal (ADR 0021): alle teksten via vertaalbestanden, nu alleen Nederlands.
 LANGUAGE_CODE = "nl"
 LANGUAGES = [("nl", _("Nederlands"))]

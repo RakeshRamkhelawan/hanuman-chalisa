@@ -133,6 +133,16 @@ Vanuit Bash: `mkdir <map> && ssh ubuntu@git.kindstem.nl 'bash -s' < export.sh | 
 
 De export noemt de bestanden die anders zijn dan de skill in het image ("Bijgewerkt: …"), of meldt dat er geen verschil is. Kopieer alleen die bestanden naar `skill/`, op een eigen tak; Loes keurt de wijziging goed in een pull request. De database verandert niet.
 
+## Kennis importeren (#59, FR-KEN-03, P18)
+
+Leest de kennisdocumenten uit `kennis/` (in het image: `/kennis`) in de kennisbank:
+
+```bash
+sudo sh -c "cd /srv/hanumanchalisa/<omgeving> && docker compose exec -T app python manage.py importeer_kennis" </dev/null
+```
+
+Herhaalbaar: alleen een nieuw of gewijzigd document wordt opnieuw ingelezen, een verwijderd document verdwijnt. Alleen een goedgekeurd document gaat naar Mistral Embed en krijgt blokken; daarvoor moet `MISTRAL_API_KEY` in `.env` staan (P08). Een document met een onvolledige kop of een niet-toegestane licentie wordt niet ingelezen; de import noemt het bestand en de reden.
+
 ## Domein
 
 De naamservers zijn die van Strato (`docks05.rzone.de`, `shades09.rzone.de`). `hanumanchalisa.nl` wijst nog naar 217.160.0.95 en een IPv6-adres van Strato (parkeerpagina); dat blijft zo tot de livegang. `test.hanumanchalisa.nl` wijst sinds 4 december 2026 naar deze server: A `57.128.203.163` en AAAA `2001:41d0:601:1100::5996` (#14, door Loes bij Strato).
