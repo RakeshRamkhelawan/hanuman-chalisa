@@ -106,7 +106,7 @@ def test_woordenlijst_is_doorzoekbaar():
 
 
 def test_oefenvraag_vraagt_3_tot_5_opties_en_een_bestaand_antwoord():
-    vraag = Oefenvraag(station=1, vraag="Wie?", opties=["a", "b"], juist=0)
+    vraag = Oefenvraag(station=1, nummer=1, vraag="Wie?", opties=["a", "b"], juist=0)
     with pytest.raises(ValidationError, match="opties"):
         vraag.full_clean()
     vraag.opties, vraag.juist = ["a", "b", "c"], 3
