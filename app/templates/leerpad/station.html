@@ -1,0 +1,37 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% blocktranslate with n=nummer %}Station {{ n }}{% endblocktranslate %}
+{% endblock titel %}
+{% block terug %}
+    <a class="kopbalk__terug" href="{% url 'pad' %}">
+        {% include "kern/icoon.html" with naam="pijl-terug" %}
+    {% translate "Mijn pad" %}</a>
+{% endblock terug %}
+{% block kop %}
+    {% blocktranslate with n=nummer %}Station {{ n }}{% endblocktranslate %}
+{% endblock kop %}
+{% block ondertitel %}
+    <p class="kopbalk__ondertitel">{{ thema }}</p>
+{% endblock ondertitel %}
+{% block inhoud %}
+    <ul class="kaart verzenlijst">
+        {% for vers, afgerond in verzen %}
+            <li>
+                <a href="{% url 'vers' vers.code %}">{{ vers.naam }}</a>
+                {% if afgerond %}
+                    <span class="badge badge--actief">
+                        {% include "kern/icoon.html" with naam="vinkje" %}
+                    {% translate "Afgerond" %}</span>
+                {% else %}
+                    <span class="hulptekst">{% translate "Nog niet afgerond" %}</span>
+                {% endif %}
+            </li>
+        {% empty %}
+            <li>{% translate "Dit station heeft nog geen verzen." %}</li>
+        {% endfor %}
+    </ul>
+{% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="pad" %}
+{% endblock navigatie %}

@@ -5,6 +5,7 @@ from typing import Any
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q, QuerySet
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from kern.models import Tijdstempels
@@ -57,6 +58,15 @@ class Vers(UitDeSkill):
 
     def __str__(self) -> str:
         return self.code
+
+    @property
+    def naam(self) -> str:
+        """Zoals een student het vers noemt: Doha 1, Vers 18, Slotdoha."""
+        if self.code == "SD":
+            return gettext("Slotdoha")
+        if self.code.startswith("D"):
+            return gettext("Doha %(n)s") % {"n": self.code[1:]}
+        return gettext("Vers %(n)s") % {"n": self.code}
 
 
 class Laag(UitDeSkill):

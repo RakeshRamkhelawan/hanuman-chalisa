@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django_otp",
     "django_otp.plugins.otp_totp",
+    "django_htmx",  # alleen voor htmx.js (zelf gehost) en {% htmx_script %}
     "accounts",
     "inhoud",
     "leerpad",

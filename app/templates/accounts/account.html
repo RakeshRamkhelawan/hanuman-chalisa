@@ -46,3 +46,6 @@
         <a class="knop knop--secundair" href="{% url 'tweestap' %}">{% translate "Tweestapsverificatie instellen" %}</a>
     </section>
 {% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="account" %}
+{% endblock navigatie %}

@@ -221,6 +221,83 @@ a:hover { color: var(--kleur-indigo-hover); }
 .chip--actief { background: var(--kleur-saffraan-diep); border-color: var(--kleur-saffraan-diep); color: var(--kleur-op-saffraan); }
 .chip .icoon { width: 18px; height: 18px; }
 
+/* Versscherm: de open laag verschijnt kort (E8 §6, ≤ 200 ms; uit bij verminderde beweging) */
+.verskaart__devanagari, .verskaart__transliteratie, .laag__vers { white-space: pre-line; }
+.laag { animation: verschijn var(--overgang) ease-out; }
+@keyframes verschijn { from { opacity: 0; transform: translateY(4px); } }
+.laag ul { padding-left: var(--ruimte-5); }
+.laag__vers { font-style: italic; color: var(--kleur-tekst-midden); }
+.laag__vers a { display: inline-block; min-height: var(--aanraakdoel); padding: var(--ruimte-2) 0; }
+.woorden { margin: 0 0 var(--ruimte-5); padding-top: var(--ruimte-3); border-top: 1px solid var(--kleur-scheiding); }
+.woorden div { padding: var(--ruimte-2); border-radius: var(--afronding-invoer); }
+.woorden div:target { background: var(--kleur-goud-zacht); }
+.woorden dt { font-weight: 600; font-style: italic; }
+.woorden dd { margin: 0; }
+.afronden { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ruimte-3); margin-bottom: var(--ruimte-5); }
+.afronden .badge { margin: 0; }
+.versnavigatie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--ruimte-3); }
+.versnavigatie [rel="next"] { margin-left: auto; }
+
+/* Mijn pad: tegels en stationregels (E8 §5) */
+.tegels { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--ruimte-3); margin-bottom: var(--ruimte-6); }
+.tegel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ruimte-1);
+  padding: var(--ruimte-4);
+  border: 1px solid var(--kleur-rand);
+  border-radius: var(--afronding-kaart);
+  background: var(--kleur-kaart);
+  color: var(--kleur-tekst);
+  text-decoration: none;
+}
+.tegel:hover { color: var(--kleur-tekst); }
+.tegel--verder { background: var(--kleur-saffraan); border-color: var(--kleur-saffraan); }
+.tegel__label { font-size: 15px; font-weight: 600; }
+.tegel__vers { font-family: var(--letter-kop); font-size: 25px; font-weight: 700; line-height: 1.15; }
+.tegel__tekst { font-size: 15px; color: var(--kleur-tekst-zacht); }
+.stations { list-style: none; padding: 0; margin: 0 0 var(--ruimte-6); display: grid; gap: var(--ruimte-3); }
+.station {
+  display: flex;
+  gap: var(--ruimte-4);
+  align-items: flex-start;
+  padding: var(--ruimte-4);
+  border: 1px solid var(--kleur-rand);
+  border-radius: var(--afronding-kaart);
+  background: var(--kleur-kaart);
+  color: var(--kleur-tekst);
+  text-decoration: none;
+}
+.station:hover { color: var(--kleur-tekst); }
+.station__cirkel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--aanraakdoel);
+  height: var(--aanraakdoel);
+  border: 2px solid var(--kleur-rand);
+  border-radius: 50%;
+  font-weight: 600;
+}
+.station--huidig { border-color: var(--kleur-saffraan-diep); }
+.station--huidig .station__cirkel { border-color: var(--kleur-saffraan-diep); color: var(--kleur-saffraan-diep); }
+.station--afgerond .station__cirkel { background: var(--kleur-goud); border-color: var(--kleur-goud); color: var(--kleur-kaart); }
+.station__tekst { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.station__titel { font-weight: 600; }
+.station__nu { color: var(--kleur-saffraan-diep); }
+.station .hulptekst { margin-top: var(--ruimte-1); }
+.voortgang { appearance: none; width: 100%; height: 8px; margin-top: var(--ruimte-2); border: 0; border-radius: 4px; background: var(--kleur-scheiding); overflow: hidden; }
+.voortgang::-webkit-progress-bar { background: var(--kleur-scheiding); }
+.voortgang::-webkit-progress-value { background: var(--kleur-goud); }
+.voortgang::-moz-progress-bar { background: var(--kleur-goud); }
+
+/* Stationspagina: de verzen met afgerond ja/nee */
+.verzenlijst { list-style: none; padding: var(--ruimte-2) var(--ruimte-5); }
+.verzenlijst li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ruimte-2); min-height: 52px; border-bottom: 1px solid var(--kleur-scheiding); }
+.verzenlijst li:last-child { border-bottom: 0; }
+.verzenlijst a { display: inline-flex; align-items: center; min-height: var(--aanraakdoel); font-weight: 600; }
+
 /* Tipvlak */
 .tipvlak {
   display: flex;

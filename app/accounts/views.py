@@ -1,5 +1,5 @@
-"""Aanmelden, inloggen, uitloggen, Mijn account, tweestapsverificatie en Mijn pad (FR-ACC-01 t/m
-09/12, SEC-AUT, SEC-SES-01 t/m 05)."""
+"""Aanmelden, inloggen, uitloggen, Mijn account en tweestapsverificatie (FR-ACC-01 t/m 08/12,
+SEC-AUT, SEC-SES-01 t/m 05). Mijn pad staat in `leerpad.views`."""
 
 import time
 from base64 import b32encode
@@ -315,15 +315,6 @@ def wachtwoord_nieuw(request: HttpRequest, token: str) -> HttpResponse:
 def uitloggen(request: HttpRequest) -> HttpResponse:
     logout(request)  # wist de sessie ook op de server (SEC-SES-05)
     return redirect("/inloggen/?uitgelogd")
-
-
-@ingelogd
-def pad(request: HttpRequest) -> HttpResponse:
-    # shortcut: plekhouder tot Mijn pad in stap 6.
-    leraar = request.user.rol == Gebruiker.Rol.LERAAR  # type: ignore[union-attr]
-    # FR-ACC-09: zolang tweestapsverificatie uit staat, bij elke inlog een herinnering.
-    herinnering = leraar and not user_has_device(request.user, confirmed=True)
-    return render(request, "accounts/pad.html", {"herinnering": herinnering})
 
 
 @sensitive_post_parameters("huidig", "wachtwoord")
