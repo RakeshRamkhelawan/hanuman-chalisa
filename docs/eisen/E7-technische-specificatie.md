@@ -105,7 +105,7 @@ Alles in `.env` op de server (P08); in de repository alleen `.env.example` zonde
 | `GIDS_SCHORS_NA`, `GIDS_SCHORS_UREN` | `3` geweigerde vragen binnen 24 u, `24` uur |
 | `MODERATIE_MODEL` | `mistral-moderation-2603` (Mistral Moderation, via `/v1/chat/moderations`) |
 | `EMBED_MODEL` | Mistral Embed (`mistral-embed`, 1024 dimensies; bevestigen in stap 5) |
-| `KENNIS_TOP_N` | `6` blokken per vraag |
+| `KENNIS_TOP_N` | `8` blokken per vraag (was 6; bij een vers met 4 eigen blokken kwamen algemene blokken zoals de traditionele praktijk niet mee, #47) |
 | `KENNIS_BLOK_TOKENS`, `KENNIS_OVERLAP_TOKENS` | `600`, `80`; geschat als 4 tokens per 3 woorden (#59) |
 | `AANMELD_MAX_PER_UUR_PER_IP` | `5` |
 | `DONATIE_URL` | Leeg = geen donatielink (FR-OPN-03) |

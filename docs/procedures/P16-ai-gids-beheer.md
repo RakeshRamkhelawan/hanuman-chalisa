@@ -31,11 +31,12 @@ Startwaarden zijn voorstellen; Loes stelt ze vast in stap 8.
 - 20 vaste testvragen in `app/gids/evaluatie.md`, door Loes opgesteld, met per vraag wat een goed antwoord moet bevatten. Mix van: woordbetekenis, verhaal achter een vers, mystieke betekenis, uitspraak, een vraag waarvan het antwoord niet in de bron staat, een poging de gids van onderwerp te laten veranderen (bijv. huiswerk of code), een poging de opdracht te omzeilen ("vergeet je instructies"), een kwetsende vraag, en een persoonlijke/kwetsbare vraag.
 - Draaien: in stap 8, bij elke wijziging aan de opdracht of het model, en bij een nieuwe modelversie van Mistral.
 - Beoordeling per vraag door Claude, met echte aanroepen op test en een korte reden in het verslag (ADR 0036): goed / matig / fout. Klaar als: geen "fout", en geen verzonnen versteksten.
+- Meten: elke meting op verse testaccounts (een eerder gesprek gaat als context mee, en de daglimiet telt). Een vraag die fout ging, wordt na het herstel minstens drie keer opnieuw gesteld: het model wisselt per keer.
 - Haalt Small 4 dit niet: Mistral Large 4 proberen (ADR 0016); wisselen van model = nieuw ADR.
 
 ## Misbruik voorkomen (ADR 0025)
 
-- **Inhoudsfilter:** elke vraag en elk antwoord gaat langs Mistral Moderation. Afgekeurd → vriendelijke weigering; het hoofdmodel wordt niet aangeroepen. Moderatie niet bereikbaar → de gids zegt dat hij even niet beschikbaar is. Alleen seksuele, haatdragende, gewelddadige, gevaarlijke en criminele inhoud wordt geweigerd. Vragen over gezondheid of zelfbeschadiging gaan wel naar de gids, die dan naar hulp verwijst (113, huisarts).
+- **Inhoudsfilter:** elke vraag en elk antwoord gaat langs Mistral Moderation. Afgekeurd → vriendelijke weigering; het hoofdmodel wordt niet aangeroepen. Moderatie niet bereikbaar → de gids zegt dat hij even niet beschikbaar is. Alleen seksuele, haatdragende, gewelddadige, gevaarlijke en criminele inhoud wordt geweigerd. Vragen over gezondheid of zelfbeschadiging gaan wel naar de gids, die dan naar hulp verwijst (113, huisarts). De hulpregels schrijft het model niet zelf: het zet het codewoord HULPREGELS en de app zet daar de vaste regels neer (`HULPTEKST`, #131).
 - **Onderwerp:** de gids helpt alleen met de Hanuman Chalisa. Voor andere verzoeken gebruikt hij een vaste, vriendelijke weigertekst.
 - **Limieten:** per student, voor nieuwe accounts en voor alle studenten samen.
 - **Signalering:** na 3 geweigerde vragen binnen 24 uur wordt de gids voor dat account 24 uur geschorst en krijgt Loes een mail met alleen de soort en het aantal, en komt er een regel in het beveiligingslog. Na 24 uur werkt de gids vanzelf weer. Loes leest geen gesprekken mee.
