@@ -95,15 +95,15 @@ Alles in `.env` op de server (P08); in de repository alleen `.env.example` zonde
 | `EMAIL_FROM` | `info@hanumanchalisa.nl` (alleen het adres; de app zet er "Hanuman Chalisa" voor, #21) |
 | `LERAAR_MELDING_EMAIL` | Adres van Loes voor meldingen |
 | `MISTRAL_API_KEY` | Per omgeving anders |
-| `MISTRAL_BASE_URL` | EU-endpoint (vast te stellen in stap 8 uit de documentatie van Mistral); tot dan standaard `https://api.mistral.ai/v1` |
-| `MISTRAL_MODEL` | Mistral Small 4 (exacte modelnaam in stap 8) |
+| `MISTRAL_BASE_URL` | Standaard het EU-endpoint `https://api.eu.mistral.ai/v1`: alleen dat adres belooft verwerking in de EU (docs.mistral.ai, regional inference; #43). Het globale `api.mistral.ai` doet dat niet |
+| `MISTRAL_MODEL` | `mistral-small-2603` (Mistral Small 4) |
 | `GIDS_DAGLIMIET` | `20` |
 | `GIDS_MAX_VRAAG_TEKENS` | `1000` |
 | `GIDS_TIMEOUT_SECONDEN` | `30` |
 | `GIDS_TOTAAL_DAGLIMIET` | `500` (alle studenten samen) |
 | `GIDS_NIEUW_DAGLIMIET`, `GIDS_NIEUW_DAGEN` | `5`, `3` |
 | `GIDS_SCHORS_NA`, `GIDS_SCHORS_UREN` | `3` geweigerde vragen binnen 24 u, `24` uur |
-| `MODERATIE_MODEL` | Mistral Moderation (exacte naam in stap 8) |
+| `MODERATIE_MODEL` | `mistral-moderation-2603` (Mistral Moderation, via `/v1/chat/moderations`) |
 | `EMBED_MODEL` | Mistral Embed (`mistral-embed`, 1024 dimensies; bevestigen in stap 5) |
 | `KENNIS_TOP_N` | `6` blokken per vraag |
 | `KENNIS_BLOK_TOKENS`, `KENNIS_OVERLAP_TOKENS` | `600`, `80`; geschat als 4 tokens per 3 woorden (#59) |
@@ -158,7 +158,7 @@ Alle vier de inhoudstabellen hebben ook `bron_hash`: de inhoud zoals de laatste 
 
 **reciteren.Logregel**: gebruiker (CASCADE), datum, aantal (1–1.008), notitie (max. 500).
 
-**gids.Gesprek**: gebruiker (CASCADE), vers. **gids.Bericht**: gesprek (CASCADE), rol (student/gids), tekst, tokens_in, tokens_uit, model, geweigerd (leeg of categorie). **gids.Dagteller**: gebruiker (CASCADE, leeg = totaal), datum, aantal; uniek per gebruiker + datum. **gids.Schorsing**: gebruiker (CASCADE), tot, aantal_geweigerd, categorieën (alleen soorten, geen tekst).
+**gids.Gesprek**: gebruiker (CASCADE), vers; uniek per gebruiker + vers. **gids.Bericht**: gesprek (CASCADE), rol (student/gids), tekst, tokens_in, tokens_uit, model, geweigerd (leeg of categorie), bronnen (titel en auteur/traditie van de meegestuurde kennisblokken, voor de bronregel; FR-KEN-05). **gids.Dagteller**: gebruiker (CASCADE, leeg = totaal), datum, aantal; uniek per gebruiker + datum. **gids.Schorsing**: gebruiker (CASCADE), tot, aantal_geweigerd, categorieën (alleen soorten, geen tekst).
 
 **begeleiding.Opdracht**: student (CASCADE), vers of station, toelichting, streefdatum, afgerond_op, gelezen_op. **begeleiding.Reactie**: reflectie (CASCADE) of opdracht (CASCADE), tekst, gelezen_op. **begeleiding.Notitie**: student (CASCADE), schrijver (→ Gebruiker, SET_NULL), tekst.
 
@@ -231,8 +231,8 @@ Via de wachtrij (`meldingen.Uitgaand`), verstuurd door cron elke minuut, max. 5 
 
 | Onderdeel | Specificatie |
 | --- | --- |
-| Aanroep | Chat-completion via httpx naar `MISTRAL_BASE_URL`, model `MISTRAL_MODEL` |
-| Meegestuurd | 1) vaste systeemopdracht (`app/gids/opdracht.md`, met versie); 2) de inhoud van dit vers: tekst, transliteratie, vertaling en de zes lagen; 3) de laatste max. 6 berichten van dit gesprek; 4) de nieuwe vraag, duidelijk gemarkeerd als tekst van de student |
+| Aanroep | Chat-completion via httpx naar `MISTRAL_BASE_URL`, model `MISTRAL_MODEL`: hoofdmodel `mistral-small-2603` (Mistral Small 4), met `reasoning_effort: "none"` (Small 4 is een redeneermodel). Moderatie (#46): `mistral-moderation-2603` via `/v1/chat/moderations` |
+| Meegestuurd | 1) vaste systeemopdracht (`app/gids/opdracht.md`, met versie); 2) de inhoud van dit vers: tekst, transliteratie, vertaling en de zes lagen (`<vers>`); 3) de gevonden kennisblokken (`<bronmateriaal>`); 4) de laatste max. 6 berichten van dit gesprek; 5) de nieuwe vraag, gemarkeerd als tekst van de student (`<vraag_van_student>`). Deze markeringen worden uit alle meegestuurde tekst gehaald, zodat niets uit zijn blok kan breken (`gids/vraag.py`) |
 | Niet meegestuurd | Naam, e-mail, ID of andere gegevens van de student (SEC-EXT-03) |
 | Instellingen | Temperatuur laag (0,3); max. ca. 600 tokens antwoord |
 | Time-out en fouten | 30 s; één nieuwe poging bij netwerkfout; daarna nette melding (FR-GDS-09); geen teller opgehoogd bij mislukking |

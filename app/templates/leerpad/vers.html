@@ -42,6 +42,9 @@
         {% endif %}
     </nav>
     <p>
+        <a href="{% url 'gids' vers.code %}">{% translate "Vraag de gids" %}</a>
+    </p>
+    <p>
         <a href="{% url 'feedback' %}?vers={{ vers.code }}">{% translate "Geef feedback" %}</a>
     </p>
 {% endblock inhoud %}

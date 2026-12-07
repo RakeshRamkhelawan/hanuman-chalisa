@@ -1,0 +1,47 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Toestemming voor de gids" %}
+{% endblock titel %}
+{% block terug %}
+    <a class="kopbalk__terug" href="{% url 'vers' vers.code %}">
+        {% include "kern/icoon.html" with naam="pijl-terug" %}
+    {{ vers.naam }}</a>
+{% endblock terug %}
+{% block kop %}
+    {% translate "Toestemming voor de gids" %}
+{% endblock kop %}
+{% block inhoud %}
+    <form class="kaart" method="post">
+        {% csrf_token %}
+        <p>
+            {% translate "De gids is een AI-assistent die je vragen over een vers beantwoordt, op basis van de inhoud van dat vers en de bronnen in de app." %}
+        </p>
+        <ul>
+            <li>
+                {% translate "Je vraag gaat met de inhoud van het vers naar Mistral AI, een Europees bedrijf; de verwerking gebeurt in de EU." %}
+            </li>
+            <li>{% translate "Je naam, je e-mailadres en andere gegevens van je account gaan niet mee." %}</li>
+            <li>
+                {% translate "Je gesprekken worden bewaard, zodat je ze later terugleest. Alleen jij ziet ze; ook de leraar niet." %}
+            </li>
+            <li>{% translate "Typ geen namen of gezondheidsgegevens in je vragen." %}</li>
+            <li>
+                {% translate "De gids kan zich vergissen. Hij geeft geen medisch advies en is geen hulpverlener." %}
+            </li>
+            <li>
+                {% translate "Je kunt je toestemming altijd intrekken in Mijn account, en je gesprekken daar verwijderen." %}
+            </li>
+        </ul>
+        <div class="knoppen">
+            <button class="knop knop--primair"
+                    type="submit"
+                    name="toestemming"
+                    value="ja">{% translate "Ik geef toestemming" %}</button>
+            <a class="knop knop--secundair" href="{% url 'vers' vers.code %}">{% translate "Nu niet" %}</a>
+        </div>
+    </form>
+{% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="pad" %}
+{% endblock navigatie %}

@@ -1,0 +1,35 @@
+{% extends "basis.html" %}
+{% load i18n django_htmx %}
+{% block titel %}
+    {% blocktranslate with naam=vers.naam %}Gids bij {{ naam }}{% endblocktranslate %}
+{% endblock titel %}
+{% block scripts %}
+    {# Geen stijlblok van htmx zelf (CSP) en geen kopie van de pagina in localStorage. #}
+    <meta name="htmx-config"
+          content="{&quot;includeIndicatorStyles&quot;:false,&quot;historyCacheSize&quot;:0,&quot;refreshOnHistoryMiss&quot;:true}">
+    {% htmx_script %}
+{% endblock scripts %}
+{% block terug %}
+    <a class="kopbalk__terug" href="{% url 'vers' vers.code %}">
+        {% include "kern/icoon.html" with naam="pijl-terug" %}
+    {{ vers.naam }}</a>
+{% endblock terug %}
+{% block kop %}
+    {% blocktranslate with naam=vers.naam %}Gids bij {{ naam }}{% endblocktranslate %}
+{% endblock kop %}
+{% block inhoud %}
+    <section id="gesprek"
+             class="gesprek"
+             aria-live="polite"
+             aria-label="{% translate 'Gesprek met de gids' %}">
+        {% include "gids/_berichten.html" %}
+    </section>
+    <p id="gids-denkt" class="gids-denkt" role="status">
+        <span class="gids-denkt__stip"></span><span class="gids-denkt__stip"></span><span class="gids-denkt__stip"></span>
+        {% translate "De gids denkt na…" %}
+    </p>
+    {% include "gids/_formulier.html" %}
+{% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="pad" %}
+{% endblock navigatie %}
