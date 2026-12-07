@@ -40,6 +40,12 @@
         {% include "accounts/velden.html" with formulier=email %}
         <button class="knop knop--primair" type="submit">{% translate "E-mailadres wijzigen" %}</button>
     </form>
+    {% if request.user.rol == "student" and begeleider %}
+        <section class="kaart">
+            <h2>{% translate "Je leraar" %}</h2>
+            <p>{% blocktranslate with naam=begeleider.naam %}{{ naam }} begeleidt je.{% endblocktranslate %}</p>
+        </section>
+    {% endif %}
     <section class="kaart">
         <h2>{% translate "Tweestapsverificatie" %}</h2>
         <p>{% translate "Log in met je wachtwoord en een code uit een app op je telefoon." %}</p>

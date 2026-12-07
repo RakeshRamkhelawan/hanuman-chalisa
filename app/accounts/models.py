@@ -2,6 +2,7 @@
 
 import hashlib
 import secrets
+import uuid
 from datetime import timedelta
 from typing import Any
 
@@ -29,6 +30,7 @@ class Gebruiker(Tijdstempels, AbstractBaseUser):
     class Rol(models.TextChoices):
         STUDENT = "student", _("Student")
         LERAAR = "leraar", _("Leraar")
+        BEHEERDER = "beheerder", _("Beheerder")
 
     class Herkomst(models.TextChoices):
         SOCIALE_MEDIA = "sociale_media", _("Sociale media")
@@ -50,6 +52,17 @@ class Gebruiker(Tijdstempels, AbstractBaseUser):
     laatst_actief = models.DateTimeField(default=timezone.now)
     inactief_gewaarschuwd_op = models.DateTimeField(null=True, blank=True)
     geblokkeerd = models.BooleanField(default=False)
+    # E7 §6: in de URL van het studentdetail een willekeurig kenmerk, geen oplopend nummer.
+    kenmerk = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    # FR-LER-07, ADR 0035: leeg = de beheerder. Alleen de beheerder wijzigt het, in de app.
+    begeleider = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="studenten",
+    )
 
     objects = GebruikerManager()
 
@@ -65,7 +78,7 @@ class Gebruiker(Tijdstempels, AbstractBaseUser):
                 condition=models.Q(leeftijd_bevestigd=True), name="leeftijd_bevestigd"
             ),
             models.CheckConstraint(
-                condition=models.Q(rol__in=["student", "leraar"]), name="geldige_rol"
+                condition=models.Q(rol__in=["student", "leraar", "beheerder"]), name="geldige_rol"
             ),
         ]
 
@@ -74,10 +87,19 @@ class Gebruiker(Tijdstempels, AbstractBaseUser):
         """Een geblokkeerd account kan niet inloggen (FR-LER-04)."""
         return not self.geblokkeerd
 
-    # Voor het beheerscherm (kern.beheer, SEC-TOE-04): alleen de leraar, en dan alles.
+    @property
+    def is_leraar(self) -> bool:
+        """Leraar of beheerder: begeleidt studenten en heeft de strengere inlogregels (ADR 0035)."""
+        return self.rol in (self.Rol.LERAAR, self.Rol.BEHEERDER)
+
+    @property
+    def is_beheerder(self) -> bool:
+        return self.rol == self.Rol.BEHEERDER
+
+    # Voor het beheerscherm (kern.beheer, SEC-TOE-04): alleen de beheerder, en dan alles.
     @property
     def is_staff(self) -> bool:
-        return self.is_active and self.rol == self.Rol.LERAAR
+        return self.is_active and self.is_beheerder
 
     def has_perm(self, perm: str, obj: object = None) -> bool:
         return self.is_staff

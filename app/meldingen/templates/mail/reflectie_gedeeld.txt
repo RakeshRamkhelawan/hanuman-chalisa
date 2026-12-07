@@ -1,5 +1,5 @@
 {% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% blocktranslate %}{{ naam }} heeft een reflectie met je gedeeld.{% endblocktranslate %}
 
-{% translate "Lees de reflectie in het beheerscherm:" %}
+{% translate "Lees de reflectie in het leraarsoverzicht:" %}
 
 {{ link }}{% endblock %}

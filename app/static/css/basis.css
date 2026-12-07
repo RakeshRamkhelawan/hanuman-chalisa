@@ -481,3 +481,28 @@ a:hover { color: var(--kleur-indigo-hover); }
     scroll-behavior: auto !important;
   }
 }
+
+/* Leraar (E8 §5): zijmenu, kerncijfers en tabel; inhoud tot 1040 px */
+.inhoud:has(.leraar) { max-width: var(--breedte-leraar); }
+body:has(.leraar) .kopbalk__binnen { max-width: var(--breedte-leraar); }
+.leraar__inhoud { min-width: 0; }
+.zijmenu { background: var(--kleur-saffraan-diep); border-radius: var(--afronding-kaart); padding: var(--ruimte-2); margin-bottom: var(--ruimte-5); }
+.zijmenu ul { display: flex; flex-wrap: wrap; gap: var(--ruimte-1); margin: 0; padding: 0; list-style: none; }
+.zijmenu a { display: flex; align-items: center; gap: var(--ruimte-2); min-height: var(--aanraakdoel); padding: 0 var(--ruimte-3); border-radius: var(--afronding-knop); color: var(--kleur-op-saffraan); font-weight: 600; text-decoration: none; }
+.zijmenu .zijmenu__actief { background: var(--kleur-creme); color: var(--kleur-saffraan-diep); }
+.zijmenu :focus-visible { outline-color: var(--kleur-op-saffraan); }
+.kerncijfers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--ruimte-3); margin: 0 0 var(--ruimte-5); padding: 0; list-style: none; }
+.kerncijfer { display: flex; flex-direction: column; gap: var(--ruimte-1); margin: 0; }
+.kerncijfer__label { font-size: 15px; color: var(--kleur-tekst-zacht); }
+.kerncijfer__getal { font-family: var(--letter-kop); font-variant-numeric: lining-nums; font-size: 40px; font-weight: 600; line-height: 1; color: var(--kleur-indigo); }
+.tabel { padding: 0; overflow-x: auto; }
+.tabel table { width: 100%; min-width: 560px; border-collapse: collapse; }
+.tabel th, .tabel td { padding: var(--ruimte-2) var(--ruimte-4); text-align: left; vertical-align: middle; border-bottom: 1px solid var(--kleur-scheiding); }
+.tabel time, .tabel .badge { white-space: nowrap; }
+.tabel thead th { font-size: 15px; color: var(--kleur-tekst-zacht); }
+.tabel tbody tr:last-child > * { border-bottom: 0; }
+.tabel a { display: inline-flex; align-items: center; min-height: var(--aanraakdoel); }
+@media (min-width: 768px) {
+  .leraar { display: grid; grid-template-columns: 220px 1fr; gap: var(--ruimte-5); align-items: start; }
+  .zijmenu ul { flex-direction: column; }
+}

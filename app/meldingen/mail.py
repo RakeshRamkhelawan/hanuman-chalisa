@@ -59,10 +59,20 @@ def zet_klaar(aan: str, sjabloon: str, **velden: str) -> Uitgaand:
     )
 
 
-def aan_leraar(sjabloon: str, **velden: str) -> None:
-    """Een mail aan de leraar: elk account met de rol leraar (alleen Loes)."""
-    for email in Gebruiker.objects.filter(rol=Gebruiker.Rol.LERAAR).values_list("email", flat=True):
+def aan_beheerder(sjabloon: str, **velden: str) -> None:
+    """Een mail aan elke beheerder (Loes). Nieuwe feedback en een signalering gaan volgens
+    ADR 0035 ook naar de eigen begeleider; dat komt met de leraarsschermen ervoor (#50)."""
+    beheerders = Gebruiker.objects.filter(rol=Gebruiker.Rol.BEHEERDER)
+    for email in beheerders.values_list("email", flat=True):
         zet_klaar(email, sjabloon, **velden)
+
+
+def aan_begeleider(student: Gebruiker, sjabloon: str, **velden: str) -> None:
+    """Een mail aan de eigen begeleider van de student; zonder begeleider de beheerder."""
+    if student.begeleider:
+        zet_klaar(student.begeleider.email, sjabloon, **velden)
+    else:
+        aan_beheerder(sjabloon, **velden)
 
 
 def beheerlink(request: HttpRequest, naam: str, *args: object) -> str:

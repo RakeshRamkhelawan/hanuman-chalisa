@@ -17,7 +17,7 @@ LERAAR = "loes@voorbeeld.test"
 
 @pytest.fixture
 def leraar(client):
-    maak(LERAAR, rol="leraar")
+    maak(LERAAR, rol="beheerder")
     inloggen(client, LERAAR)
     return client
 
@@ -77,7 +77,7 @@ def test_foute_bevestigingen_remmen_af_zoals_foute_inlogpogingen(leraar, beheer_
 def test_na_30_minuten_opnieuw_bevestigen(client, beheer_pad, monkeypatch):
     klok = Klok()
     monkeypatch.setattr(time, "time", klok)
-    maak(LERAAR, rol="leraar")
+    maak(LERAAR, rol="beheerder")
     inloggen(client, LERAAR)
     bevestig(client, beheer_pad)
     klok.verder(20 * 60)

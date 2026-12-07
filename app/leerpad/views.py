@@ -69,7 +69,7 @@ def pad(request: HttpRequest) -> HttpResponse:
                 "huidig": nummer == huidig,
             }
         )
-    leraar = gebruiker.rol == Gebruiker.Rol.LERAAR
+    leraar = gebruiker.is_leraar
     context = {
         "stations": stations,
         "verder": laatst or Vers.objects.first(),

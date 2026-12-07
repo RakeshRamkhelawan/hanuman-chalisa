@@ -1,0 +1,99 @@
+{% extends "begeleiding/basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Leraarsoverzicht" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Leraarsoverzicht" %}
+{% endblock kop %}
+{% block ondertitel %}
+    <p class="kopbalk__ondertitel">
+        {% if request.user.is_beheerder %}
+            {% translate "Alle studenten" %}
+        {% else %}
+            {% translate "Jouw studenten" %}
+        {% endif %}
+    </p>
+{% endblock ondertitel %}
+{% block leraar %}
+    <ul class="kerncijfers">
+        <li class="kaart kerncijfer">
+            <span class="kerncijfer__label">{% translate "Studenten" %}</span>
+            <span class="kerncijfer__getal">{{ studenten|length }}</span>
+        </li>
+        <li class="kaart kerncijfer">
+            <span class="kerncijfer__label">{% translate "Actief deze week" %}</span>
+            <span class="kerncijfer__getal">{{ actief }}</span>
+        </li>
+        <li class="kaart kerncijfer">
+            <span class="kerncijfer__label">{% translate "Staat stil" %}</span>
+            <span class="kerncijfer__getal">{{ stil }}</span>
+        </li>
+    </ul>
+    <h2 id="kop-studenten">{% translate "Studenten" %}</h2>
+    {% if studenten %}
+        <div class="kaart tabel"
+             role="region"
+             aria-labelledby="kop-studenten"
+             tabindex="0">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">{% translate "Naam" %}</th>
+                        <th scope="col">{% translate "Station" %}</th>
+                        <th scope="col">{% translate "Laatst actief" %}</th>
+                        <th scope="col">{% translate "Status" %}</th>
+                        {% if request.user.is_beheerder %}
+                            <th scope="col">{% translate "Begeleider" %}</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in studenten %}
+                        <tr>
+                            <th scope="row">
+                                <a href="{% url 'leraar_student' student.kenmerk %}">{{ student.naam }}</a>
+                            </th>
+                            <td>
+                                {% if student.station %}
+                                    {{ student.station }}
+                                {% else %}
+                                    {% translate "Nog niet begonnen" %}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <time datetime="{{ student.laatst_actief|date:'c' }}">{{ student.laatst_actief|date:"j F Y" }}</time>
+                            </td>
+                            <td>
+                                {% if student.stil %}
+                                    <span class="badge badge--stil">
+                                        {% include "kern/icoon.html" with naam="waarschuwing" %}
+                                    {% translate "Staat stil" %}</span>
+                                {% elif student.nieuw %}
+                                    <span class="badge badge--nieuw">
+                                        {% include "kern/icoon.html" with naam="info" %}
+                                    {% translate "Nieuw" %}</span>
+                                {% else %}
+                                    <span class="badge badge--actief">
+                                        {% include "kern/icoon.html" with naam="vinkje" %}
+                                    {% translate "Actief" %}</span>
+                                {% endif %}
+                            </td>
+                            {% if request.user.is_beheerder %}
+                                <td>
+                                    {% if student.begeleider %}
+                                        {{ student.begeleider.naam }}
+                                    {% else %}
+                                        {% translate "De beheerder" %}
+                                    {% endif %}
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="kaart">{% translate "Je hebt nog geen studenten. De beheerder koppelt studenten aan je." %}</p>
+    {% endif %}
+{% endblock leraar %}

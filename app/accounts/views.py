@@ -357,6 +357,9 @@ def account(request: HttpRequest) -> HttpResponse:
         "wachtwoord": wachtwoord,
         "email": email,
         "gelukt": next((o for o in ("naam", "wachtwoord", "email") if o in request.GET), None),
+        # FR-LER-07: de student ziet wie de begeleider is; zonder eigen leraar de beheerder.
+        "begeleider": gebruiker.begeleider
+        or Gebruiker.objects.filter(rol=Gebruiker.Rol.BEHEERDER).order_by("pk").first(),
     }
     return render(request, "accounts/account.html", context, status=status)
 

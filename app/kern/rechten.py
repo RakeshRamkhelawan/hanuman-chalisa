@@ -14,7 +14,8 @@ from django.contrib.auth import logout
 from django.contrib.auth.views import redirect_to_login
 from django.db.models import Model, QuerySet
 from django.http import Http404, HttpRequest, HttpResponse
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
+from django_otp import user_has_device
 
 from accounts.models import Gebruiker
 from kern.beveiliging import Soort, log
@@ -46,19 +47,18 @@ def ingelogd(view: View) -> View:
 
 
 def leraar(view: View) -> View:
-    """Ingelogd, bevestigd en rol leraar. Voor ieder ander bestaat het adres niet (404)."""
+    """Ingelogd, bevestigd en rol leraar of beheerder. Voor ieder ander bestaat het adres niet
+    (404). Een leraar zonder tweestapsverificatie ziet geen studentgegevens (ADR 0035)."""
 
     @wraps(view)
     def inner(request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
         gebruiker = request.user
-        if not (
-            gebruiker.is_authenticated
-            and gebruiker.email_bevestigd
-            and gebruiker.rol == Gebruiker.Rol.LERAAR
-        ):
+        if not (gebruiker.is_authenticated and gebruiker.email_bevestigd and gebruiker.is_leraar):
             if gebruiker.is_authenticated:  # anoniem niet: dat zijn vooral robots
                 log(Soort.TOEGANG_GEWEIGERD)
             raise Http404
+        if gebruiker.rol == Gebruiker.Rol.LERAAR and not user_has_device(gebruiker, confirmed=True):
+            return render(request, "kern/tweestap_nodig.html", status=403)
         return view(request, *args, **kwargs)
 
     inner.regel = "leraar"  # type: ignore[attr-defined]

@@ -69,7 +69,10 @@ def test_alleen_het_beheercommando_zet_de_rol(capsys):
     with pytest.raises(CommandError):
         call_command("zet_rol", "onbekend@example.test", "leraar")
     with pytest.raises(CommandError):
-        call_command("zet_rol", gebruiker.email, "beheerder")
+        call_command("zet_rol", gebruiker.email, "directeur")
+    call_command("zet_rol", gebruiker.email, "beheerder")  # ADR 0035
+    gebruiker.refresh_from_db()
+    assert gebruiker.rol == Gebruiker.Rol.BEHEERDER
 
 
 @pytest.mark.eis("SEC-AUT-02")

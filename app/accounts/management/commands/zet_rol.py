@@ -11,7 +11,7 @@ from kern.beveiliging import Soort, log
 
 
 class Command(BaseCommand):
-    help = "Zet de rol van een gebruiker (student of leraar)."
+    help = "Zet de rol van een gebruiker (student, leraar of beheerder)."
 
     def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("email")
@@ -24,7 +24,7 @@ class Command(BaseCommand):
         Gebruiker.objects.filter(pk=gebruiker.pk).update(rol=rol, gewijzigd=timezone.now())
         log(Soort.ROL_GEWIJZIGD, gebruiker, van=gebruiker.rol, naar=rol)
         self.stdout.write(f"Rol van {email.lower()} is nu {rol}.")
-        if rol == Gebruiker.Rol.LERAAR:
+        if rol != Gebruiker.Rol.STUDENT:
             # De lengte is aan de hash niet te zien; het nieuwe wachtwoord toetst wel op 16.
             self.stdout.write(
                 self.style.WARNING(
