@@ -15,7 +15,7 @@ goedgekeurd_op: 2026-12-07
 
 ## De inspecteur (vers 26)
 
-Vers 26 zegt dat Hanuman uit de nood bevrijdt wie hem gedenkt in gedachte, daad en woord. Het verhaal van de ashram: een inspecteur van de accijnzen werd ervan beschuldigd steekpenningen te hebben aangenomen. Hij zat samen met zijn hoogste baas en Maharaj-ji. Maharaj-ji vroeg hem recht op de man af of hij steekpenningen aannam. De man beefde en huilde. Toen vroeg Maharaj-ji de baas of de man ontslagen en gevangengezet zou worden, en zei dat zijn vrouw en kinderen dan zouden omkomen. De man werd vrijgesproken.
+Vers 26 zegt dat Hanuman uit de nood bevrijdt wie hem gedenkt in gedachte, daad en woord. Het verhaal van de ashram: een inspecteur van de accijnzen werd ervan beschuldigd steekpenningen te hebben aangenomen. Hij zat samen met zijn hoogste baas en Maharaj-ji. Maharaj-ji vroeg hem recht op de man af of hij steekpenningen aannam. De man beefde en huilde. Toen vroeg Maharaj-ji de baas of de man ontslagen en gevangengezet zou worden. De baas antwoordde dat hij het niet wist. Daarop zei Maharaj-ji zelf: als hij ontslagen wordt, komen zijn vrouw en kinderen om. Later werd de man vrijgesproken.
 
 Ram Dass voegt eraan toe dat Maharaj-ji mensen vaak openlijk liet bekennen, zodat hun geweten schoon werd, en daarna om mededogen voor hen vroeg.
 
