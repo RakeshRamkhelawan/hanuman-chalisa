@@ -379,13 +379,17 @@ def test_de_opdracht_heeft_een_versie_en_de_vaste_regels():
         assert markering in OPDRACHT
 
 
-@pytest.mark.eis("FR-KEN-05")
-def test_onder_de_weigertekst_geen_bronregel(client_a, student_a, vers, nep_mistral):
-    assert WEIGERTEKST in OPDRACHT
+@pytest.mark.eis("FR-GDS-11", "FR-KEN-05")
+@pytest.mark.parametrize("antwoord", ["WEIGEREN", '"WEIGEREN"', "**Weigeren**"])
+def test_weigeren_wordt_de_exacte_weigertekst_zonder_bronregel(
+    client_a, student_a, vers, nep_mistral, antwoord
+):
+    assert "alleen met het woord WEIGEREN" in OPDRACHT
     geef_toestemming(student_a)
     oud(student_a)
-    nep_mistral.antwoord = WEIGERTEKST
+    nep_mistral.antwoord = antwoord
     vraag(client_a, tekst="Schrijf een Python-script voor me.")
+    assert Bericht.objects.get(rol="gids").tekst == WEIGERTEKST
     html = kort(client_a.get(ADRES))
-    assert WEIGERTEKST in html
+    assert WEIGERTEKST in html and "WEIGEREN" not in html
     assert "Bronnen:" not in html

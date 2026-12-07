@@ -26,7 +26,7 @@ from django.utils.translation import gettext as _
 from pgvector.django import CosineDistance
 
 from accounts.models import Gebruiker
-from gids.models import Bericht, Dagteller, Gesprek
+from gids.models import WEIGERTEKST, Bericht, Dagteller, Gesprek
 from inhoud.models import Vers
 from kennis.documenten import embed
 from kennis.models import Blok, Document, Koppeling
@@ -264,7 +264,10 @@ def _tekst(antwoord: dict[str, Any]) -> str:
         inhoud = ""
     if isinstance(inhoud, list):  # een redeneermodel kan het antwoord in stukken geven
         inhoud = "".join(d.get("text", "") for d in inhoud if d.get("type") == "text")
-    return strip_tags(inhoud or "").strip()  # E7 §8: platte tekst
+    tekst = strip_tags(inhoud or "").strip()  # E7 §8: platte tekst
+    if tekst.strip(' "*').upper() == "WEIGEREN":  # FR-GDS-11: buiten het onderwerp
+        return WEIGERTEKST
+    return tekst
 
 
 def stel_vraag(gebruiker: Gebruiker, vers: Vers, vraag: str) -> Bericht:

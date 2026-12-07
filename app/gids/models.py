@@ -11,7 +11,8 @@ from django.utils.translation import gettext_lazy as _
 from inhoud.models import Vers
 from kern.models import Tijdstempels
 
-# De vaste weigertekst uit opdracht.md; onder een weigering hoort geen bronregel.
+# De vaste weigertekst. Het model antwoordt WEIGEREN (opdracht.md) en de app zet deze tekst
+# ervoor in de plaats: zo staat hij er altijd foutloos. Onder een weigering hoort geen bronregel.
 WEIGERTEKST = (
     "Ik help je graag, maar alleen met de Hanuman Chalisa: de verzen, hun betekenis, "
     "uitspraak en achtergrond. Heb je daar een vraag over?"
