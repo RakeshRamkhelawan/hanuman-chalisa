@@ -1,6 +1,6 @@
 ---
 titel: Sitaram Dass, Exploring the Hanuman Chalisa
-bron: "Sacred Community Project, digitale bibliotheek, categorie 'Exploring the Hanuman Chalisa' (https://sacredcommunityproject.org/digital-library/category/Exploring+the+Hanuman+Chalisa), korte beschrijvingen bij fragmenten uit de lezingenreeks van mei 2022, gelezen op 7 december 2026"
+bron: "Sacred Community Project, digitale bibliotheek, categorie 'Exploring the Hanuman Chalisa' (https://sacredcommunityproject.org/digital-library/category/Exploring+the+Hanuman+Chalisa), korte beschrijvingen bij fragmenten uit de lezingenreeks, geplaatst in mei 2022; en de pagina over het luisterboek (https://sacredcommunityproject.org/exploring-the-hanuman-chalisa), gelezen op 7 december 2026"
 auteur_traditie: Sitaram Dass (kirtan-zanger, leerling van Ram Dass; lijn van Neem Karoli Baba)
 soort: commentaar
 licentie: samenvatting
@@ -15,7 +15,7 @@ goedgekeurd_op:
 
 ## Wie en wat
 
-Sitaram Dass is kirtan-zanger, maatschappelijk werker en schrijver. Hij diende enkele jaren zijn leraar Ram Dass op Maui, en leidt het Sacred Community Project. Zijn lezingenreeks over de Chalisa werd later een luisterboek, *Exploring the Hanuman Chalisa*. De bibliotheek van het project geeft korte fragmenten, elk met een beschrijving van een paar zinnen. Wat hieronder staat, is wat die beschrijvingen over de onderwerpen zeggen, samengevat in eigen woorden. De lezingen zelf zijn niet uitgeschreven.
+Sitaram Dass is kirtan-zanger, maatschappelijk werker en schrijver. Hij diende enkele jaren zijn leraar Ram Dass op Maui, en leidt het Sacred Community Project. Zijn lezingenreeks over de Chalisa werd later een luisterboek, *Exploring the Hanuman Chalisa*. Het luisterboek komt uit meer dan negen livestreams in 2020, tijdens de coronapandemie. Hij loopt daarin de Chalisa regel voor regel door, met geschriften, humor, moderne psychologie en verhalen uit zijn jaren bij Ram Dass. De opbrengst gaat naar het Sacred Community Project. De bibliotheek van het project geeft korte fragmenten, elk met een beschrijving van een paar zinnen. Wat hieronder staat, is wat die beschrijvingen over de onderwerpen zeggen, samengevat in eigen woorden. De lezingen zelf zijn niet uitgeschreven.
 
 ## De onderwerpen
 

@@ -1,6 +1,6 @@
 ---
 titel: Een Hanuman-puja stap voor stap
-bron: "hanumanchalisa.click, pagina's 'Pooja Vidhi' (https://hanumanchalisa.click/pooja/) en 'Hanuman Chalisa Meaning' (https://hanumanchalisa.click/hanuman-chalisa-meaning/), gelezen op 7 december 2026"
+bron: "hanumanchalisa.click, pagina's 'Pooja Vidhi' (https://hanumanchalisa.click/pooja/) en 'Hanuman Chalisa Meaning' (https://hanumanchalisa.click/hanuman-chalisa-meaning/) en 'Pronunciation' (https://hanumanchalisa.click/hanuman-chalisa-pronunciation/), gelezen op 7 december 2026"
 auteur_traditie: hanumanchalisa.click (devotionele website zonder auteursnaam; Noord-Indiase volkspraktijk)
 soort: achtergrond
 licentie: samenvatting
@@ -52,6 +52,10 @@ De site noemt drie korte mantra's voor Hanuman: *oṃ śrī hanumate namaḥ* al
 ## Over het ontstaan
 
 De site schrijft dat Tulsidas de Chalisa in de 16e eeuw in het Avadhi schreef, in de Sankat Mochan-tempel in Varanasi. Voor die plaats geeft de site geen bron. Ze telt de tekst als 43 verzen: twee doha's aan het begin, 40 chaupai's en één doha aan het eind. De uitleg verdeelt de chaupai's in vier groepen van tien: Hanumans goddelijke eigenschappen (1–10), zijn dienst aan Rama (11–20), bescherming en zegen (21–30), en vervulling en toewijding (31–40).
+
+## Uitspraak oefenen
+
+De site stelt een oefenplan van zeven dagen voor: elke dag één nieuw vers, afgespeeld op driekwart van de normale snelheid en een paar keer nagezegd, en daarna de verzen van de vorige dagen herhalen. Komma's zijn korte pauzes, de danda (|) is het eind van een regel. De aandachtspunten zijn dezelfde als in de lessen: lange en korte klinkers, klanken met een ademstoot, het verschil tussen t en d met de tong tegen de tanden en met de tong naar achter gekruld, en klanken door de neus. De site noemt de slot-a licht uitgesproken; de lessen zeggen dat die wegvalt (*rāma* klinkt als "raam"), en daar geldt de les.
 
 ## Wat de site belooft
 
