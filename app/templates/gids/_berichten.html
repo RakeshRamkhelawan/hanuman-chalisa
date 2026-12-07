@@ -1,0 +1,25 @@
+{% load i18n opmaak %}
+{# Het gesprek: vraag rechts, antwoord als kaart met bronregel (E8 §5, FR-KEN-05). #}
+{% for bericht in berichten %}
+    {% if bericht.rol == "student" %}
+        <div class="bericht bericht--student">
+            <p class="bericht__wie">{% translate "Jij" %}</p>
+            {{ bericht.tekst|linebreaks }}
+        </div>
+    {% else %}
+        <div class="bericht bericht--gids kaart"
+             {% if forloop.last %}id="laatste"{% endif %}>
+            <p class="bericht__wie">{% translate "Gids" %}</p>
+            {{ bericht.tekst|opmaak }}
+            {% if not bericht.is_weigering %}
+                {% translate "de inhoud van dit vers in de app" as standaard %}
+                <p class="bericht__bron">{% translate "Bronnen:" %} {{ bericht.bronregel|default:standaard }}</p>
+            {% endif %}
+        </div>
+    {% endif %}
+{% empty %}
+    <p>{% translate "Nog geen vragen bij dit vers. Stel je eerste vraag hieronder." %}</p>
+{% endfor %}
+{% if melding %}
+    <p class="melding melding--fout" role="alert">{{ melding }}</p>
+{% endif %}

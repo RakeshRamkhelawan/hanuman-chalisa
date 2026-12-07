@@ -3,12 +3,14 @@
 import os
 import secrets
 
+import httpx
 import pytest
 from axe_playwright_python.sync_playwright import Axe
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from accounts.tests.test_inloggen import WACHTWOORD, maak
 from accounts.tests.test_tweestap import code
+from gids.tests.hulp import NepMistral
 from inhoud.models import Oefenvraag, Vers, Woord
 from leerpad.tests.hulp import maak_vers
 
@@ -387,3 +389,47 @@ def test_reciteerscherm_zonder_csp_meldingen_en_ernstige_fouten(page, live_serve
     ]
     assert fouten == [] and meldingen == []
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+
+@pytest.mark.eis("SEC-HDR-02", "NFR-GBR-03", "FR-GDS-01", "FR-GDS-02", "FR-GDS-08", "FR-KEN-05")
+def test_gids_toestemming_en_gesprek_zonder_csp_meldingen_en_ernstige_fouten(
+    page, live_server, monkeypatch, settings
+):
+    settings.MISTRAL_API_KEY = secrets.token_urlsafe(24)
+    nep = NepMistral()
+    monkeypatch.setattr(httpx, "post", nep)  # nooit een echte aanroep naar Mistral
+    meldingen: list[str] = []
+    page.on("console", lambda m: meldingen.append(m.text) if m.type == "error" else None)
+    fouten: list[str] = []
+
+    def axe(naam: str) -> None:
+        fouten.extend(
+            f"{naam} {v['id']}: {v['help']}"
+            for v in Axe().run(page).response["violations"]
+            if v["impact"] in ("serious", "critical")
+        )
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), naam
+
+    maak()
+    maak_vers("D1", 1, 1)
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.goto(f"{live_server.url}/inloggen/?next=/vers/D1/gids/", wait_until="networkidle")
+    page.fill("#id_email", "student@voorbeeld.test")
+    page.fill("#id_wachtwoord", WACHTWOORD)
+    page.click("button[type=submit]")
+    page.wait_for_url("**/vers/D1/gids/")
+    axe("toestemming")
+    page.click("text=Ik geef toestemming")
+    page.wait_for_selector("#id_vraag")
+    axe("leeg gesprek")
+    # Met HTMX: het antwoord verschijnt in het gesprek, zonder nieuwe pagina, en het veld is leeg.
+    page.evaluate("window.zelfdePagina = true")
+    page.fill("#id_vraag", "Wat betekent Hanuman?")
+    page.click("text=Vraag stellen")
+    page.wait_for_selector(".bericht--gids")
+    assert page.evaluate("window.zelfdePagina === true")
+    assert page.input_value("#id_vraag") == ""
+    assert "Bronnen:" in page.inner_text(".bericht__bron")
+    axe("gesprek")
+    assert len(nep.chat) == 1
+    assert fouten == [] and meldingen == []
