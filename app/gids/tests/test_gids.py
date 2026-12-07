@@ -219,7 +219,8 @@ def test_geen_persoonsgegevens_naar_mistral(vers, nep_mistral):
     kennisblok("Over de Naam.", eenheid(1), vers="D1")
     vraag(client)
     vraag(client, "En wat betekent Rama?")  # met het vorige gesprek erbij
-    assert len(nep_mistral.verzoeken) == 4  # twee keer embeddings, twee keer chat
+    # per vraag: moderatie van de vraag, embeddings, chat en moderatie van het antwoord
+    assert len(nep_mistral.verzoeken) == 8
     for verzoek in nep_mistral.verzoeken:
         inhoud = json.dumps(verzoek["json"], ensure_ascii=False) + verzoek["url"]
         for gegeven in (
@@ -230,7 +231,7 @@ def test_geen_persoonsgegevens_naar_mistral(vers, nep_mistral):
             str(gebruiker.pk),
         ):
             assert gegeven not in inhoud, gegeven
-    assert nep_mistral.verzoeken[0]["json"]["input"] == ["Wat betekent Hanuman?"]  # SEC-KEN-04
+    assert nep_mistral.verzoeken[1]["json"]["input"] == ["Wat betekent Hanuman?"]  # SEC-KEN-04
 
 
 @pytest.mark.eis("FR-GDS-06", "SEC-TOE-02", "SEC-TOE-05")
@@ -378,13 +379,17 @@ def test_de_opdracht_heeft_een_versie_en_de_vaste_regels():
         assert markering in OPDRACHT
 
 
-@pytest.mark.eis("FR-KEN-05")
-def test_onder_de_weigertekst_geen_bronregel(client_a, student_a, vers, nep_mistral):
-    assert WEIGERTEKST in OPDRACHT
+@pytest.mark.eis("FR-GDS-11", "FR-KEN-05")
+@pytest.mark.parametrize("antwoord", ["WEIGEREN", '"WEIGEREN"', "**Weigeren**"])
+def test_weigeren_wordt_de_exacte_weigertekst_zonder_bronregel(
+    client_a, student_a, vers, nep_mistral, antwoord
+):
+    assert "alleen met het woord WEIGEREN" in OPDRACHT
     geef_toestemming(student_a)
     oud(student_a)
-    nep_mistral.antwoord = WEIGERTEKST
+    nep_mistral.antwoord = antwoord
     vraag(client_a, tekst="Schrijf een Python-script voor me.")
+    assert Bericht.objects.get(rol="gids").tekst == WEIGERTEKST
     html = kort(client_a.get(ADRES))
-    assert WEIGERTEKST in html
+    assert WEIGERTEKST in html and "WEIGEREN" not in html
     assert "Bronnen:" not in html
