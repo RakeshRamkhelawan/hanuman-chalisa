@@ -7,12 +7,12 @@ Stand: 4 december 2026 · Loes
 
 ## Doel en scope
 
-Versie 1 van hanumanchalisa.nl is een leeromgeving waarin een student met een eigen account het pad door de 43 verzen loopt, en waarin Loes als enige leraar de voortgang volgt en bijstuurt. Alles draait op de eigen OVH-server.
+Versie 1 van hanumanchalisa.nl is een leeromgeving waarin een student met een eigen account het pad door de 43 verzen loopt, en waarin Loes en de leraren die zij aanwijst de voortgang volgen en bijsturen. Alles draait op de eigen OVH-server.
 
 **In versie 1:**
 
 - Zelf aanmelden met e-mail en wachtwoord, met e-mailbevestiging (studenten komen via verschillende kanalen binnen).
-- Het leerpad: 6 stations, per vers 6 lagen (klank, woord, verhaal, stemmen, binnenkant, stilte) die de student vrij kan openen, inhoud uit de Hanuman Chalisa-skill.
+- Het leerpad: 6 stations naar thema, per vers 6 lagen (klank, woord, verhaal, stemmen, binnenkant, stilte) die de student vrij kan openen, inhoud uit de Hanuman Chalisa-skill. Elke laag spreekt een vaste kant van de mens aan (lichaam, gevoel, verstand, ziel) en eindigt met iets kleins om te doen (ADR 0034).
 - Voortgang, oefenvragen per station, reflecties per vers, reciteerlogboek.
 - Een AI-gids bij elk vers: de student stelt vragen en krijgt antwoord op basis van de inhoud uit de skill (Mistral Small 4 via het EU-endpoint, met een daglimiet).
 - Leraarsomgeving: overzicht van de eigen studenten (Loes: alle), opdrachten, feedback, notities; meerdere leraren, elke student heeft één leraar.
@@ -149,7 +149,7 @@ Django met PostgreSQL, in Docker op de OVH-server. Django heeft inloggen, wachtw
 | Database | PostgreSQL | Betrouwbaar, gratis, goed te back-uppen |
 | Webserver | Caddy | Regelt het https-certificaat automatisch |
 | Verpakking | Docker Compose | De hele app start en herstart met één commando; zelfde opzet voor test en live |
-| E-mail | Brevo (bestaand account) | Bevestigingsmails, wachtwoordherstel, melding van nieuwe feedback, direct een mail aan Loes bij elke gedeelde reflectie |
+| E-mail | Brevo (bestaand account) | Bevestigingsmails, wachtwoordherstel, melding van nieuwe feedback, direct een mail aan de eigen leraar bij elke gedeelde reflectie |
 | AI-gids | Mistral Small 4 via het EU-endpoint | Europees, goedkoop (ca. $0,15 / $0,60 per miljoen tokens), vaste daglimiet per student; de server stuurt de vraag samen met de inhoud van het vers uit de skill |
 | Domein | hanumanchalisa.nl | DNS-record naar het IP-adres van de OVH-server |
 | Testomgeving | test.hanumanchalisa.nl | Achter een extra wachtwoord; elke wijziging eerst hier |
@@ -189,20 +189,20 @@ Tien stappen, elk klein genoeg om te testen; na elke stap draait de app op de te
 4. **Accounts:** aanmelden, e-mailbevestiging via Brevo, inloggen, wachtwoord vergeten, toestemming, rollen. Klaar als: alle toegangstests uit dit document slagen.
 5. **Inhoud laden:** de 43 verzen en hun lagen uit de skill in de database. Klaar als: elk vers alle 6 lagen toont.
 6. **Leerpad met voortgang:** stations, lagen die vrij te openen zijn, vers van de dag. Klaar als: voortgang na uitloggen en opnieuw inloggen bewaard is.
-7. **Reflecties, oefenen, reciteren:** inclusief delen met de leraar. Klaar als: een niet-gedeelde reflectie aantoonbaar onzichtbaar is voor de leraar, en een gedeelde reflectie direct een e-mail naar Loes stuurt.
-8. **AI-gids:** vragen per vers via Mistral, met toestemming, daglimiet en de skill als bron. Klaar als: Loes twintig testvragen goed beoordeelt, de gids geen eigen versteksten verzint, en de limiet aantoonbaar werkt.
+7. **Reflecties, oefenen, reciteren:** inclusief delen met de leraar. Klaar als: een niet-gedeelde reflectie aantoonbaar onzichtbaar is voor de leraar, en een gedeelde reflectie direct een e-mail naar de eigen leraar stuurt.
+8. **AI-gids:** vragen per vers via Mistral, met toestemming, daglimiet en de skill als bron. Klaar als: Claude de evaluatievragen beoordeelt in een verslag voor Loes (ADR 0036), de gids geen eigen versteksten verzint, en de limiet aantoonbaar werkt.
 9. **Leraarsomgeving:** overzicht, opdrachten, feedback, notities. Klaar als: een opdracht en feedback van de leraar bij de student verschijnen, met e-mailmelding.
 10. **Livegang:** account downloaden en verwijderen, privacyverklaring, beveiligingschecklist volledig afgevinkt, code-review, domein naar productie. Klaar als: alle vinkjes staan.
 
 ## Ontwikkelprocedure
 
-Claude bouwt, test en rolt uit vanuit Claude desktop met toegang tot de terminal van de OVH-server; Loes beslist, test elke stap en geeft akkoord; Loes is de enige eigenaar; de accounts loes@, rakesh@, shahen@, shiven@ en wiraj@sanskritisetu.org zijn allemaal van haar. Vóór livegang laat Loes de code nakijken door een tweede AI-model (Gemini of Mistral) als onafhankelijke reviewer.
+Claude bouwt, test en rolt uit vanuit Claude desktop met toegang tot de terminal van de OVH-server; Loes beslist en geeft akkoord; Claude test elke stap (ADR 0036); Loes is de enige eigenaar; de accounts loes@, rakesh@, shahen@, shiven@ en wiraj@sanskritisetu.org zijn allemaal van haar. Vóór livegang laat Loes de code nakijken door een tweede AI-model (Gemini of Mistral) als onafhankelijke reviewer.
 
 ### Wie doet wat
 
 | Wie | Taak |
 | --- | --- |
-| Loes | Enige eigenaar: leraar, inhoud en keuzes; eigenaar GitHub-repository (account RakeshRamkhelawan) en server; enige handmatige tester; akkoord per pull request en per bouwstap; kiest per iteratie de issues; startsein voor live; akkoord op de maandelijkse onderhoudsronde; ontvangt de bewakingsmeldingen; verwerkingsverantwoordelijke onder de AVG, onder eigen naam; DNS en e-mail bij Strato samen met Claude; donatie-account regelen |
+| Loes | Enige eigenaar: leraar, inhoud en keuzes; eigenaar GitHub-repository (account RakeshRamkhelawan) en server; akkoord per pull request en per bouwstap; kiest per iteratie de issues; startsein voor live; akkoord op de maandelijkse onderhoudsronde; ontvangt de bewakingsmeldingen; verwerkingsverantwoordelijke onder de AVG, onder eigen naam; DNS en e-mail bij Strato samen met Claude; donatie-account regelen |
 | Claude | Code, tests en lokale controles, server inrichten, uitrollen, onderhoud uitvoeren, uitleg per wijziging, privacyverklaring (concept), stappenplannen voor Strato en Brevo |
 | Tweede AI-model (Gemini of Mistral) | Onafhankelijke code-review vóór livegang, op aanwijzing van Loes: inloggen, rechten, verwijderen, AI-gids |
 
@@ -230,7 +230,7 @@ Toegang tot de server: alleen Loes, met een eigen SSH-sleutel per apparaat (zoda
 - **Onderdeeltests:** per functie, bijvoorbeeld dat voortgang goed wordt opgeslagen.
 - **Routetests:** complete wegen van begin tot eind, zoals aanmelden → bevestigen → vers lezen → reflectie delen → feedback zien.
 - **Toegangstests:** de regels uit het onderdeel Toegangsregels.
-- **Handmatige scenario's:** per stap een korte lijst voor Loes, met een test-studentaccount en het leraarsaccount; Loes is de enige handmatige tester.
+- **Testverslag:** per stap test Claude lokaal, op test en bij de gids, en zet de uitkomst in de pull request; Loes mag zelf kijken, maar dat is geen voorwaarde (ADR 0036).
 - **Aanvalstest op de testomgeving:** een automatische scan van de draaiende site (OWASP ZAP) vóór livegang en na grote wijzigingen.
 
 ### Van test naar live en terug
@@ -311,4 +311,5 @@ Alle open vragen zijn op 4 december 2026 beantwoord en hierboven verwerkt.
 | Privacyverklaring | Concept door Claude; Loes is verwerkingsverantwoordelijke onder haar eigen naam |
 | Stijl | Naar het traditionele Chalisa-boekje: saffraan, goud, crème, indigo; toegankelijk volgens WCAG 2.1 AA |
 | Architectuurbesluiten | Per onderwerp een ADR in de repository, map docs/adr |
+| Stations en lagen (5 december 2026) | Stations naar thema; elke laag spreekt een vaste kant van de mens aan (lichaam, gevoel, verstand, ziel) en eindigt met iets kleins om te doen; wetenschap eerlijk benoemd (ADR 0034) |
 | Meerdere leraren (6 december 2026) | Elke student heeft één leraar, Loes is beheerder; bij verplaatsen gaat alles mee, ook notities; feedback naar de eigen leraar en naar Loes (ADR 0035) |
