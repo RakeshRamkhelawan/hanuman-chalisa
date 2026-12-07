@@ -19,7 +19,7 @@ Sitaram Dass is kirtan-zanger, maatschappelijk werker en schrijver. Hij diende e
 
 ## De onderwerpen
 
-- **Alles liefhebben.** Bij de eerste regel van de Chalisa bespreekt hij de les van Ram Dass om met een mantra alles "Ram te maken": alles wat je tegenkomt, zien en liefhebben als het goddelijke.
+- **Alles liefhebben.** Bij de eerste regel van de Chalisa bespreekt hij een les van Ram Dass: herhaal een mantra, en ga zo alles wat je tegenkomt zien als Ram, als het goddelijke, en het liefhebben.
 - **Narada.** Hij staat stil bij Narada, van wie Tulsidas zegt dat zelfs hij de glorie van Hanuman niet kan beschrijven (verzen 14 en 15: wijzen, goden en dichters schieten tekort).
 - **Het ondraaglijke dragen.** Hij beschrijft Hanuman als de kracht die kan dragen wat ondraaglijk lijkt; het fragment gaat over lijden.
 - **De vier vruchten.** Hij bespreekt de vier vruchten van het leven uit de openingsdoha en hoe die zich verhouden tot de weg van toewijding.
