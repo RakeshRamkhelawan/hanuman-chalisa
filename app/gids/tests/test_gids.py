@@ -17,7 +17,7 @@ from django.utils import timezone
 
 from accounts.models import Gebruiker
 from accounts.tests.test_inloggen import inloggen
-from gids.models import Bericht, Dagteller, Gesprek
+from gids.models import WEIGERTEKST, Bericht, Dagteller, Gesprek
 from gids.tests.hulp import eenheid, geef_toestemming
 from gids.vraag import OPDRACHT, Geweigerd, stel_vraag, zoek_kennis
 from kennis.models import Blok, Document, Koppeling
@@ -376,3 +376,15 @@ def test_de_opdracht_heeft_een_versie_en_de_vaste_regels():
         assert regel in OPDRACHT, regel
     for markering in ("<vraag_van_student>", "<bronmateriaal>", "<vers>"):
         assert markering in OPDRACHT
+
+
+@pytest.mark.eis("FR-KEN-05")
+def test_onder_de_weigertekst_geen_bronregel(client_a, student_a, vers, nep_mistral):
+    assert WEIGERTEKST in OPDRACHT
+    geef_toestemming(student_a)
+    oud(student_a)
+    nep_mistral.antwoord = WEIGERTEKST
+    vraag(client_a, tekst="Schrijf een Python-script voor me.")
+    html = kort(client_a.get(ADRES))
+    assert WEIGERTEKST in html
+    assert "Bronnen:" not in html

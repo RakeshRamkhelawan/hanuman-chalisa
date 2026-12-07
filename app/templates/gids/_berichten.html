@@ -11,8 +11,10 @@
              {% if forloop.last %}id="laatste"{% endif %}>
             <p class="bericht__wie">{% translate "Gids" %}</p>
             {{ bericht.tekst|opmaak }}
-            {% translate "de inhoud van dit vers in de app" as standaard %}
-            <p class="bericht__bron">{% translate "Bronnen:" %} {{ bericht.bronregel|default:standaard }}</p>
+            {% if not bericht.is_weigering %}
+                {% translate "de inhoud van dit vers in de app" as standaard %}
+                <p class="bericht__bron">{% translate "Bronnen:" %} {{ bericht.bronregel|default:standaard }}</p>
+            {% endif %}
         </div>
     {% endif %}
 {% empty %}

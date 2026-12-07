@@ -11,6 +11,12 @@ from django.utils.translation import gettext_lazy as _
 from inhoud.models import Vers
 from kern.models import Tijdstempels
 
+# De vaste weigertekst uit opdracht.md; onder een weigering hoort geen bronregel.
+WEIGERTEKST = (
+    "Ik help je graag, maar alleen met de Hanuman Chalisa: de verzen, hun betekenis, "
+    "uitspraak en achtergrond. Heb je daar een vraag over?"
+)
+
 
 class Gesprek(Tijdstempels):
     gebruiker = models.ForeignKey(
@@ -54,7 +60,12 @@ class Bericht(Tijdstempels):
 
     @property
     def bronregel(self) -> str:
+        # pylint: disable-next=not-an-iterable
         return "; ".join(f"{titel} ({auteur})" for titel, auteur in self.bronnen)
+
+    @property
+    def is_weigering(self) -> bool:
+        return self.tekst.strip().strip('"') == WEIGERTEKST
 
 
 class Dagteller(Tijdstempels):
