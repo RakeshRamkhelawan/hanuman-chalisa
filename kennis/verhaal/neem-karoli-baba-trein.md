@@ -8,9 +8,9 @@ verzen: []
 personen: [Neem Karoli Baba, Hanuman]
 episodes: []
 themas: [heiligen, toewijding, dienen, liefde]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: Loes
+goedgekeurd_op: 2026-12-07
 ---
 
 ## Wie hij was

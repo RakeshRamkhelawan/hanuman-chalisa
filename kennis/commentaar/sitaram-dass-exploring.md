@@ -8,9 +8,9 @@ verzen: [D1, 14, 15]
 personen: [Hanuman, Narada, Ram Dass, Sitaram Dass]
 episodes: []
 themas: [toewijding, lijden, de Naam, vier vruchten, God in een gedaante]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: Loes
+goedgekeurd_op: 2026-12-07
 ---
 
 ## Wie en wat

@@ -8,9 +8,9 @@ verzen: [19]
 personen: [Hanuman, Neem Karoli Baba, Ram Dass, Siddhi Ma, Sita, Rama]
 episodes: []
 themas: [toewijding, mantra, zingen, tempel, feesten, reciteren]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: Loes
+goedgekeurd_op: 2026-12-07
 ---
 
 ## De Chalisa in deze lijn

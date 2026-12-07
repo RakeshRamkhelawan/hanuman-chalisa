@@ -8,9 +8,9 @@ verzen: [6]
 personen: [Hanuman, Shiva, Rama, Brahma, Vishnu]
 episodes: []
 themas: [Shiva, incarnatie, dienstbaarheid, beelden, verering]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: Loes
+goedgekeurd_op: 2026-12-07
 ---
 
 ## Waarom een aap

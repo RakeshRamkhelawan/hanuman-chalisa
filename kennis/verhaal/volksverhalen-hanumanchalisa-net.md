@@ -8,9 +8,9 @@ verzen: [2, 5, 18]
 personen: [Hanuman, Anjana, Kesari, Surya, Makardhwaja, Narada, Vishvamitra, Valmiki, Yama, Arjuna, Krishna, Sita, Rama]
 episodes: []
 themas: [volksverhaal, kindertijd, zegeningen, de Naam, Mahabharata]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: Loes
+goedgekeurd_op: 2026-12-07
 ---
 
 ## Wat deze bron is
