@@ -95,7 +95,7 @@ Alles in `.env` op de server (P08); in de repository alleen `.env.example` zonde
 | `EMAIL_FROM` | `info@hanumanchalisa.nl` (alleen het adres; de app zet er "Hanuman Chalisa" voor, #21) |
 | `LERAAR_MELDING_EMAIL` | Adres van Loes voor meldingen |
 | `MISTRAL_API_KEY` | Per omgeving anders |
-| `MISTRAL_BASE_URL` | EU-endpoint (vast te stellen in stap 8 uit de documentatie van Mistral); tot dan standaard `https://api.mistral.ai/v1` |
+| `MISTRAL_BASE_URL` | Standaard het EU-endpoint `https://api.eu.mistral.ai/v1`: alleen dat adres belooft verwerking in de EU (docs.mistral.ai, regional inference; #43). Het globale `api.mistral.ai` doet dat niet |
 | `MISTRAL_MODEL` | `mistral-small-2603` (Mistral Small 4) |
 | `GIDS_DAGLIMIET` | `20` |
 | `GIDS_MAX_VRAAG_TEKENS` | `1000` |

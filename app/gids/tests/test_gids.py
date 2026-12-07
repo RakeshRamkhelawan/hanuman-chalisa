@@ -2,6 +2,9 @@
 FR-KEN-04/05, SEC-GDS-01/03, SEC-EXT-01 t/m 03, SEC-KEN-01/04). Mistral is altijd de nep uit
 `hulp.py`."""
 
+# Testfuncties krijgen veel pytest-fixtures; pylint ziet leerpad.tests als externe module.
+# pylint: disable=too-many-arguments,too-many-positional-arguments,wrong-import-order
+
 import json
 import re
 import secrets
@@ -82,7 +85,7 @@ def test_vraag_stellen_en_antwoord_terugzien(client_a, student_a, vers, nep_mist
     assert (gids.tokens_in, gids.tokens_uit, gids.model) == (1200, 80, "mistral-small-2603")
     assert teller(student_a) == teller(None) == 1
     chat = nep_mistral.chat[0]
-    assert chat["url"] == "https://api.mistral.ai/v1/chat/completions"
+    assert chat["url"] == "https://api.eu.mistral.ai/v1/chat/completions"  # EU-endpoint
     assert chat["timeout"] == settings.GIDS_TIMEOUT_SECONDEN == 30
     assert chat["headers"] == {"Authorization": f"Bearer {settings.MISTRAL_API_KEY}"}
     assert {

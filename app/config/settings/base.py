@@ -176,7 +176,8 @@ DONATIE_URL = os.environ.get("DONATIE_URL", "")
 # Mistral (ADR 0016, 0027); de sleutel staat alleen in .env (P08). Het EU-endpoint wordt in stap 8
 # vastgesteld; tot dan de standaard-API.
 MISTRAL_API_KEY = os.environ.get("MISTRAL_API_KEY", "")
-MISTRAL_BASE_URL = os.environ.get("MISTRAL_BASE_URL") or "https://api.mistral.ai/v1"
+# Alleen het EU-endpoint belooft verwerking in de EU (#43).
+MISTRAL_BASE_URL = os.environ.get("MISTRAL_BASE_URL") or "https://api.eu.mistral.ai/v1"
 EMBED_MODEL = os.environ.get("EMBED_MODEL") or "mistral-embed"
 # De gids (E7 §4/§8, P16): Mistral Small 4 en de startwaarden van de limieten.
 MISTRAL_MODEL = os.environ.get("MISTRAL_MODEL") or "mistral-small-2603"
