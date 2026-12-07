@@ -1,0 +1,18 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{# ADR 0035: een leraar ziet pas studentgegevens met tweestapsverificatie aan. #}
+{% block titel %}
+    {% translate "Eerst tweestapsverificatie" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Eerst tweestapsverificatie" %}
+{% endblock kop %}
+{% block inhoud %}
+    <div class="tipvlak">
+        {% include "kern/icoon.html" with naam="slot" %}
+        <p>
+            {% translate "Je ziet de gegevens van je studenten pas als tweestapsverificatie aan staat. Zo blijven hun reflecties ook veilig als iemand je wachtwoord kent." %}
+        </p>
+    </div>
+    <a class="knop knop--primair" href="{% url 'tweestap' %}">{% translate "Tweestapsverificatie aanzetten" %}</a>
+{% endblock inhoud %}

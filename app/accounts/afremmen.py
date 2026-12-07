@@ -31,7 +31,7 @@ IP = Regel(5, 10, timedelta(minutes=15))
 
 
 def _sleutels(email: str, ip: str) -> list[tuple[str, Regel]]:
-    leraar = Gebruiker.objects.filter(email=email, rol=Gebruiker.Rol.LERAAR).exists()
+    leraar = Gebruiker.objects.filter(email=email, rol__in=["leraar", "beheerder"]).exists()
     sleutels = [(f"inloggen:email:{email}", LERAAR if leraar else STUDENT)]
     if _telt(ip):
         sleutels.append((f"inloggen:ip:{ip}", IP))

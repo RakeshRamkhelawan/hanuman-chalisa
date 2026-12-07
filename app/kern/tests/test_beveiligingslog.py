@@ -62,7 +62,7 @@ def test_inloggen_mislukt_met_account_en_bij_onbekend_adres_zonder(client):
 
 @pytest.mark.eis("SEC-LOG-01")
 def test_blokkade_na_te_veel_foute_pogingen(client, klok):
-    loes = maak("loes@voorbeeld.test", rol="leraar")
+    loes = maak("loes@voorbeeld.test", rol="beheerder")
     for _ in range(5):  # de leraar: na 5 fouten een uur geblokkeerd
         inloggen(client, email="loes@voorbeeld.test", wachtwoord=FOUT)
         klok.verder(60)  # voorbij de wachttijd, zodat elke poging telt

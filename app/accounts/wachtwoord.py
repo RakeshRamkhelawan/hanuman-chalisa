@@ -5,8 +5,6 @@ from typing import Any
 from django.contrib.auth.password_validation import MinimumLengthValidator
 from django.utils.translation import gettext as _
 
-from accounts.models import Gebruiker
-
 
 class MinimaleLengte(MinimumLengthValidator):
     """Django 5.2 heeft geen Nederlandse tekst voor deze melding; anders zag de student Engels."""
@@ -28,7 +26,7 @@ class LeraarMinimaleLengte(MinimaleLengte):
         super().__init__(min_length)
 
     def validate(self, password: str, user: Any = None) -> None:
-        if getattr(user, "rol", None) == Gebruiker.Rol.LERAAR:
+        if getattr(user, "is_leraar", False):
             super().validate(password, user)
 
     def get_error_message(self) -> str:

@@ -127,6 +127,7 @@ Alle tabellen: `id` (automatisch), `aangemaakt` en `gewijzigd` (tijdstempel, UTC
 | `naam` | tekst, max. 80 | Verplicht |
 | `rol` | keuze: student, leraar, beheerder | Standaard student; alleen via beheercommando op de server te wijzigen (FR-ACC-10, ADR 0035) |
 | `begeleider` | → Gebruiker met rol leraar of beheerder, leeg = de beheerder (SET_NULL) | Alleen bij studenten; alleen de beheerder wijzigt het (FR-LER-07) |
+| `kenmerk` | UUID, uniek | In de URL van het studentdetail (§6), geen oplopend nummer |
 | `email_bevestigd` | datum/tijd, leeg = nee | — |
 | `herkomst` | keuze: sociale media, tempel of satsang, via een bekende, zoekmachine, anders | Verplicht |
 | `leeftijd_bevestigd` | ja/nee | Moet ja zijn |

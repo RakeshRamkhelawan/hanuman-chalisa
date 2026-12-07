@@ -67,9 +67,7 @@ def test_hooguit_5000_tekens_en_niet_leeg(client_a, vers):
 
 
 @pytest.mark.eis("FR-REF-02", "FR-REF-03", "FR-MAIL-03")
-def test_standaard_prive_delen_aan_en_uit_en_maar_een_mail(
-    client_a, student_a, leraar, vers, beheer_pad
-):
+def test_standaard_prive_delen_aan_en_uit_en_maar_een_mail(client_a, student_a, leraar, vers):
     student_a.naam = "Arjuna"
     student_a.save()
     schrijf(client_a)
@@ -83,7 +81,7 @@ def test_standaard_prive_delen_aan_en_uit_en_maar_een_mail(
     [mail] = mails()
     assert mail.aan == LERAAR
     assert "Arjuna" in mail.tekst and "Arjuna" in mail.html
-    link = f"{beheer_pad}reflecties/reflectie/{reflectie.pk}/change/"
+    link = f"/leraar/student/{student_a.kenmerk}/#reflecties"  # geen begeleider: de beheerder
     assert link in mail.tekst and link in mail.html
     assert GEHEIM not in mail.tekst + mail.html + mail.onderwerp
     assert "Gedeeld met je leraar" in kort(client_a.get("/reflecties/"))

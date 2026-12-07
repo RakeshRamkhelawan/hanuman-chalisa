@@ -31,6 +31,7 @@ class Beveiligingslog(Tijdstempels):
         ACCOUNT_VERWIJDERD = "account_verwijderd", _("Account verwijderd")
         ROL_GEWIJZIGD = "rol_gewijzigd", _("Rol gewijzigd")
         GIDS_GESCHORST = "gids_geschorst", _("Gids tijdelijk uitgeschakeld")
+        BEGELEIDER_GEWIJZIGD = "begeleider_gewijzigd", _("Begeleider gewijzigd")
 
     gebeurtenis = models.CharField(_("gebeurtenis"), max_length=30, choices=Soort.choices)
     # Een getal, geen verwijzing: de regel blijft staan als het account verdwijnt (stap 10).

@@ -1,7 +1,7 @@
 """Reflecties schrijven, delen en beheren (FR-REF-01/02/03/05, FR-MAIL-03, E7 §6).
 
 Een reflectie van een ander bestaat voor jou niet (404, SEC-TOE-02); ook de leraar komt hier niet
-bij andermans reflecties. Gedeelde reflecties leest zij tot stap 9 in het beheerscherm.
+bij andermans reflecties. Gedeelde reflecties leest de eigen leraar bij de student in /leraar/.
 """
 
 from uuid import UUID
@@ -15,7 +15,7 @@ from django.views.decorators.http import require_POST
 from accounts.models import Gebruiker
 from inhoud.models import Vers
 from kern.rechten import eigen_of_404, ingelogd
-from meldingen.mail import aan_leraar, beheerlink
+from meldingen.mail import aan_begeleider
 from reflecties.forms import ReflectieFormulier
 from reflecties.models import Reflectie
 
@@ -74,8 +74,10 @@ def delen(request: HttpRequest, kenmerk: UUID) -> HttpResponse:
         reflectie.gedeeld_op = timezone.now()
     reflectie.save(update_fields=["gedeeld", "gedeeld_op", "gewijzigd"])
     if eerste:
-        link = beheerlink(request, "reflecties_reflectie_change", reflectie.pk)
-        aan_leraar("reflectie_gedeeld", naam=request.user.naam, link=link)  # type: ignore[union-attr]
+        student: Gebruiker = request.user  # type: ignore[assignment]  # ingelogd
+        adres = reverse("leraar_student", args=[student.kenmerk]) + "#reflecties"
+        link = request.build_absolute_uri(adres)
+        aan_begeleider(student, "reflectie_gedeeld", naam=student.naam, link=link)
     return redirect(f"/reflecties/?{'gedeeld' if reflectie.gedeeld else 'prive'}")
 
 

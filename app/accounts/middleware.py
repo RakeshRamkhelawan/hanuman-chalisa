@@ -16,7 +16,7 @@ DAG = 24 * 3600
 
 def grenzen(gebruiker: Gebruiker, blijven: bool) -> tuple[int, int]:
     """(seconden zonder activiteit, seconden in totaal)."""
-    if gebruiker.rol == Gebruiker.Rol.LERAAR:
+    if gebruiker.is_leraar:
         return 30 * 60, 8 * 3600  # SEC-SES-04
     return (14 * DAG if blijven else 2 * 3600), 14 * DAG  # SEC-SES-03
 

@@ -29,7 +29,7 @@ def student_b(db):
 
 @pytest.fixture
 def leraar(db):
-    return maak(LERAAR, rol="leraar")
+    return maak(LERAAR, rol="beheerder")  # Loes (ADR 0035); een gewone leraar: zie begeleiding
 
 
 @pytest.fixture

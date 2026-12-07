@@ -15,7 +15,7 @@ from accounts.models import Gebruiker
 from feedback.models import Feedback
 from inhoud.models import Vers
 from kern.rechten import ingelogd
-from meldingen.mail import aan_leraar, beheerlink
+from meldingen.mail import aan_beheerder, beheerlink
 
 PER_DAG = 10  # tegen misbruik: meer feedback per student per 24 uur gaat niet weg
 
@@ -47,7 +47,7 @@ def feedback(request: HttpRequest) -> HttpResponse:
             formulier.instance.vers = vers
             nieuw = formulier.save()
             link = beheerlink(request, "feedback_feedback_change", nieuw.pk)
-            aan_leraar("nieuwe_feedback", naam=gebruiker.naam, link=link)
+            aan_beheerder("nieuwe_feedback", naam=gebruiker.naam, link=link)
             terug = {"vers": vers.code} if vers else {}
             return redirect(f"/feedback/?{urlencode({'verstuurd': '', **terug})}")
     context = {"formulier": formulier, "vers": vers, "verstuurd": "verstuurd" in request.GET}

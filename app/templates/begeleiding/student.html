@@ -1,0 +1,109 @@
+{% extends "begeleiding/basis.html" %}
+{% load i18n %}
+{# Studentdetail (FR-LER-02/03/07). Alleen gedeelde reflecties; geen gidsgesprekken (SEC-TOE-03). #}
+{% block titel %}
+    {{ student.naam }}
+{% endblock titel %}
+{% block terug %}
+    <a class="kopbalk__terug" href="{% url 'leraar' %}">
+        {% include "kern/icoon.html" with naam="pijl-terug" %}
+    {% translate "Leraarsoverzicht" %}</a>
+{% endblock terug %}
+{% block kop %}
+    {{ student.naam }}
+{% endblock kop %}
+{% block ondertitel %}
+    <p class="kopbalk__ondertitel">
+        {% blocktranslate with datum=student.laatst_actief|date:"j F Y" %}Laatst actief op {{ datum }}{% endblocktranslate %}
+    </p>
+{% endblock ondertitel %}
+{% block leraar %}
+    <h2 id="pad">{% translate "Pad" %}</h2>
+    {% for station in stations %}
+        <section class="kaart" aria-labelledby="station-{{ station.nummer }}">
+            <h3 id="station-{{ station.nummer }}">
+                {% blocktranslate with nummer=station.nummer thema=station.thema %}Station {{ nummer }}: {{ thema }}{% endblocktranslate %}
+            </h3>
+            <p>
+                {% blocktranslate with klaar=station.afgerond totaal=station.totaal %}{{ klaar }} van {{ totaal }} verzen afgerond{% endblocktranslate %}
+                {% if station.scores %}
+                    ·
+                    {% blocktranslate with goed=station.scores.laatste.goed totaal=station.scores.laatste.totaal beste=station.scores.beste.goed van=station.scores.beste.totaal %}oefenen: laatste {{ goed }} van {{ totaal }}, beste {{ beste }} van {{ van }}{% endblocktranslate %}
+                {% endif %}
+            </p>
+            {% if station.verzen %}
+                <ul class="logboek">
+                    {% for regel in station.verzen %}
+                        <li>
+                            <span>{{ regel.vers.naam }}</span>
+                            <span class="hulptekst">
+                                {% if regel.lagen %}
+                                    {{ regel.lagen|join:", " }}
+                                {% else %}
+                                    {% translate "geen lagen gelezen" %}
+                                {% endif %}
+                            </span>
+                            {% if regel.afgerond %}
+                                <span class="badge badge--actief">
+                                    {% include "kern/icoon.html" with naam="vinkje" %}
+                                {% translate "Afgerond" %}</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+    {% endfor %}
+    <h2 id="reflecties">{% translate "Gedeelde reflecties" %}</h2>
+    {% for reflectie in reflecties %}
+        <article class="kaart reflectie">
+            <h3 class="reflectie__vers">{{ reflectie.vers.naam }}</h3>
+            <p class="hulptekst">
+                <time datetime="{{ reflectie.aangemaakt|date:'c' }}">{{ reflectie.aangemaakt|date:"j F Y" }}</time>
+            </p>
+            {{ reflectie.tekst|linebreaks }}
+        </article>
+    {% empty %}
+        <p class="kaart">{% translate "Nog geen gedeelde reflecties." %}</p>
+    {% endfor %}
+    <h2 id="notities">{% translate "Notities" %}</h2>
+    <form class="kaart"
+          method="post"
+          action="{% url 'leraar_notitie' student.kenmerk %}"
+          novalidate>
+        {% csrf_token %}
+        {% include "accounts/velden.html" with formulier=notitie %}
+        <button class="knop knop--primair" type="submit">{% translate "Notitie opslaan" %}</button>
+    </form>
+    {% if notities %}
+        <div class="kaart">
+            <ul class="logboek">
+                {% for notitie in notities %}
+                    <li>
+                        <span>
+                            {% if notitie.schrijver %}
+                                {{ notitie.schrijver.naam }}
+                            {% else %}
+                                {% translate "Een vorige leraar" %}
+                            {% endif %}
+                        </span>
+                        <time class="hulptekst"
+                              datetime="{{ notitie.aangemaakt|date:'c' }}">{{ notitie.aangemaakt|date:"j F Y" }}</time>
+                        <p class="logboek__notitie">{{ notitie.tekst }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+    {% if request.user.is_beheerder %}
+        <h2 id="begeleider">{% translate "Begeleider" %}</h2>
+        <form class="kaart"
+              method="post"
+              action="{% url 'leraar_begeleider' student.kenmerk %}"
+              novalidate>
+            {% csrf_token %}
+            {% include "accounts/velden.html" with formulier=begeleider %}
+            <button class="knop knop--secundair" type="submit">{% translate "Begeleider opslaan" %}</button>
+        </form>
+    {% endif %}
+{% endblock leraar %}

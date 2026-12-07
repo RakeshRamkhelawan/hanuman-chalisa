@@ -137,13 +137,13 @@ Op productie weigert het commando (`OMGEVING=prod`).
 
 ## Rol toekennen (#20, FR-ACC-10)
 
-De leraarsrol kan alleen hier, nooit via de app:
+Een rol kan alleen hier, nooit via de app (ADR 0035: `student`, `leraar` of `beheerder`; Loes is beheerder):
 
 ```bash
-sudo sh -c "cd /srv/hanumanchalisa/<omgeving> && docker compose exec -T app python manage.py zet_rol <e-mail> leraar"
+sudo sh -c "cd /srv/hanumanchalisa/<omgeving> && docker compose exec -T app python manage.py zet_rol <e-mail> beheerder"
 ```
 
-Terugzetten met `student`. Alleen na een verzoek van Loes in de chat.
+Terugzetten met `student`. Welke leraar een student begeleidt, regelt de beheerder in de app (`/leraar/student/<kenmerk>/`). Alleen na een verzoek van Loes in de chat.
 
 ## Leerinhoud importeren (#32, FR-INH-01)
 

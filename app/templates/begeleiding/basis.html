@@ -1,0 +1,21 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{# Leraarsschermen (E8 §5): zijmenu links, inhoud tot 1040 px. #49 en #50 voegen menu-items toe. #}
+{% block inhoud %}
+    <div class="leraar">
+        <nav class="zijmenu" aria-label="{% translate 'Leraarsmenu' %}">
+            <ul>
+                <li>
+                    <a href="{% url 'leraar' %}"
+                       class="zijmenu__actief"
+                       {% if request.resolver_match.url_name == "leraar" %}aria-current="page"{% endif %}>
+                        {% include "kern/icoon.html" with naam="account" %}
+                    {% translate "Studenten" %}</a>
+                </li>
+            </ul>
+        </nav>
+        <div class="leraar__inhoud">
+            {% block leraar %}{% endblock %}
+        </div>
+    </div>
+{% endblock inhoud %}

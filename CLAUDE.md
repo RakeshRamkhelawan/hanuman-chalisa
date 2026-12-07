@@ -20,7 +20,7 @@ De levende blauwdruk is het Claude-document "Blauwdruk hanumanchalisa.nl"; `docs
 
 ## Stand van zaken
 
-De issues op GitHub zijn de opdrachten; de mijlpalen zijn de bouwstappen uit de blauwdruk. Begin met `gh issue list --repo RakeshRamkhelawan/hanuman-chalisa` en lees het issue dat je oppakt volledig: daarin staan context, taak, eisen, wanneer klaar en wat niet mag veranderen. Het bord is project 3 ("hanumanchalisa.nl"); project 2 is van Kindstem en raak je niet aan.
+De issues op GitHub zijn de opdrachten; de mijlpalen zijn de bouwstappen uit de blauwdruk. Begin met `gh issue list --repo RakeshRamkhelawan/hanuman-chalisa` en lees het issue dat je oppakt volledig: daarin staan context, taak, eisen, wanneer klaar en wat niet mag veranderen. Het bord is project 3 ("hanumanchalisa.nl"); project 2 is van Kindstem en raak je niet aan. Zoek half af werk niet via sessies (die kunnen uit de app verdwijnen) maar in git: `git ls-remote --heads origin` en `git worktree list` tonen elke tak met zijn map. Noem bij werk dat blijft liggen altijd de tak en de map.
 
 ## Lessen voor het harnas
 

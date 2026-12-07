@@ -8,11 +8,14 @@ import pytest
 from axe_playwright_python.sync_playwright import Axe
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
+from accounts.models import Gebruiker
 from accounts.tests.test_inloggen import WACHTWOORD, maak
 from accounts.tests.test_tweestap import code
 from gids.tests.hulp import NepMistral
 from inhoud.models import Oefenvraag, Vers, Woord
+from leerpad.models import Voortgang
 from leerpad.tests.hulp import maak_vers
+from reflecties.models import Reflectie
 
 # Playwright draait een eigen event-loop; Django weigert dan databasewerk zonder deze vlag.
 os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
@@ -47,7 +50,7 @@ def test_geen_meldingen_van_de_csp(page, live_server):
 
 @pytest.mark.eis("SEC-HDR-02", "SEC-TOE-04")
 def test_beheerscherm_zonder_meldingen_van_de_csp(page, live_server, beheer_pad):
-    maak("loes@voorbeeld.test", rol="leraar")
+    maak("loes@voorbeeld.test", rol="beheerder")
     vers = Vers.objects.create(
         code="1", volgorde=3, station=1, devanagari="श्री", transliteratie="śrī", vertaling="eer"
     )
@@ -432,4 +435,45 @@ def test_gids_toestemming_en_gesprek_zonder_csp_meldingen_en_ernstige_fouten(
     assert "Bronnen:" in page.inner_text(".bericht__bron")
     axe("gesprek")
     assert len(nep.chat) == 1
+    assert fouten == [] and meldingen == []
+
+
+@pytest.mark.eis("SEC-HDR-02", "NFR-GBR-03", "FR-LER-01", "FR-LER-02", "FR-LER-03")
+def test_leraarsschermen_zonder_csp_meldingen_en_ernstige_fouten(page, live_server):
+    meldingen: list[str] = []
+    # De lege notitie geeft bewust 400 (zoals een ongeldige reflectie); dat is geen CSP-melding.
+    page.on(
+        "console",
+        lambda m: meldingen.append(m.text) if m.type == "error" and "400" not in m.text else None,
+    )
+    fouten: list[str] = []
+
+    def bekijk(adres: str) -> None:
+        if adres:
+            page.goto(f"{live_server.url}{adres}", wait_until="networkidle")
+        fouten.extend(
+            f"{page.url} {v['id']}: {v['help']}"
+            for v in Axe().run(page).response["violations"]
+            if v["impact"] in ("serious", "critical")
+        )
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), adres
+
+    maak("loes@voorbeeld.test", rol="beheerder")
+    student = maak()
+    vers = maak_vers("D1", 1, 1)
+    Voortgang.objects.create(gebruiker=student, vers=vers, soort="klank")
+    Reflectie.objects.create(gebruiker=student, vers=vers, tekst="Gedeeld.", gedeeld=True)
+    detail = f"/leraar/student/{Gebruiker.objects.get(pk=student.pk).kenmerk}/"
+    page.goto(f"{live_server.url}/inloggen/", wait_until="networkidle")
+    page.fill("#id_email", "loes@voorbeeld.test")
+    page.fill("#id_wachtwoord", WACHTWOORD)
+    page.click("button[type=submit]")
+    page.wait_for_url("**/pad/")
+    for breedte in (320, 1280):
+        page.set_viewport_size({"width": breedte, "height": 800})
+        bekijk("/leraar/")
+        bekijk(detail)
+    page.click("text=Notitie opslaan")  # leeg: met foutmelding
+    page.wait_for_selector(".melding--fout")
+    bekijk("")
     assert fouten == [] and meldingen == []
