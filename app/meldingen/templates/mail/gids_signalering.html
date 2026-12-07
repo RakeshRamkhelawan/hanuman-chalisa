@@ -1,0 +1,14 @@
+{% extends "mail/basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Gids tijdelijk uitgeschakeld" %}
+{% endblock titel %}
+{% block inhoud %}
+    <p>
+        {% blocktranslate %}De gids weigerde {{ aantal }} vragen van {{ naam }} binnen 24 uur. Soort: {{ soorten }}.{% endblocktranslate %}
+    </p>
+    <p>
+        {% blocktranslate %}De gids is voor dit account uitgeschakeld tot {{ tot }}. Daarna werkt hij vanzelf weer.{% endblocktranslate %}
+    </p>
+    <p>{% translate "De vragen zelf staan niet in deze mail: gesprekken met de gids zijn privé." %}</p>
+{% endblock inhoud %}

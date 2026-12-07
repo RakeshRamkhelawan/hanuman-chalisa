@@ -219,7 +219,8 @@ def test_geen_persoonsgegevens_naar_mistral(vers, nep_mistral):
     kennisblok("Over de Naam.", eenheid(1), vers="D1")
     vraag(client)
     vraag(client, "En wat betekent Rama?")  # met het vorige gesprek erbij
-    assert len(nep_mistral.verzoeken) == 4  # twee keer embeddings, twee keer chat
+    # per vraag: moderatie van de vraag, embeddings, chat en moderatie van het antwoord
+    assert len(nep_mistral.verzoeken) == 8
     for verzoek in nep_mistral.verzoeken:
         inhoud = json.dumps(verzoek["json"], ensure_ascii=False) + verzoek["url"]
         for gegeven in (
@@ -230,7 +231,7 @@ def test_geen_persoonsgegevens_naar_mistral(vers, nep_mistral):
             str(gebruiker.pk),
         ):
             assert gegeven not in inhoud, gegeven
-    assert nep_mistral.verzoeken[0]["json"]["input"] == ["Wat betekent Hanuman?"]  # SEC-KEN-04
+    assert nep_mistral.verzoeken[1]["json"]["input"] == ["Wat betekent Hanuman?"]  # SEC-KEN-04
 
 
 @pytest.mark.eis("FR-GDS-06", "SEC-TOE-02", "SEC-TOE-05")

@@ -238,7 +238,7 @@ Via de wachtrij (`meldingen.Uitgaand`), verstuurd door cron elke minuut, max. 5 
 | Time-out en fouten | 30 s; één nieuwe poging bij netwerkfout; daarna nette melding (FR-GDS-09); geen teller opgehoogd bij mislukking |
 | Volgorde | Volgens SEC-GDS-01: toestemming → schorsing → limieten (student, nieuw account, totaal) → lengte → moderatie vraag → hoofdmodel → moderatie antwoord → opslaan → tellers +1 |
 | Kennis zoeken | Vraag → vector (Mistral Embed) → top `KENNIS_TOP_N` blokken uit goedgekeurde documenten (cosine), blokken gekoppeld aan het huidige vers eerst; meegestuurd als gemarkeerd bronmateriaal met titel en auteur (SEC-KEN-01); bronnen onder het antwoord (FR-KEN-05) |
-| Moderatie | Mistral Moderation op vraag en antwoord; afgekeurd → vriendelijke weigering, categorie opgeslagen; moderatie onbereikbaar → geen aanroep hoofdmodel (SEC-GDS-02) |
+| Moderatie | Mistral Moderation op vraag en antwoord; afgekeurd → vriendelijke weigering, categorie opgeslagen bij vraag en weigering; moderatie onbereikbaar → geen aanroep hoofdmodel (SEC-GDS-02). Alleen de soorten seksueel, haat, geweld, gevaarlijk en crimineel weigeren. Gezondheid, zelfbeschadiging, geld, recht en persoonsgegevens niet: die vragen gaan naar de gids, die zonder advies naar hulp verwijst, zodat niemand die hulp zoekt wordt geschorst. Een geweigerde vraag gaat later niet mee als geschiedenis |
 | Onderwerp | Systeemopdracht beperkt de gids tot de Chalisa; vriendelijke vaste weigertekst voor andere verzoeken (FR-GDS-11) |
 | Uitvoer | Platte tekst, ontdaan van HTML; Markdown alleen alinea's en nadruk |
 | Gebruik | Tokens per bericht opgeslagen; maandtotaal en kosten in leraarsoverzicht |

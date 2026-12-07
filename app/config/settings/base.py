@@ -188,6 +188,9 @@ GIDS_NIEUW_DAGLIMIET = int(os.environ.get("GIDS_NIEUW_DAGLIMIET") or 5)
 GIDS_NIEUW_DAGEN = int(os.environ.get("GIDS_NIEUW_DAGEN") or 3)
 GIDS_TOTAAL_DAGLIMIET = int(os.environ.get("GIDS_TOTAAL_DAGLIMIET") or 500)
 KENNIS_TOP_N = int(os.environ.get("KENNIS_TOP_N") or 6)
+MODERATIE_MODEL = os.environ.get("MODERATIE_MODEL") or "mistral-moderation-2603"
+GIDS_SCHORS_NA = int(os.environ.get("GIDS_SCHORS_NA") or 3)  # geweigerde vragen binnen 24 uur
+GIDS_SCHORS_UREN = int(os.environ.get("GIDS_SCHORS_UREN") or 24)
 # Kennisbank (E7 §4): blokken van 600 tokens met 80 tokens overlap.
 KENNIS_BLOK_TOKENS = int(os.environ.get("KENNIS_BLOK_TOKENS") or 600)
 KENNIS_OVERLAP_TOKENS = int(os.environ.get("KENNIS_OVERLAP_TOKENS") or 80)

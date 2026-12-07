@@ -1,0 +1,5 @@
+{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% blocktranslate %}De gids weigerde {{ aantal }} vragen van {{ naam }} binnen 24 uur. Soort: {{ soorten }}.{% endblocktranslate %}
+
+{% blocktranslate %}De gids is voor dit account uitgeschakeld tot {{ tot }}. Daarna werkt hij vanzelf weer.{% endblocktranslate %}
+
+{% translate "De vragen zelf staan niet in deze mail: gesprekken met de gids zijn privé." %}{% endblock %}

@@ -46,7 +46,8 @@ class Bericht(Tijdstempels):
     tokens_in = models.PositiveIntegerField(default=0)
     tokens_uit = models.PositiveIntegerField(default=0)
     model = models.CharField(max_length=60, blank=True)
-    geweigerd = models.CharField(max_length=40, blank=True)  # leeg of categorie (PR B, #46)
+    # Leeg, of de soort uit de moderatie (FR-GDS-12); op de vraag en op de weigering erna.
+    geweigerd = models.CharField(max_length=40, blank=True)
     # FR-KEN-05: [titel, auteur of traditie] van de meegestuurde kennisblokken, voor de bronregel.
     bronnen = models.JSONField(default=list, blank=True)
 
@@ -65,7 +66,7 @@ class Bericht(Tijdstempels):
 
     @property
     def is_weigering(self) -> bool:
-        return self.tekst.strip().strip('"') == WEIGERTEKST
+        return bool(self.geweigerd) or self.tekst.strip().strip('"') == WEIGERTEKST
 
 
 class Dagteller(Tijdstempels):

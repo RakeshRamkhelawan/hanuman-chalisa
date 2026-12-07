@@ -13,6 +13,7 @@
         {% include "kern/icoon.html" with naam="info" %}
         <p>
             {% translate "Typ geen namen of gezondheidsgegevens: je vraag gaat naar Mistral, een Europese AI-dienst." %}
+            <a href="{% url 'voorwaarden' %}#gids">{% translate "Regels voor de gids" %}</a>
         </p>
     </div>
     {% include "accounts/velden.html" with formulier=formulier %}
