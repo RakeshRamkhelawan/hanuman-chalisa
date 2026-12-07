@@ -96,5 +96,5 @@ Het datamodel uit de blauwdruk (12 tabellen) is leidend; uitwerking per app in `
 | Omgeving | Doel | Gegevens |
 | --- | --- | --- |
 | Ontwikkeling (Claude) | Bouwen en testen | Alleen verzonnen testgegevens |
-| Test (test.hanumanchalisa.nl) | Loes test elke stap | Alleen testaccounts |
+| Test (test.hanumanchalisa.nl) | Claude test elke stap (ADR 0036) | Alleen testaccounts |
 | Productie (hanumanchalisa.nl) | Studenten | Echte gegevens; niemand kopieert die naar test of ontwikkeling |
