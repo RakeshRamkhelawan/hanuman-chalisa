@@ -8,9 +8,9 @@ verzen: [34, 37, 40]
 personen: [Neem Karoli Baba, Hanuman, Rama, Dada Mukerjee]
 episodes: []
 themas: [sterven, guru, genade, visioen]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: Loes
+goedgekeurd_op: 2026-12-07
 ---
 
 ## Je zult het zien (vers 34)

@@ -8,9 +8,9 @@ verzen: [25]
 personen: [Neem Karoli Baba, Ram Dass]
 episodes: []
 themas: [heiligen, mededogen, ziekte, volksverhaal]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: Loes
+goedgekeurd_op: 2026-12-07
 ---
 
 Vers 25 zegt dat ziekte en pijn verdwijnen bij wie de naam van Hanuman blijft herhalen. De ashram van Neem Karoli Baba zet er een verhaal bij uit het boek van Ram Dass.

@@ -8,9 +8,9 @@ verzen: [1, 5, 13, 15]
 personen: [Hanuman, Rama, Shesha, Lakshmana, Balarama, Valmiki]
 episodes: []
 themas: [nederigheid, kracht, siddhi's, Shesha, moed]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: Loes
+goedgekeurd_op: 2026-12-07
 ---
 
 De ashram van Neem Karoli Baba geeft bij elk vers een vertaling (van Philip Lutgendorf en Ram Rani Rosser) en een stukje uitleg of verhaal. Wat nog niet in de lessen staat, volgt hier in eigen woorden.

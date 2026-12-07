@@ -8,9 +8,9 @@ verzen: [28, 35, 38, 39, SD]
 personen: [Hanuman, Rama, Sita, Lakshmana, Tulsidas]
 episodes: []
 themas: [wensen, bevrijding, ishta devata, spreken, satsang, allegorie]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: Loes
+goedgekeurd_op: 2026-12-07
 ---
 
 Wat de ashram van Neem Karoli Baba bij deze verzen zegt en nog niet in de lessen staat, in eigen woorden.

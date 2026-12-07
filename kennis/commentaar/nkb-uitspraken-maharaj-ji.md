@@ -8,9 +8,9 @@ verzen: [30, 32]
 personen: [Neem Karoli Baba, Rama, Krishna]
 episodes: []
 themas: [liefde, de Naam, toewijding]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: Loes
+goedgekeurd_op: 2026-12-07
 ---
 
 De ashram van Neem Karoli Baba zet bij een paar verzen een korte uitspraak van Maharaj-ji. Hieronder in eigen woorden.

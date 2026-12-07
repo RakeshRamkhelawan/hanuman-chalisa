@@ -8,9 +8,9 @@ verzen: [22]
 personen: [Neem Karoli Baba]
 episodes: []
 themas: [toevlucht, bescherming, heiligen, vertrouwen]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: Loes
+goedgekeurd_op: 2026-12-07
 ---
 
 Vers 22 zegt dat wie bij Hanuman toevlucht zoekt, alle vreugde vindt, en dat wie hij beschermt nergens bang voor hoeft te zijn. De ashram van Neem Karoli Baba zet er dit verhaal bij.

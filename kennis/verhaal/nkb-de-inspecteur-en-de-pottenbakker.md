@@ -8,9 +8,9 @@ verzen: [26, 27]
 personen: [Neem Karoli Baba, Ram Dass]
 episodes: []
 themas: [heiligen, mededogen, bekentenis, nederigheid, onthechting]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: Loes
+goedgekeurd_op: 2026-12-07
 ---
 
 ## De inspecteur (vers 26)

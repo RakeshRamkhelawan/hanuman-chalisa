@@ -8,9 +8,9 @@ verzen: [9]
 personen: [Neem Karoli Baba, Hanuman, Tularam Sah]
 episodes: []
 themas: [heiligen, kleine gedaante, wonder, humor]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: Loes
+goedgekeurd_op: 2026-12-07
 ---
 
 Vers 9 zegt dat Hanuman een heel kleine gedaante aannam om bij Sita te komen. In het Ramcharitmanas wordt hij zo klein als een mug om ongezien Lanka binnen te glippen.
