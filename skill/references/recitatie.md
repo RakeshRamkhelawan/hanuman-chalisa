@@ -17,7 +17,8 @@
   *paṛhai* (de ṛ is een korte flap, bijna een r-d).
 - **v/b:** in het Avadhi wordt Sanskriet *v* vaak *b* (*bidyā*, *bikrama*,
   *bimala*); zeg wat er staat.
-- **jñāna** (vers 1) wordt in Noord-India "gyaan" uitgesproken.
+- **jñāna** (vers 1) wordt in Noord-India "gyaan" uitgesproken: de lettergroep
+  *jñ* klinkt als "gy", niet als "dzj" (de regel j = dzj geldt hier niet).
 - **s/ś/ṣ:** in het Avadhi grotendeels samengevallen tot s (*kesā*, *dāsā*).
 
 ## Ritme
