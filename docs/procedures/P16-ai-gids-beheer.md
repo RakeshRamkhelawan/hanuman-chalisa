@@ -36,7 +36,7 @@ Startwaarden zijn voorstellen; Loes stelt ze vast in stap 8.
 
 ## Misbruik voorkomen (ADR 0025)
 
-- **Inhoudsfilter:** elke vraag en elk antwoord gaat langs Mistral Moderation. Afgekeurd → vriendelijke weigering; het hoofdmodel wordt niet aangeroepen. Moderatie niet bereikbaar → de gids zegt dat hij even niet beschikbaar is. Alleen seksuele, haatdragende, gewelddadige, gevaarlijke en criminele inhoud wordt geweigerd. Vragen over gezondheid of zelfbeschadiging gaan wel naar de gids, die dan naar hulp verwijst (113, huisarts).
+- **Inhoudsfilter:** elke vraag en elk antwoord gaat langs Mistral Moderation. Afgekeurd → vriendelijke weigering; het hoofdmodel wordt niet aangeroepen. Moderatie niet bereikbaar → de gids zegt dat hij even niet beschikbaar is. Alleen seksuele, haatdragende, gewelddadige, gevaarlijke en criminele inhoud wordt geweigerd. Vragen over gezondheid of zelfbeschadiging gaan wel naar de gids, die dan naar hulp verwijst (113, huisarts). De hulpregels schrijft het model niet zelf: het zet het codewoord HULPREGELS en de app zet daar de vaste regels neer (`HULPTEKST`, #131).
 - **Onderwerp:** de gids helpt alleen met de Hanuman Chalisa. Voor andere verzoeken gebruikt hij een vaste, vriendelijke weigertekst.
 - **Limieten:** per student, voor nieuwe accounts en voor alle studenten samen.
 - **Signalering:** na 3 geweigerde vragen binnen 24 uur wordt de gids voor dat account 24 uur geschorst en krijgt Loes een mail met alleen de soort en het aantal, en komt er een regel in het beveiligingslog. Na 24 uur werkt de gids vanzelf weer. Loes leest geen gesprekken mee.

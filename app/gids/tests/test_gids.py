@@ -19,7 +19,7 @@ from accounts.models import Gebruiker
 from accounts.tests.test_inloggen import inloggen
 from gids.models import WEIGERTEKST, Bericht, Dagteller, Gesprek
 from gids.tests.hulp import eenheid, geef_toestemming
-from gids.vraag import OPDRACHT, Geweigerd, stel_vraag, zoek_kennis
+from gids.vraag import HULPTEKST, OPDRACHT, Geweigerd, stel_vraag, zoek_kennis
 from kennis.models import Blok, Document, Koppeling
 from leerpad.tests.hulp import kort
 
@@ -367,14 +367,10 @@ def test_antwoord_als_platte_tekst_en_de_opdracht_nooit_zichtbaar(
 @pytest.mark.eis("FR-GDS-03", "FR-GDS-07", "FR-GDS-11", "SEC-GDS-03")
 def test_de_opdracht_heeft_een_versie_en_de_vaste_regels():
     assert re.search(r"versie \d+", OPDRACHT.splitlines()[0])
-    for regel in (
-        "113",
-        "0800-0113",
-        "huisarts",
-        "Verzin nooit versteksten",
-        "alleen met de Hanuman Chalisa",
-    ):
+    for regel in ("HULPREGELS", "Verzin nooit versteksten", "alleen met de Hanuman Chalisa"):
         assert regel in OPDRACHT, regel
+    for regel in ("bel 112", "bel 113 of gratis 0800-0113", "113.nl", "de huisarts"):
+        assert regel in HULPTEKST, regel
     for markering in ("<vraag_van_student>", "<bronmateriaal>", "<vers>"):
         assert markering in OPDRACHT
 
@@ -393,3 +389,27 @@ def test_weigeren_wordt_de_exacte_weigertekst_zonder_bronregel(
     html = kort(client_a.get(ADRES))
     assert WEIGERTEKST in html and "WEIGEREN" not in html
     assert "Bronnen:" not in html
+
+
+@pytest.mark.eis("FR-GDS-07")
+@pytest.mark.parametrize(
+    "antwoord",
+    [
+        "Wat zwaar voor je.\n\nHULPREGELS\n\nDe Chalisa is een steun, naast echte hulp.",
+        "Wat zwaar voor je.\n**HULPREGELS**\nDe Chalisa is een steun, naast echte hulp.",
+        "Wat zwaar voor je. Zoek hulp: HULPREGELS De Chalisa is een steun, naast echte hulp.",
+    ],
+)
+def test_de_hulpregels_zet_de_app_er_letterlijk_neer(
+    client_a, student_a, vers, nep_mistral, antwoord
+):
+    geef_toestemming(student_a)
+    oud(student_a)
+    nep_mistral.antwoord = antwoord + "\nHULPREGELS"  # een tweede keer: één lijstje is genoeg
+    vraag(client_a, tekst="Ik zie het niet meer zitten.")
+    tekst = Bericht.objects.get(rol="gids").tekst
+    assert tekst.count(HULPTEKST) == 1 and "HULPREGELS" not in tekst
+    assert tekst.startswith("Wat zwaar voor je.") and "naast echte hulp." in tekst
+    html = kort(client_a.get(ADRES))
+    assert "<li>Bij acute nood: bel 112.</li>" in html
+    assert "<li>Voor gezondheid of als het zwaar blijft: de huisarts.</li>" in html

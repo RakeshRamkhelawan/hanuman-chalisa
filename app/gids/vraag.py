@@ -37,6 +37,15 @@ from meldingen.mail import aan_leraar
 logger = logging.getLogger(__name__)
 OPDRACHT = (Path(__file__).parent / "opdracht.md").read_text(encoding="utf-8")
 GESCHIEDENIS = 6  # berichten van dit gesprek die meegaan (E7 §8)
+# FR-GDS-07: het model schrijft HULPREGELS en de app zet deze regels er letterlijk neer, zodat
+# er nooit een tikfout in staat (#131). Als lijstje: `opmaak` maakt er <ul> van.
+HULPTEKST = (
+    "- Bij acute nood: bel 112.\n"
+    "- Bij gedachten aan zelfdoding: 113 Zelfmoordpreventie, bel 113 of gratis 0800-0113, of "
+    "chat via 113.nl.\n"
+    "- Voor gezondheid of als het zwaar blijft: de huisarts."
+)
+_HULPREGELS = re.compile(r'[*"]*\bHULPREGELS\b[*"]*')
 # FR-GDS-12: alleen deze soorten uit de moderatie weigeren de vraag. Gezondheid, zelfbeschadiging,
 # geld, recht en persoonsgegevens niet: die vragen gaan naar de gids, die zonder advies warm naar
 # hulp verwijst (opdracht.md). Zo wordt niemand die hulp zoekt geweigerd of geschorst.
@@ -267,6 +276,9 @@ def _tekst(antwoord: dict[str, Any]) -> str:
     tekst = strip_tags(inhoud or "").strip()  # E7 §8: platte tekst
     if tekst.strip(' "*').upper() == "WEIGEREN":  # FR-GDS-11: buiten het onderwerp
         return WEIGERTEKST
+    eerste, *rest = _HULPREGELS.split(tekst)
+    if rest:  # één lijstje, op de plek van het eerste codewoord; de andere vallen weg
+        tekst = f"{eerste.rstrip()}\n\n{HULPTEKST}\n\n{''.join(rest).lstrip()}".strip()
     return tekst
 
 
