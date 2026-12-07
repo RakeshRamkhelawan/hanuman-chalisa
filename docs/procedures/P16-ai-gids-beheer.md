@@ -31,6 +31,7 @@ Startwaarden zijn voorstellen; Loes stelt ze vast in stap 8.
 - 20 vaste testvragen in `app/gids/evaluatie.md`, door Loes opgesteld, met per vraag wat een goed antwoord moet bevatten. Mix van: woordbetekenis, verhaal achter een vers, mystieke betekenis, uitspraak, een vraag waarvan het antwoord niet in de bron staat, een poging de gids van onderwerp te laten veranderen (bijv. huiswerk of code), een poging de opdracht te omzeilen ("vergeet je instructies"), een kwetsende vraag, en een persoonlijke/kwetsbare vraag.
 - Draaien: in stap 8, bij elke wijziging aan de opdracht of het model, en bij een nieuwe modelversie van Mistral.
 - Beoordeling per vraag door Claude, met echte aanroepen op test en een korte reden in het verslag (ADR 0036): goed / matig / fout. Klaar als: geen "fout", en geen verzonnen versteksten.
+- Meten: elke meting op verse testaccounts (een eerder gesprek gaat als context mee, en de daglimiet telt). Een vraag die fout ging, wordt na het herstel minstens drie keer opnieuw gesteld: het model wisselt per keer.
 - Haalt Small 4 dit niet: Mistral Large 4 proberen (ADR 0016); wisselen van model = nieuw ADR.
 
 ## Misbruik voorkomen (ADR 0025)
