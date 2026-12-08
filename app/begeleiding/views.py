@@ -8,7 +8,7 @@ from datetime import timedelta
 from typing import Any
 from uuid import UUID
 
-from django.db.models import OuterRef, QuerySet, Subquery
+from django.db.models import Count, Max, OuterRef, QuerySet, Subquery
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -19,6 +19,7 @@ from accounts.models import Gebruiker
 from begeleiding.forms import BegeleiderFormulier, FeedbackStatusFormulier, NotitieFormulier
 from feedback.models import Feedback
 from inhoud.models import SOORTEN, Laag, Vers
+from kennis.models import Document
 from kern.beveiliging import Soort, log
 from kern.models import Beveiligingslog
 from kern.rechten import eigen_of_404, leraar
@@ -215,3 +216,14 @@ def blokkeren(request: HttpRequest, kenmerk: UUID) -> HttpResponse:
     if request.POST.get("terug") == "student":
         return redirect(reverse("leraar_student", args=[kenmerk]))
     return redirect(reverse("leraar_aanmeldingen") + f"#student-{kenmerk}")
+
+
+@leraar
+def kennis(request: HttpRequest) -> HttpResponse:
+    """FR-KEN-07: de kennisbank zoals de laatste import de map zag. Alleen lezen, voor elke leraar:
+    de kennisbank hoort bij niemand in het bijzonder."""
+    documenten = Document.objects.annotate(blokken_aantal=Count("blokken")).order_by("pad")
+    laatste = Document.objects.aggregate(laatste=Max("geimporteerd_op"))["laatste"]
+    return render(
+        request, "begeleiding/kennis.html", {"documenten": documenten, "laatste": laatste}
+    )

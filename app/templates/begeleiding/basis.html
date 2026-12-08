@@ -24,6 +24,12 @@
                             {% include "kern/icoon.html" with naam="slot" %}
                         {% translate "Aanmeldingen" %}</a>
                     </li>
+                    <li>
+                        <a href="{% url 'leraar_kennis' %}"
+                           {% if pagina == "leraar_kennis" %}class="zijmenu__actief" aria-current="page"{% endif %}>
+                            {% include "kern/icoon.html" with naam="gids" %}
+                        {% translate "Kennisbank" %}</a>
+                    </li>
                 </ul>
             </nav>
             <div class="leraar__inhoud">

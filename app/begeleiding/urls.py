@@ -6,6 +6,7 @@ from begeleiding.views import (
     blokkeren,
     feedback,
     feedback_wijzigen,
+    kennis,
     notitie,
     overzicht,
     student,
@@ -20,4 +21,5 @@ urlpatterns = [
     path("leraar/feedback/", feedback, name="leraar_feedback"),
     path("leraar/feedback/<int:pk>/", feedback_wijzigen, name="leraar_feedback_wijzigen"),
     path("leraar/aanmeldingen/", aanmeldingen, name="leraar_aanmeldingen"),
+    path("leraar/kennis/", kennis, name="leraar_kennis"),
 ]

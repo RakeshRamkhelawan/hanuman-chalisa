@@ -6,6 +6,7 @@ import secrets
 import httpx
 import pytest
 from axe_playwright_python.sync_playwright import Axe
+from django.utils import timezone
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from accounts.models import Gebruiker
@@ -14,6 +15,7 @@ from accounts.tests.test_tweestap import code
 from feedback.models import Feedback
 from gids.tests.hulp import NepMistral
 from inhoud.models import Oefenvraag, Vers, Woord
+from kennis.models import Document
 from leerpad.models import Voortgang
 from leerpad.tests.hulp import maak_vers
 from reflecties.models import Reflectie
@@ -440,7 +442,14 @@ def test_gids_toestemming_en_gesprek_zonder_csp_meldingen_en_ernstige_fouten(
 
 
 @pytest.mark.eis(
-    "SEC-HDR-02", "NFR-GBR-03", "FR-LER-01", "FR-LER-02", "FR-LER-03", "FR-LER-04", "FR-LER-05"
+    "SEC-HDR-02",
+    "NFR-GBR-03",
+    "FR-LER-01",
+    "FR-LER-02",
+    "FR-LER-03",
+    "FR-LER-04",
+    "FR-LER-05",
+    "FR-KEN-07",
 )
 def test_leraarsschermen_zonder_csp_meldingen_en_ernstige_fouten(page, live_server):
     meldingen: list[str] = []
@@ -467,6 +476,16 @@ def test_leraarsschermen_zonder_csp_meldingen_en_ernstige_fouten(page, live_serv
     Voortgang.objects.create(gebruiker=student, vers=vers, soort="klank")
     Reflectie.objects.create(gebruiker=student, vers=vers, tekst="Gedeeld.", gedeeld=True)
     Feedback.objects.create(gebruiker=student, vers=vers, tekst="Graag langzamer.")
+    Document.objects.create(
+        pad="commentaar/ring.md",
+        titel="De ring in de mond",
+        bron="Samengevat",
+        auteur_traditie="—",
+        soort="commentaar",
+        licentie="samenvatting",
+        status="goedgekeurd",
+        geimporteerd_op=timezone.now(),
+    )
     detail = f"/leraar/student/{Gebruiker.objects.get(pk=student.pk).kenmerk}/"
     page.goto(f"{live_server.url}/inloggen/", wait_until="networkidle")
     page.fill("#id_email", "loes@voorbeeld.test")
@@ -479,6 +498,7 @@ def test_leraarsschermen_zonder_csp_meldingen_en_ernstige_fouten(page, live_serv
         bekijk(detail)
         bekijk("/leraar/feedback/")
         bekijk("/leraar/aanmeldingen/")
+        bekijk("/leraar/kennis/")
     page.goto(f"{live_server.url}{detail}", wait_until="networkidle")
     page.click("text=Notitie opslaan")  # leeg: met foutmelding
     page.wait_for_selector(".melding--fout")
