@@ -9,16 +9,16 @@ Elke eis heeft één van vier statussen:
 - **bewust afwijkend**: de app doet het bewust anders, met reden en ADR (akkoord van Loes).
 - **open**: nog niet aangetoond of nog niet geregeld; erbij staat wat ontbreekt of wat nagegaan moet worden.
 
-De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de ASVS zelf. "Gemeten" verwijst naar de controle op https://test.hanumanchalisa.nl van 8 december 2026 (headers, https en TLS). De OWASP ZAP-aanvalsscan loopt nog; waar die het bewijs moet leveren, staat "ZAP-scan #54 (testverslag in de PR)".
+De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de ASVS zelf. "Gemeten" verwijst naar de controle op https://test.hanumanchalisa.nl van 8 december 2026 (headers, https en TLS). De OWASP ZAP-aanvalsscan (drie rondes, `deploy/zap/scan.sh`) staat in het testverslag van de PR van #54.
 
 ## Telling
 
 | Status | Aantal |
 | --- | --- |
-| voldaan | 123 |
+| voldaan | 128 |
 | n.v.t. | 91 |
 | bewust afwijkend | 1 |
-| open | 38 |
+| open | 33 |
 | **Totaal** | **253** |
 
 ## V1 Codering en sanitisatie
@@ -75,9 +75,9 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 | --- | --- | --- | --- |
 | V3.2.1 | De browser toont inhoud niet in een verkeerde context | voldaan | `nosniff` en een juist Content-Type: `app/kern/tests/test_beveiliging.py::test_overige_beveiligingsheaders`; de download als bijlage: `app/privacy/tests/test_privacy.py::test_download_bevat_alles_van_mij_en_niets_van_een_ander` |
 | V3.2.2 | Tekst als tekst tonen, niet als HTML | voldaan | Autoescape van Django; antwoord van de gids als platte tekst: `app/gids/tests/test_gids.py::test_antwoord_als_platte_tekst_en_de_opdracht_nooit_zichtbaar`; geen eigen JavaScript dat HTML invoegt |
-| V3.3.1 | Cookies met `Secure` en het voorvoegsel `__Host-` of `__Secure-` | open | `Secure` staat aan: `app/kern/tests/test_beveiliging.py::test_productie_alleen_https_met_lange_hsts`, `app/accounts/tests/test_leraar.py::test_cookie_alleen_via_https_als_de_sessiecookie_dat_ook_is`. De namen `sessionid`, `csrftoken` en `apparaat` hebben geen voorvoegsel; nodig: `SESSION_COOKIE_NAME`, `CSRF_COOKIE_NAME` en `accounts/apparaat.py::COOKIE` met `__Host-` |
+| V3.3.1 | Cookies met `Secure` en het voorvoegsel `__Host-` of `__Secure-` | open | Sessie- en CSRF-cookie heten op productie en test `__Host-sessionid` en `__Host-csrftoken`, met `Secure` (`config/settings/prod.py`; rooktest op test 8 december 2026). Open: het apparaatcookie van de leraar (`accounts/apparaat.py`, alleen een willekeurig kenmerk, `Secure`, `HttpOnly`, `SameSite=Lax`) heeft nog geen voorvoegsel |
 | V3.3.2 | SameSite per cookie passend bij het doel | voldaan | `Lax` voor sessie, CSRF en apparaat (`config/settings/base.py`, `accounts/middleware.py`): `app/accounts/tests/test_inloggen.py::test_nieuwe_sessie_id_en_veilige_cookie` |
-| V3.3.3 | Voorvoegsel `__Host-` tenzij de cookie met andere hosts gedeeld wordt | open | Geen voorvoegsel (zie V3.3.1) |
+| V3.3.3 | Voorvoegsel `__Host-` tenzij de cookie met andere hosts gedeeld wordt | open | Zie V3.3.1: sessie- en CSRF-cookie voldoen, het apparaatcookie nog niet |
 | V3.3.4 | Cookies die scripts niet nodig hebben krijgen `HttpOnly` | voldaan | Sessie- en apparaatcookie met `HttpOnly`: `app/accounts/tests/test_inloggen.py::test_nieuwe_sessie_id_en_veilige_cookie`, `accounts/middleware.py::apparaatcookie` |
 | V3.4.1 | HSTS op elk antwoord, minstens een jaar, met subdomeinen | voldaan | Gemeten: `max-age=31536000; includeSubDomains`; `app/kern/tests/test_beveiliging.py::test_productie_alleen_https_met_lange_hsts` (SEC-HDR-01) |
 | V3.4.2 | CORS-header vast of tegen een allowlist | n.v.t. | De app zet geen `Access-Control-Allow-Origin`; er is geen CORS |
@@ -97,7 +97,7 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 
 | Eis | Wat het vraagt (kort, eigen woorden) | Status | Bewijs of reden |
 | --- | --- | --- | --- |
-| V4.1.1 | Elk antwoord met inhoud heeft een kloppend Content-Type met charset | open | Pagina's, de download en de antwoorden 401 en 429 hebben `charset=utf-8`; `/gezond` (`kern/views.py::gezond`) geeft `text/plain` zonder charset. Statische bestanden nagaan in de ZAP-scan #54 (testverslag in de PR) |
+| V4.1.1 | Elk antwoord met inhoud heeft een kloppend Content-Type met charset | voldaan | Pagina's, de download, 400, 401, 429 en `/gezond` hebben `charset=utf-8` (`kern/views.py::gezond`, #54); statische bestanden via WhiteNoise met charset (gemeten op test: `text/css; charset="utf-8"`) |
 | V4.1.2 | Alleen browser-eindpunten sturen http door naar https | n.v.t. | Er zijn alleen browser-eindpunten en `/gezond`, dat de bewaking via https aanroept; http geeft 308 naar https (gemeten) |
 | V4.1.3 | Headers van een tussenlaag zijn niet door de gebruiker te vervalsen | voldaan | De app neemt de laatste waarde van `X-Forwarded-For`, die Caddy zet (`kern/logboek.py::klant_ip`): `app/kern/tests/test_snelheidslimiet.py::test_vervalst_eerste_adres_helpt_niet` |
 | V4.2.1 | Alle lagen bepalen het einde van een HTTP-bericht op dezelfde manier (geen request smuggling) | open | Caddy staat voor Gunicorn; niet getest. Nagaan in de ZAP-scan #54 (testverslag in de PR) en aan de hand van de versies van Caddy en Gunicorn |
@@ -267,7 +267,7 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 | Eis | Wat het vraagt (kort, eigen woorden) | Status | Bewijs of reden |
 | --- | --- | --- | --- |
 | V12.1.1 | Alleen TLS 1.2 en 1.3, de nieuwste bij voorkeur | voldaan | Gemeten: TLS 1.2 en 1.3 werken. TLS 1.0 en 1.1 kon de lokale openssl niet aanbieden; het Caddy-blok (`deploy/caddy/test.hanumanchalisa.nl.caddy`) wijzigt de standaard van Caddy (minimaal 1.2) niet |
-| V12.1.2 | Alleen aanbevolen cipher suites, de sterkste eerst | open | Niet gemeten. Nagaan met een TLS-scan (bijvoorbeeld testssl.sh) op test |
+| V12.1.2 | Alleen aanbevolen cipher suites, de sterkste eerst | voldaan | Gemeten op test (8 december 2026, openssl): TLS 1.2 alleen ECDHE-ECDSA met AES-GCM of ChaCha20-Poly1305; TLS 1.3 de drie AEAD-suites. Geen CBC, RSA-sleuteluitwisseling of export-suites |
 | V12.1.3 | mTLS-certificaten controleren vóór gebruik | n.v.t. | Geen mTLS |
 | V12.2.1 | TLS voor alle verkeer met de buitenwereld, zonder terugval | voldaan | Gemeten: http geeft 308 naar https; HSTS (V3.4.1) |
 | V12.2.2 | Publiek vertrouwde certificaten | voldaan | Let's Encrypt (gemeten; `docs/server.md`) |
@@ -291,7 +291,7 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 | V13.4.1 | Geen versiebeheergegevens (`.git`) bereikbaar | voldaan | `.dockerignore` sluit `.git` uit; het image krijgt alleen `app/`, `skill/` en `kennis/` (`Dockerfile`) |
 | V13.4.2 | Debugstanden uit in productie | voldaan | `DEBUG = False` (`config/settings/prod.py`): `app/kern/tests/test_beveiliging.py::test_productie_alleen_https_met_lange_hsts` |
 | V13.4.3 | Geen mapoverzichten | voldaan | Caddy werkt alleen als reverse proxy (`deploy/caddy/`); WhiteNoise toont geen mappen |
-| V13.4.4 | HTTP TRACE niet ondersteund in productie | open | Niet gecontroleerd; views zonder methodebeperking nemen elke methode aan. Nagaan in de ZAP-scan #54 (testverslag in de PR) |
+| V13.4.4 | HTTP TRACE niet ondersteund in productie | voldaan | TRACE geeft 405 op de app met productie-instellingen (lokaal, #54) en 401 op test (extra wachtwoord) |
 | V13.4.5 | Documentatie- en bewakingseindpunten alleen open als dat bedoeld is | open | `/gezond` is bedoeld en geeft alleen "ok" (E7 §6). `/voorbeeld` (ontwerpsysteem) staat ook op productie open en staat niet in E7 §6; besluiten of het blijft |
 
 ## V14 Gegevensbescherming
@@ -304,8 +304,8 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 | V14.2.2 | Geen gevoelige gegevens in caches van servercomponenten | voldaan | Caddy cachet niet; de cache van de app (een databasetabel) bevat alleen tellingen voor afremmen, met een vervaltijd van hooguit een uur (`accounts/afremmen.py`) |
 | V14.2.3 | Geen gevoelige gegevens naar trackers of andere derden | voldaan | Geen externe bronnen (SEC-HDR-05): `app/kern/tests/test_browser.py::test_alles_komt_van_de_eigen_site`; geen persoonsgegevens naar Mistral: `app/gids/tests/test_gids.py::test_geen_persoonsgegevens_naar_mistral` |
 | V14.2.4 | Maatregelen per beschermingsniveau ook ingevoerd | open | Grotendeels ingevoerd (toegang, bewaartermijnen, logregels, versleutelde back-ups). Versleuteling van de schijf (SEC-DAT-03) is nog niet aangetoond of als afwijking vastgelegd |
-| V14.3.1 | Gegevens na het einde van de sessie uit de browser gewist | open | Niets in localStorage (HTMX-geschiedenis uit, `historyCacheSize: 0`), maar geen `Clear-Site-Data` bij uitloggen en niet elke pagina heeft `no-store` (zie V14.3.2) |
-| V14.3.2 | `Cache-Control: no-store` voor gevoelige gegevens | open | Alleen views met `never_cache` (inloggen, account, tweestap, privacy, beheer) sturen `no-store`. Reflecties, gids, leerpad en leraarsschermen niet. Nodig: `no-store` voor elke pagina na inloggen, bijvoorbeeld in een middleware |
+| V14.3.1 | Gegevens na het einde van de sessie uit de browser gewist | voldaan | Uitloggen stuurt `Clear-Site-Data: "cache", "storage"` (`app/accounts/tests/test_inloggen.py::test_inloggen_en_uitloggen`); niets in localStorage (HTMX-geschiedenis uit); ingelogde pagina's met `no-store` (V14.3.2) |
+| V14.3.2 | `Cache-Control: no-store` voor gevoelige gegevens | voldaan | Elke pagina voor een ingelogde gebruiker krijgt `no-store` (`accounts/middleware.py::sessieduur`): `app/accounts/tests/test_account.py::test_ingelogde_pagina_komt_niet_in_de_browsercache`; gemeten op test |
 | V14.3.3 | Geen gevoelige gegevens in browseropslag | voldaan | Geen eigen JavaScript en geen localStorage; cookies bevatten alleen willekeurige kenmerken (sessie, CSRF, apparaat) |
 
 ## V15 Veilig programmeren en architectuur

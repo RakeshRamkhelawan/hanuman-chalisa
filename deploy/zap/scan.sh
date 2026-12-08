@@ -20,11 +20,11 @@ docker run -d --name zap-app --network zapnet --network-alias app \
   -v "$HIER_WIN/accounts.py:/tmp/accounts.py:ro" \
   -e DJANGO_SETTINGS_MODULE=config.settings.zap \
   -e DJANGO_SECRET_KEY="$(openssl rand -base64 48)" \
-  -e DJANGO_ALLOWED_HOSTS=app \
+  -e DJANGO_ALLOWED_HOSTS=app,localhost \
   -e DJANGO_CSRF_TRUSTED_ORIGINS=http://app:8000 \
   -e DATABASE_URL=postgres://hanuman:hanuman@hanuman-dev-db:5432/hanuman_zap \
   hanumanchalisa-app:zap >/dev/null
-until docker exec zap-app python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/gezond')" 2>/dev/null; do sleep 2; done
+for _ in $(seq 60); do docker exec zap-app python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/gezond')" 2>/dev/null && break; sleep 2; done
 docker exec zap-app python manage.py importeer_inhoud >/dev/null
 SESSIES="$(docker exec zap-app sh -c 'python manage.py shell < /tmp/accounts.py' | grep -E '^(student|leraar) ')"
 CSRF="$(openssl rand -hex 16)"  # vaste csrftoken: ZAP stuurt elke keer dezelfde cookie mee

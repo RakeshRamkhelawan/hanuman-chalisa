@@ -55,7 +55,9 @@ def test_inloggen_en_uitloggen(client):
     assert antwoord.status_code == 302 and antwoord["Location"] == "/pad/"
     assert "Welkom, Sita" in client.get("/pad/").content.decode()
     sessie = client.session.session_key
-    assert client.post("/uitloggen/")["Location"] == "/inloggen/?uitgelogd"
+    uit = client.post("/uitloggen/")
+    assert uit["Location"] == "/inloggen/?uitgelogd"
+    assert uit["Clear-Site-Data"] == '"cache", "storage"'  # ASVS V14.3.1 (#54)
     assert client.get("/pad/")["Location"].startswith("/inloggen/")
     assert not Session.objects.filter(session_key=sessie).exists()
 

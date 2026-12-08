@@ -43,6 +43,12 @@ jobs:
   - type: passiveScan-wait
     parameters: {maxDuration: 5}
   - type: report
-    parameters: {template: traditional-json, reportDir: /zap/wrk, reportFile: rapport-${ROL}.json}
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: "rapport-${ROL}.json"
   - type: report
-    parameters: {template: traditional-html, reportDir: /zap/wrk, reportFile: rapport-${ROL}.html}
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk
+      reportFile: "rapport-${ROL}.html"

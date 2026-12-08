@@ -314,7 +314,10 @@ def wachtwoord_nieuw(request: HttpRequest, token: str) -> HttpResponse:
 @require_POST
 def uitloggen(request: HttpRequest) -> HttpResponse:
     logout(request)  # wist de sessie ook op de server (SEC-SES-05)
-    return redirect("/inloggen/?uitgelogd")
+    antwoord = redirect("/inloggen/?uitgelogd")
+    # Ook de browsercache weg (ASVS V14.3.1, #54); cookies niet: het apparaatcookie blijft.
+    antwoord["Clear-Site-Data"] = '"cache", "storage"'
+    return antwoord
 
 
 @sensitive_post_parameters("huidig", "wachtwoord")
