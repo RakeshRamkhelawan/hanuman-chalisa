@@ -1,0 +1,63 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{# Mijn gegevens (FR-PRV-01): alles wat de app van de student bewaart, per onderdeel. #}
+{% block titel %}
+    {% translate "Mijn gegevens" %}
+{% endblock titel %}
+{% block terug %}
+    <a class="kopbalk__terug" href="{% url 'account' %}">
+        {% include "kern/icoon.html" with naam="pijl-terug" %}
+    {% translate "Mijn account" %}</a>
+{% endblock terug %}
+{% block kop %}
+    {% translate "Mijn gegevens" %}
+{% endblock kop %}
+{% block inhoud %}
+    <p>
+        {% translate "Dit is alles wat hanumanchalisa.nl van je bewaart. Wachtwoorden en geheime codes staan er niet in." %}
+    </p>
+    <p>
+        <a class="knop knop--secundair"
+           href="{% url 'gegevens_downloaden' %}">{% translate "Download als bestand (JSON)" %}</a>
+    </p>
+    <h2 id="kop-account">{% translate "Account" %}</h2>
+    <div class="kaart">
+        <ul class="logboek">
+            {% for naam, waarde in account %}
+                <li>
+                    <span>{{ naam }}</span>
+                    <span class="hulptekst">{{ waarde|default_if_none:"—" }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% for naam, kolommen, rijen in onderdelen %}
+        <h2 id="kop-{{ forloop.counter }}">{{ naam|capfirst }}</h2>
+        {% if rijen %}
+            <div class="kaart tabel"
+                 role="region"
+                 aria-labelledby="kop-{{ forloop.counter }}"
+                 tabindex="0">
+                <table>
+                    <thead>
+                        <tr>
+                            {% for kolom in kolommen %}<th scope="col">{{ kolom }}</th>{% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rij in rijen %}
+                            <tr>
+                                {% for waarde in rij %}<td>{{ waarde|default_if_none:"—" }}</td>{% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="hulptekst">{% translate "Niets bewaard." %}</p>
+        {% endif %}
+    {% endfor %}
+{% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="account" %}
+{% endblock navigatie %}

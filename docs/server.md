@@ -125,6 +125,21 @@ sudo systemctl daemon-reload && sudo systemctl enable --now hanuman-opruimen@<om
 
 Controleren: `systemctl list-timers 'hanuman-opruimen@*'` en `journalctl -u hanuman-opruimen@<omgeving> -n 5`.
 
+## Inactieve accounts (#51, FR-PRV-03)
+
+De timer `hanuman-inactief@<omgeving>.timer` start elke nacht om 02:30 `docker compose exec -T app python manage.py inactieve_accounts`. Een student die 12 maanden niet heeft ingelogd krijgt een mail; logt die een maand daarna nog steeds niet in, dan verdwijnt het account met alles erop. Leraars en de beheerder blijven buiten schot. Een run met werk schrijft één regel `taak inactieve_accounts klaar …` met de aantallen (gewaarschuwd, verwijderd, terug).
+
+De timer verwijdert gegevens: installeren mag, aanzetten pas na akkoord van Loes in een eigen vraag (CLAUDE.md, harde grenzen).
+
+```bash
+sudo install -m 644 deploy/systemd/hanuman-inactief@.service deploy/systemd/hanuman-inactief@.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+# Pas na akkoord van Loes:
+sudo systemctl enable --now hanuman-inactief@<omgeving>.timer
+```
+
+Controleren: `systemctl list-timers 'hanuman-inactief@*'` en `journalctl -u hanuman-inactief@<omgeving> -n 5`.
+
 ## Testaccount (#24)
 
 Zolang aanmelden (#22) er nog niet is, maakt Loes op test zelf een bevestigd testaccount. Het wachtwoord typt ze in, onzichtbaar; het komt alleen als hash in de database:

@@ -55,6 +55,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("", include("reflecties.urls")),
     path("", include("gids.urls")),
     path("", include("begeleiding.urls")),
+    path("", include("privacy.urls")),
     path("feedback/", feedback, name="feedback"),
 ]
 

@@ -1,0 +1,40 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{# Account verwijderen (FR-PRV-02): met het wachtwoord, en dan direct en voorgoed. #}
+{% block titel %}
+    {% translate "Account verwijderen" %}
+{% endblock titel %}
+{% block terug %}
+    <a class="kopbalk__terug" href="{% url 'account' %}">
+        {% include "kern/icoon.html" with naam="pijl-terug" %}
+    {% translate "Mijn account" %}</a>
+{% endblock terug %}
+{% block kop %}
+    {% translate "Account verwijderen" %}
+{% endblock kop %}
+{% block inhoud %}
+    {% if student %}
+        <div class="tipvlak">
+            {% include "kern/icoon.html" with naam="info" %}
+            <p>
+                {% translate "Na het verwijderen is alles direct weg: je reflecties, gesprekken met de gids, voortgang, oefenresultaten, reciteerlogboek, feedback en berichten. Dit kun je niet ongedaan maken. Wil je iets bewaren, download dan eerst je gegevens." %}
+            </p>
+        </div>
+        <p>
+            <a href="{% url 'gegevens' %}">{% translate "Eerst mijn gegevens bekijken of downloaden" %}</a>
+        </p>
+        <form class="kaart" method="post" novalidate>
+            {% csrf_token %}
+            {% include "accounts/velden.html" %}
+            <button class="knop knop--primair"
+                    type="submit">{% translate "Mijn account voorgoed verwijderen" %}</button>
+        </form>
+    {% else %}
+        <p class="kaart">
+            {% translate "Een leraars- of beheerdersaccount verwijdert de beheerder, zodat studenten niet zonder leraar achterblijven." %}
+        </p>
+    {% endif %}
+{% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="account" %}
+{% endblock navigatie %}

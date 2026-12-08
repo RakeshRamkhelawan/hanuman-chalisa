@@ -48,4 +48,4 @@ Alleen na akkoord van Loes, omdat gegevens na het back-upmoment verloren gaan:
 
 ## Verwijderde accounts
 
-Een verwijderd account staat nog maximaal 30 dagen in back-ups. Dit staat in de privacyverklaring. Na terugzetten van een back-up worden accounts die intussen verwijderd waren, opnieuw verwijderd (lijst van verwijderingen bijhouden, zonder inhoud).
+Een verwijderd account staat nog maximaal 30 dagen in back-ups. Dit staat in de privacyverklaring. Na terugzetten van een back-up worden accounts die intussen verwijderd waren, opnieuw verwijderd (lijst van verwijderingen bijhouden, zonder inhoud). De lijst is `privacy.Verwijderd` (alleen kenmerk en datum, FR-PRV-05); na het terugzetten draait de beheerder `docker compose exec -T app python manage.py verwijder_opnieuw`, als stap tussen terugzetten en de gezondheidscheck.

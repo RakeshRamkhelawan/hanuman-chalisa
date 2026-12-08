@@ -1,0 +1,10 @@
+# Elke nacht om 02:30 (E7 §10); Persistent haalt een gemiste run in na een herstart van de server.
+[Unit]
+Description=Inactieve accounts hanumanchalisa elke nacht (%i)
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 Europe/Amsterdam
+Persistent=true
+
+[Install]
+WantedBy=timers.target

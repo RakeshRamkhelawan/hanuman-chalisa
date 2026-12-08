@@ -236,6 +236,42 @@ def test_mijn_account_met_foutmeldingen_zonder_csp_meldingen_en_ernstige_fouten(
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
 
 
+@pytest.mark.eis("SEC-HDR-02", "NFR-GBR-03", "FR-PRV-01", "FR-PRV-02")
+def test_gegevens_en_verwijderen_zonder_csp_meldingen_en_ernstige_fouten(page, live_server):
+    meldingen: list[str] = []
+    page.on("console", lambda m: meldingen.append(m.text) if m.type == "error" else None)
+    fouten: list[str] = []
+    student = maak()
+    Reflectie.objects.create(gebruiker=student, vers=maak_vers("D1", 1, 1), tekst="Over de ring.")
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.goto(f"{live_server.url}/inloggen/?next=/account/gegevens/", wait_until="networkidle")
+    page.fill("#id_email", "student@voorbeeld.test")
+    page.fill("#id_wachtwoord", WACHTWOORD)
+    page.click("button[type=submit]")
+    page.wait_for_url("**/account/gegevens/")
+
+    def controleer(naam: str) -> None:
+        fouten.extend(
+            f"{naam} {v['id']}: {v['help']}"
+            for v in Axe().run(page).response["violations"]
+            if v["impact"] in ("serious", "critical")
+        )
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), naam
+
+    controleer("gegevens")
+    page.goto(f"{live_server.url}/account/verwijderen/", wait_until="networkidle")
+    page.fill("#id_wachtwoord", secrets.token_urlsafe(16))
+    page.click("button[type=submit]")
+    page.wait_for_selector(".melding--fout")
+    controleer("verwijderen")
+    page.fill("#id_wachtwoord", WACHTWOORD)
+    page.click("button[type=submit]")
+    page.wait_for_selector("text=Je account en al je gegevens zijn verwijderd.")
+    controleer("verwijderd")
+    assert fouten == [] and meldingen == []
+    assert not Gebruiker.objects.filter(pk=student.pk).exists()
+
+
 @pytest.mark.eis("SEC-HDR-02", "NFR-GBR-03", "FR-PAD-01", "FR-VRS-02", "FR-VRS-04")
 def test_pad_station_en_versscherm_zonder_csp_meldingen_en_ernstige_fouten(page, live_server):
     meldingen: list[str] = []
