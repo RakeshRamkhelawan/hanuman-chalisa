@@ -10,7 +10,7 @@
 
 ## Stappen
 
-1. **Reviewpakket maken (Claude).** Eén Markdown-bestand `review/JJJJ-MM-DD-onderwerp.md` met:
+1. **Reviewpakket maken (Claude).** `python scripts/reviewpakket.py review/JJJJ-MM-DD-onderwerp.md` maakt één Markdown-bestand met (pas bij een kleinere review de lijst `BESTANDEN` in het script aan):
    - korte uitleg van de app en het onderwerp van de review;
    - de toegangsregels uit de blauwdruk;
    - de relevante code (alleen de gewijzigde of risicovolle bestanden);

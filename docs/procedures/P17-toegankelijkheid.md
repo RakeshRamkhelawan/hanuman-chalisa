@@ -27,11 +27,11 @@
 - [ ] Beweging uit bij "verminderde beweging" in het systeem
 - [ ] AI-gids: nieuwe antwoorden worden door een schermlezer voorgelezen
 
-## Handmatig (Loes, vóór livegang)
+## Het hele pad zonder muis (Claude, vóór livegang)
 
-- Eén keer het hele pad (aanmelden → vers → reflectie → gids) doorlopen met alleen het toetsenbord.
-- Eén keer met de ingebouwde schermlezer van de telefoon of computer (VoiceOver of Verteller).
-- Bevindingen als scenario's terugmelden (P04).
+Sinds ADR 0036 test Claude dit, niet Loes. De browsertest `test_hele_pad_met_alleen_het_toetsenbord` (`app/kern/tests/test_browser.py`) doorloopt aanmelden → inloggen → reflectie → gids met alleen Tab, Spatie, pijltjes en Enter. Hij controleert bij elke stap dat de focus zichtbaar is, dat het lokveld geen focus krijgt, en dat het antwoord van de gids in een `aria-live`-gebied komt (een schermlezer leest het voor).
+
+Een echte schermlezer (VoiceOver of Verteller) kan Claude niet bedienen. Loes mag dat altijd zelf proberen; het is geen voorwaarde voor livegang.
 
 ## Toegankelijkheidsverklaring
 

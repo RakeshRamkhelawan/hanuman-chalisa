@@ -16,7 +16,7 @@ markers = [
 target-version = "py313"
 line-length = 100
 src = ["app"]
-extend-exclude = ["app/*/migrations"]
+extend-exclude = ["app/*/migrations", "review"]  # review: letterlijke kopie van de code (P05)
 
 [tool.ruff.lint]
 # KWA-02 en KWA-04 (E5): foutpatronen, bandit-regels, Django, pathlib, vereenvoudigen, complexiteit.
