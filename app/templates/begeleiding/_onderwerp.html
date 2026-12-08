@@ -1,0 +1,12 @@
+{% load i18n %}
+{# Waar een opdracht over gaat, voor leraar en student (FR-OPD-01). #}
+{% if opdracht.vers %}
+    {{ opdracht.vers.naam }}
+{% elif opdracht.station %}
+    {% blocktranslate with n=opdracht.station %}Station {{ n }}{% endblocktranslate %}
+{% else %}
+    {% translate "Algemeen" %}
+{% endif %}
+{% if opdracht.streefdatum %}
+    · {% translate "vóór" %} <time datetime="{{ opdracht.streefdatum|date:'Y-m-d' }}">{{ opdracht.streefdatum|date:"j F" }}</time>
+{% endif %}

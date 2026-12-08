@@ -20,6 +20,13 @@
             </p>
         </div>
     {% endif %}
+    {% for opdracht in opdrachten %}
+        <article class="kaart opdracht">
+            <p class="opdracht__label">{% translate "Opdracht" %} · {% include "begeleiding/_onderwerp.html" %}</p>
+            <p>{{ opdracht.toelichting|truncatewords:20 }}</p>
+            <a href="{% url 'berichten' %}#opdracht-{{ opdracht.pk }}">{% translate "Bekijk de opdracht" %}</a>
+        </article>
+    {% endfor %}
     {% if verder %}
         <div class="tegels">
             <a class="tegel tegel--verder" href="{% url 'vers' verder.code %}">
@@ -69,6 +76,14 @@
             </li>
         {% endfor %}
     </ol>
+    <p>
+        <a href="{% url 'berichten' %}">{% translate "Berichten" %}</a>
+        {% if ongelezen %}
+            <span class="badge badge--nieuw">
+                {% blocktranslate count aantal=ongelezen %}{{ aantal }} nieuw bericht{% plural %}{{ aantal }} nieuwe berichten{% endblocktranslate %}
+            </span>
+        {% endif %}
+    </p>
     <p>
         <a href="{% url 'woordenlijst' %}">{% translate "Woordenlijst en leerkaarten" %}</a>
     </p>

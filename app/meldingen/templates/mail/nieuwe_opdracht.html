@@ -1,0 +1,12 @@
+{% extends "mail/basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Een opdracht van je leraar" %}
+{% endblock titel %}
+{% block inhoud %}
+    <p>{% blocktranslate %}Beste {{ naam }},{% endblocktranslate %}</p>
+    <p>{% translate "Je leraar heeft een opdracht voor je klaargezet." %}</p>
+    <p>
+        <a href="{{ link }}">{% translate "Opdracht bekijken" %}</a>
+    </p>
+{% endblock inhoud %}

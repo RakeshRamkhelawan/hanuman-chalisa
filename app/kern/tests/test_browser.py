@@ -12,6 +12,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from accounts.models import Gebruiker
 from accounts.tests.test_inloggen import WACHTWOORD, maak
 from accounts.tests.test_tweestap import code
+from begeleiding.models import Opdracht, Reactie
 from feedback.models import Feedback
 from gids.tests.hulp import NepMistral
 from inhoud.models import Oefenvraag, Vers, Woord
@@ -240,9 +241,17 @@ def test_pad_station_en_versscherm_zonder_csp_meldingen_en_ernstige_fouten(page,
     meldingen: list[str] = []
     page.on("console", lambda m: meldingen.append(m.text) if m.type == "error" else None)
     fouten: list[str] = []
-    maak()
-    maak_vers("D1", 1, 1, "jaya hanumāna jñāna guna sāgara")
+    student = maak()
+    d1 = maak_vers("D1", 1, 1, "jaya hanumāna jñāna guna sāgara")
     maak_vers("D2", 2, 1)
+    # Een opdracht en een reactie van de leraar: Mijn pad, Berichten en Reflecties tonen ze (#49).
+    Opdracht.objects.create(
+        student=student, vers=d1, toelichting="Zing dit vers.", streefdatum="2026-12-20"
+    )
+    reflectie = Reflectie.objects.create(
+        gebruiker=student, vers=d1, tekst="Over de ring.", gedeeld=True
+    )
+    Reactie.objects.create(reflectie=reflectie, tekst="Mooi gezegd.")
     woord = Woord.objects.create(woord="Hanumāna", betekenis="met de kaak", verzen=["D1"])
     page.set_viewport_size({"width": 320, "height": 800})
     page.goto(f"{live_server.url}/inloggen/", wait_until="networkidle")
@@ -250,7 +259,7 @@ def test_pad_station_en_versscherm_zonder_csp_meldingen_en_ernstige_fouten(page,
     page.fill("#id_wachtwoord", WACHTWOORD)
     page.click("button[type=submit]")
     page.wait_for_url("**/pad/")
-    for adres in ("/pad/", "/pad/station/1/", "/vers/D1/"):
+    for adres in ("/pad/", "/pad/station/1/", "/berichten/", "/reflecties/", "/vers/D1/"):
         page.goto(f"{live_server.url}{adres}", wait_until="networkidle")
         fouten.extend(
             f"{adres} {v['id']}: {v['help']}"
@@ -476,6 +485,8 @@ def test_leraarsschermen_zonder_csp_meldingen_en_ernstige_fouten(page, live_serv
     Voortgang.objects.create(gebruiker=student, vers=vers, soort="klank")
     Reflectie.objects.create(gebruiker=student, vers=vers, tekst="Gedeeld.", gedeeld=True)
     Feedback.objects.create(gebruiker=student, vers=vers, tekst="Graag langzamer.")
+    Opdracht.objects.create(student=student, station=1, toelichting="Lees station 1.")
+    Reactie.objects.create(reflectie=Reflectie.objects.get(gebruiker=student), tekst="Mooi.")
     Document.objects.create(
         pad="commentaar/ring.md",
         titel="De ring in de mond",

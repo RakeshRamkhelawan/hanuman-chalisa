@@ -10,6 +10,10 @@
         <time datetime="{{ reflectie.aangemaakt|date:'c' }}">{{ reflectie.aangemaakt|date:"j F Y" }}</time>
     </p>
     {{ reflectie.tekst|linebreaks }}
+    {# FR-OPD-03: de reactie van de leraar staat bij de reflectie. #}
+    {% for item in reflectie.reacties.all %}
+        {% include "begeleiding/_reactie.html" with reactie=item %}
+    {% endfor %}
     <div class="reflectie__onderbalk">
         {% if reflectie.gedeeld %}
             <span class="badge badge--actief">

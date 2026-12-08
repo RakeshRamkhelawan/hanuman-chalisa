@@ -1,0 +1,7 @@
+{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% blocktranslate %}Beste {{ naam }},{% endblocktranslate %}
+
+{% translate "Je leraar heeft gereageerd op een reflectie die je deelde." %}
+
+{% translate "Bekijk het bij Berichten:" %}
+
+{{ link }}{% endblock %}

@@ -345,6 +345,11 @@ a:hover { color: var(--kleur-indigo-hover); }
   margin-bottom: var(--ruimte-5);
 }
 .tipvlak p { margin: 0; }
+.reactie { margin: var(--ruimte-3) 0; }
+.reactie p + p { margin-top: var(--ruimte-2); }
+
+/* Opdrachtkaart (E8 §5): label in de fout-kleur */
+.opdracht__label { color: var(--kleur-fout); font-weight: 600; margin: 0 0 var(--ruimte-2); }
 
 /* Welkomscherm */
 .welkom__punten { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--ruimte-3); }

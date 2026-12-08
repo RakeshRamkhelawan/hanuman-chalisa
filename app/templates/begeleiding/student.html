@@ -54,14 +54,55 @@
             {% endif %}
         </section>
     {% endfor %}
+    <h2 id="opdrachten">{% translate "Opdrachten" %}</h2>
+    {% if opdrachten %}
+        <div class="kaart">
+            <ul class="logboek">
+                {% for item in opdrachten %}
+                    <li>
+                        <span>{% include "begeleiding/_onderwerp.html" with opdracht=item %}</span>
+                        {% if item.afgerond_op %}
+                            <span class="badge badge--actief">
+                                {% include "kern/icoon.html" with naam="vinkje" %}
+                                {% blocktranslate with datum=item.afgerond_op|date:"j F" %}Afgerond op {{ datum }}{% endblocktranslate %}</span>
+                        {% elif item.gelezen_op %}
+                            <span class="badge badge--nieuw">{% translate "Gelezen, nog open" %}</span>
+                        {% else %}
+                            <span class="badge badge--stil">{% translate "Nog niet gelezen" %}</span>
+                        {% endif %}
+                        <p class="logboek__notitie">{{ item.toelichting }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+    <form class="kaart"
+          method="post"
+          action="{% url 'leraar_opdracht' student.kenmerk %}"
+          novalidate>
+        {% csrf_token %}
+        <p class="hulptekst">{% translate "De student krijgt een mail met een link, zonder de tekst van de opdracht." %}</p>
+        {% include "accounts/velden.html" with formulier=opdracht %}
+        <button class="knop knop--primair" type="submit">{% translate "Opdracht geven" %}</button>
+    </form>
     <h2 id="reflecties">{% translate "Gedeelde reflecties" %}</h2>
-    {% for reflectie in reflecties %}
-        <article class="kaart reflectie">
+    {% for reflectie, formulier in reflecties %}
+        <article class="kaart reflectie" id="reflectie-{{ reflectie.pk }}">
             <h3 class="reflectie__vers">{{ reflectie.vers.naam }}</h3>
             <p class="hulptekst">
                 <time datetime="{{ reflectie.aangemaakt|date:'c' }}">{{ reflectie.aangemaakt|date:"j F Y" }}</time>
             </p>
             {{ reflectie.tekst|linebreaks }}
+            {% for item in reflectie.reacties.all %}
+                {% include "begeleiding/_reactie.html" with reactie=item %}
+            {% endfor %}
+            <form method="post"
+                  action="{% url 'leraar_reactie' reflectie.pk %}"
+                  novalidate>
+                {% csrf_token %}
+                {% include "accounts/velden.html" %}
+                <button class="knop knop--secundair" type="submit">{% translate "Reageren" %}</button>
+            </form>
         </article>
     {% empty %}
         <p class="kaart">{% translate "Nog geen gedeelde reflecties." %}</p>
