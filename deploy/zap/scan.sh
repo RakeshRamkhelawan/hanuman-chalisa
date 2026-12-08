@@ -52,5 +52,5 @@ import json, sys
 for site in json.load(open(sys.argv[1], encoding='utf-8'))['site']:
     for a in site['alerts']:
         print(f\"  {a['riskdesc']}: {a['name']} ({a['count']})\")
-" "$UIT/rapport-$ROL.json"
+" "$(cygpath -w "$UIT" 2>/dev/null || echo "$UIT")/rapport-$ROL.json"  # Python onder Windows kent geen /c/-pad
 done
