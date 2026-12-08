@@ -3,13 +3,14 @@
 Draait via `manage.py shell` in de scancontainer en drukt per rol een sessiesleutel af.
 """
 
+# pylint: disable=import-error  # draait in de app-container, waar de apps wel bestaan
+
 import secrets
 import time
 
 from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_KEY
 from django.contrib.sessions.backends.db import SessionStore
 from django.utils import timezone
-from django_otp import DEVICE_ID_SESSION_KEY
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from accounts.models import Gebruiker
@@ -30,10 +31,8 @@ def maak(email: str, naam: str, rol: str) -> Gebruiker:
     return Gebruiker.objects.get(pk=gebruiker.pk)
 
 
-def sessie(gebruiker: Gebruiker, apparaat: TOTPDevice | None = None) -> str:
+def sessie(gebruiker: Gebruiker) -> str:
     opslag = SessionStore()
-    if apparaat:  # anders ziet de leraar alleen "tweestap nodig" (ADR 0035)
-        opslag[DEVICE_ID_SESSION_KEY] = apparaat.persistent_id
     opslag.update(
         {
             SESSION_KEY: str(gebruiker.pk),
@@ -51,11 +50,9 @@ def sessie(gebruiker: Gebruiker, apparaat: TOTPDevice | None = None) -> str:
 leraar = maak("leraar@voorbeeld.test", "Scan Leraar", "leraar")
 student = maak("student@voorbeeld.test", "Scan Student", "student")
 Gebruiker.objects.filter(pk=student.pk).update(begeleider=leraar)
-apparaat, _ = TOTPDevice.objects.get_or_create(
-    user=leraar, name="app", defaults={"confirmed": True}
-)
+TOTPDevice.objects.get_or_create(user=leraar, name="app", defaults={"confirmed": True})
 vers = Vers.objects.order_by("volgorde").first()
 if vers and not Reflectie.objects.filter(gebruiker=student).exists():
     Reflectie.objects.create(gebruiker=student, vers=vers, tekst="Testreflectie.", gedeeld=True)
 print("student", sessie(student))  # noqa: T201
-print("leraar", sessie(leraar, apparaat))  # noqa: T201
+print("leraar", sessie(leraar))  # noqa: T201

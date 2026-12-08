@@ -26,12 +26,14 @@ docker run -d --name zap-app --network zapnet --network-alias app \
   hanumanchalisa-app:zap >/dev/null
 for _ in $(seq 60); do docker exec zap-app python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/gezond')" 2>/dev/null && break; sleep 2; done
 docker exec zap-app python manage.py importeer_inhoud >/dev/null
-SESSIES="$(docker exec zap-app sh -c 'python manage.py shell < /tmp/accounts.py' | grep -E '^(student|leraar) ')"
 CSRF="$(openssl rand -hex 16)"  # vaste csrftoken: ZAP stuurt elke keer dezelfde cookie mee
 
-for ROL in anoniem student leraar; do
+RONDES="${2:-anoniem student leraar}"  # bijvoorbeeld alleen: leraar
+for ROL in $RONDES; do
   AUTH=()
   if [ "$ROL" != anoniem ]; then
+    # vlak voor de ronde: een leraarssessie vervalt na 30 minuten stilte (SEC-SES-04)
+    SESSIES="$(docker exec zap-app sh -c 'python manage.py shell < /tmp/accounts.py' | grep -E '^(student|leraar) ')"
     SLEUTEL="$(echo "$SESSIES" | awk -v r="$ROL" '$1 == r {print $2}')"
     AUTH=(-e ZAP_AUTH_HEADER=Cookie -e "ZAP_AUTH_HEADER_VALUE=sessionid=$SLEUTEL; csrftoken=$CSRF" -e ZAP_AUTH_HEADER_SITE=app)
   fi
@@ -45,7 +47,7 @@ echo "== serverfouten (500) in de app tijdens de scan"
 docker logs zap-app 2>&1 | grep -c '"gebeurtenis": "500' || true
 docker rm -f zap-app >/dev/null
 echo "== bevindingen per ronde (risico: naam, aantal)"
-for ROL in anoniem student leraar; do
+for ROL in $RONDES; do
   echo "-- $ROL"
   python -I -c "
 import json, sys
