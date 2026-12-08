@@ -1,5 +1,6 @@
 {% extends "basis.html" %}
 {% load i18n %}
+{# Toegankelijkheidsverklaring (FR-OPN-02, P17, ADR 0015, #52). #}
 {% block titel %}
     {% translate "Toegankelijkheid" %}
 {% endblock titel %}
@@ -7,16 +8,38 @@
     {% translate "Toegankelijkheid" %}
 {% endblock kop %}
 {% block inhoud %}
-    {% include "kern/concept.html" %}
+    {% if concept %}
+        {% include "kern/concept.html" %}
+    {% endif %}
     <section class="kaart">
         <h2>{% translate "Ons doel" %}</h2>
         <p>
-            {% translate "We willen dat iedereen de app kan gebruiken, ook met een schermlezer, alleen een toetsenbord of grote letters. Het doel is dat de app voldoet aan WCAG 2.2 op niveau AA." %}
+            {% translate "We willen dat iedereen de app kan gebruiken, ook met een schermlezer, alleen een toetsenbord of grote letters. Het doel is dat de app voldoet aan WCAG 2.1 op niveau AA." %}
+        </p>
+        <h2>{% translate "Wat we doen" %}</h2>
+        <ul>
+            <li>
+                {% translate "Elk scherm wordt bij elke wijziging automatisch gecontroleerd op toegankelijkheid, op een smal telefoonscherm en op een breed scherm." %}
+            </li>
+            <li>{% translate "Alles werkt met het toetsenbord, en je ziet altijd waar je bent." %}</li>
+            <li>{% translate "Tekst heeft genoeg contrast, en niets wordt alleen met kleur aangegeven." %}</li>
+            <li>{% translate "Het Devanagari is gemarkeerd als Hindi, zodat een schermlezer het goed uitspreekt." %}</li>
+            <li>{% translate "Een nieuw antwoord van de gids wordt door een schermlezer voorgelezen." %}</li>
+            <li>{% translate "Heb je in je systeem minder beweging gekozen, dan beweegt er niets." %}</li>
+        </ul>
+        <h2>{% translate "Wat nog niet goed is" %}</h2>
+        <p>
+            {% translate "Een volledige toets met een schermlezer volgt vóór de officiële start. Wat we daarbij vinden, zetten we hier." %}
         </p>
         <h2>{% translate "Iets werkt niet?" %}</h2>
         <p>
             {% blocktranslate trimmed %}
                 Loop je ergens tegenaan? Mail naar <a href="mailto:{{ contact }}">{{ contact }}</a>, dan zoeken we samen een oplossing.
+            {% endblocktranslate %}
+        </p>
+        <p class="hulptekst">
+            {% blocktranslate trimmed %}
+                Versie: {{ versie }}.
             {% endblocktranslate %}
         </p>
     </section>

@@ -1,5 +1,6 @@
 {% extends "basis.html" %}
 {% load i18n %}
+{# Voorwaarden (FR-OPN-02, FR-OPN-05, #52). #}
 {% block titel %}
     {% translate "Voorwaarden" %}
 {% endblock titel %}
@@ -7,13 +8,38 @@
     {% translate "Voorwaarden" %}
 {% endblock kop %}
 {% block inhoud %}
-    {% include "kern/concept.html" %}
+    {% if concept %}
+        {% include "kern/concept.html" %}
+    {% endif %}
     <section class="kaart">
         <h2>{% translate "Waar de app voor is" %}</h2>
         <p>
-            {% translate "De app is gratis en helpt je de Hanuman Chalisa te leren, met je leraar Loes als begeleider. Je account is persoonlijk: deel je wachtwoord met niemand." %}
+            {% blocktranslate trimmed %}
+                hanumanchalisa.nl is een gratis app van {{ verantwoordelijke }} waarmee je de Hanuman Chalisa leert, met een leraar als begeleider. Door een account te maken ga je akkoord met deze voorwaarden.
+            {% endblocktranslate %}
         </p>
-        <p>{% translate "De volledige voorwaarden volgen." %}</p>
+        <h2>{% translate "Je account" %}</h2>
+        <ul>
+            <li>{% translate "Je moet 16 jaar of ouder zijn." %}</li>
+            <li>
+                {% translate "Je account is persoonlijk. Deel je wachtwoord met niemand, en meld het als je denkt dat iemand anders in je account kan." %}
+            </li>
+            <li>{% translate "Je kunt je account altijd zelf verwijderen in Mijn account." %}</li>
+        </ul>
+        <h2>{% translate "Samen respectvol" %}</h2>
+        <ul>
+            <li>{% translate "Gebruik de app om te leren, niet om anderen te kwetsen of lastig te vallen." %}</li>
+            <li>
+                {% translate "Probeer niet bij gegevens van anderen te komen of de app te verstoren, en gebruik geen programma's die de app automatisch bedienen." %}
+            </li>
+            <li>
+                {% translate "Houdt iemand zich hier niet aan, dan kan de leraar of de beheerder het account blokkeren." %}
+            </li>
+        </ul>
+        <h2>{% translate "Teksten en wat jij schrijft" %}</h2>
+        <p>
+            {% translate "De uitleg, vertalingen en oefeningen in de app zijn gemaakt of verzameld voor dit leerpad. Gebruik ze voor je eigen studie; neem ze niet over zonder te vragen. Wat jij schrijft, zoals je reflecties, blijft van jou." %}
+        </p>
         <h2 id="gids">{% translate "Regels voor de gids" %}</h2>
         <p>
             {% translate "De gids is er voor vragen over de Hanuman Chalisa: de verzen, hun betekenis, de uitspraak, de verhalen erachter en hoe je ermee oefent." %}
@@ -29,6 +55,16 @@
         </p>
         <p>
             {% translate "De gids kan zich vergissen en geeft geen medisch, psychologisch, juridisch of financieel advies. Heb je hulp nodig, bel dan bij acute nood 112, bij gedachten aan zelfdoding 113 (gratis 0800-0113), of ga naar je huisarts." %}
+        </p>
+        <h2>{% translate "Geen garantie" %}</h2>
+        <p>
+            {% translate "De app is met zorg gemaakt, maar kan fouten bevatten of soms niet werken. Dat geldt ook voor de antwoorden van de gids. De app kan veranderen of stoppen; stopt hij, dan laten we je dat ruim van tevoren weten, zodat je je gegevens kunt downloaden." %}
+        </p>
+        <h2>{% translate "Wijzigingen en recht" %}</h2>
+        <p>
+            {% blocktranslate trimmed %}
+                Versie: {{ versie }}. Veranderen de voorwaarden op een belangrijk punt, dan laten we het je weten. Op deze voorwaarden is het Nederlands recht van toepassing.
+            {% endblocktranslate %}
         </p>
         <h2>{% translate "Vragen" %}</h2>
         <p>

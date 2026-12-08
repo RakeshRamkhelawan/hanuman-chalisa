@@ -39,6 +39,17 @@ def test_openbare_pagina_zonder_inloggen_en_als_concept(client, adres):
 
 
 @pytest.mark.eis("FR-OPN-02")
+@pytest.mark.parametrize("adres", OPENBAAR[1:])
+def test_goedgekeurde_tekst_zonder_concept_met_versie_en_naam(client, settings, adres):
+    settings.PRIVACY_VERSIE = "2026-12-20"
+    settings.VERANTWOORDELIJKE = "Loes Voorbeeld"
+    html = client.get(adres).content.decode()
+    assert "Concept." not in html and "Versie: 2026-12-20" in html
+    if adres != "/toegankelijkheid/":
+        assert "Loes Voorbeeld" in html
+
+
+@pytest.mark.eis("FR-OPN-02")
 @pytest.mark.parametrize("adres", [*OPENBAAR, "/inloggen/", "/aanmelden/", "/voorbeeld"])
 def test_voettekst_linkt_naar_de_drie_paginas(client, adres):
     html = client.get(adres).content.decode()

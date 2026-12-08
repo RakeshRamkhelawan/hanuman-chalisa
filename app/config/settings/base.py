@@ -141,7 +141,9 @@ BEHEER_PAD = os.environ.get("BEHEER_PAD", "").strip("/")
 OTP_TOTP_ISSUER = "hanumanchalisa.nl"
 OTP_TOTP_THROTTLE_FACTOR = 0
 # Versie van de privacyverklaring waarmee een student instemt (FR-ACC-02); "concept" tot #52.
-PRIVACY_VERSIE = "concept"
+PRIVACY_VERSIE = "concept"  # een datum zodra Loes de teksten goedkeurt (#52)
+# Volledige naam van de verwerkingsverantwoordelijke in de privacyverklaring; Loes zet hem in .env.
+VERANTWOORDELIJKE = os.environ.get("VERANTWOORDELIJKE", "").strip() or "Loes"
 
 # Gedeelde cache voor alle werkprocessen (snelheidslimiet, ADR 0029); tabel via createcachetable.
 # Boven MAX_ENTRIES wist Django een derde van de regels, ook lopende tellingen van foute pogingen.
