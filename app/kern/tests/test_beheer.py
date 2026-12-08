@@ -4,9 +4,11 @@ import shutil
 import time
 
 import pytest
+from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from accounts.tests.conftest import Klok
 from accounts.tests.test_inloggen import FOUT, WACHTWOORD, inloggen, maak
+from accounts.tests.test_tweestap import code
 from inhoud.models import Oefenvraag, Vers, Woord
 from inhoud.skill import SKILL
 from inhoud.tests.test_export import opdracht
@@ -17,8 +19,11 @@ LERAAR = "loes@voorbeeld.test"
 
 @pytest.fixture
 def leraar(client):
-    maak(LERAAR, rol="beheerder")
+    apparaat = TOTPDevice.objects.create(
+        user=maak(LERAAR, rol="beheerder"), name="telefoon", confirmed=True
+    )  # zonder tweestap geen beheerscherm (#55)
     inloggen(client, LERAAR)
+    client.post("/inloggen/code/", {"code": code(apparaat)})
     return client
 
 
@@ -42,6 +47,17 @@ def test_beheer_pad_bestaat_niet_voor_anoniem_en_student(client, beheer_pad):
     for adres in ("", "bevestigen/", "inhoud/woord/"):
         assert client.get(f"{beheer_pad}{adres}").status_code == 404, adres
     assert bevestig(client, beheer_pad).status_code == 404
+
+
+@pytest.mark.eis("SEC-TOE-04", "SEC-AUT-04")
+def test_beheerder_zonder_tweestap_ziet_geen_studentgegevens_en_geen_beheer(client, beheer_pad):
+    """De beheerder mag het meest; zonder tweestap dus ook niets van dat alles (#55, H2)."""
+    maak(LERAAR, rol="beheerder")
+    inloggen(client, LERAAR)
+    antwoord = client.get("/leraar/")
+    assert antwoord.status_code == 403 and "tweestap" in antwoord.content.decode().lower()
+    assert bevestig(client, beheer_pad).status_code == 404
+    assert client.get(beheer_pad).status_code == 404
 
 
 @pytest.mark.eis("SEC-TOE-04")
@@ -77,8 +93,11 @@ def test_foute_bevestigingen_remmen_af_zoals_foute_inlogpogingen(leraar, beheer_
 def test_na_30_minuten_opnieuw_bevestigen(client, beheer_pad, monkeypatch):
     klok = Klok()
     monkeypatch.setattr(time, "time", klok)
-    maak(LERAAR, rol="beheerder")
+    apparaat = TOTPDevice.objects.create(
+        user=maak(LERAAR, rol="beheerder"), name="telefoon", confirmed=True
+    )
     inloggen(client, LERAAR)
+    client.post("/inloggen/code/", {"code": code(apparaat)})
     bevestig(client, beheer_pad)
     klok.verder(20 * 60)
     assert client.get(beheer_pad).status_code == 200

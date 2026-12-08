@@ -12,6 +12,7 @@ from datetime import timedelta
 
 import httpx
 import pytest
+from django.db import connections
 from django.test import Client
 from django.utils import timezone
 
@@ -102,6 +103,23 @@ def test_vraag_stellen_en_antwoord_terugzien(client_a, student_a, vers, nep_mist
 def test_versscherm_linkt_naar_de_gids_en_anoniem_moet_inloggen(client, client_a, vers):
     assert f'href="{ADRES}"' in kort(client_a.get("/vers/D1/"))
     assert client.get(ADRES)["Location"] == f"/inloggen/?next={ADRES}"
+
+
+@pytest.mark.eis("SEC-GDS-01")
+def test_een_vraag_tegelijk_per_student(student_a, vers, nep_mistral):
+    """Twee vragen tegelijk zouden allebei onder de daglimiet blijven (#55, M5)."""
+    geef_toestemming(student_a)
+    student_a.refresh_from_db()
+    ander = connections.create_connection("default")  # een tweede verzoek dat nog bezig is
+    try:
+        with ander.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_lock(hashtext(%s))", [f"gids:{student_a.pk}"])
+        with pytest.raises(Geweigerd, match="nog bezig"):
+            stel_vraag(student_a, vers, "Wie?")
+        assert nep_mistral.verzoeken == []
+    finally:
+        ander.close()  # geeft het slot vrij
+    assert stel_vraag(student_a, vers, "Wie?").tekst
 
 
 @pytest.mark.eis("FR-GDS-02", "FR-GDS-08", "SEC-GDS-01")

@@ -53,8 +53,23 @@ def test_geen_meldingen_van_de_csp(page, live_server):
 
 
 @pytest.mark.eis("SEC-HDR-02", "SEC-TOE-04")
+def beheerder_met_tweestap() -> TOTPDevice:
+    """Zonder tweestap ziet ook de beheerder geen leraarsschermen en geen beheer (#55, H2)."""
+    gebruiker = maak("loes@voorbeeld.test", rol="beheerder")
+    return TOTPDevice.objects.create(user=gebruiker, name="telefoon", confirmed=True)
+
+
+def log_in_met_code(page, apparaat: TOTPDevice) -> None:
+    page.fill("#id_email", "loes@voorbeeld.test")
+    page.fill("#id_wachtwoord", WACHTWOORD)
+    page.click("button[type=submit]")
+    page.wait_for_selector("#id_code")
+    page.fill("#id_code", code(apparaat))
+    page.click("button[type=submit]")
+
+
 def test_beheerscherm_zonder_meldingen_van_de_csp(page, live_server, beheer_pad):
-    maak("loes@voorbeeld.test", rol="beheerder")
+    apparaat = beheerder_met_tweestap()
     vers = Vers.objects.create(
         code="1", volgorde=3, station=1, devanagari="श्री", transliteratie="śrī", vertaling="eer"
     )
@@ -62,9 +77,8 @@ def test_beheerscherm_zonder_meldingen_van_de_csp(page, live_server, beheer_pad)
     meldingen: list[str] = []
     page.on("console", lambda m: meldingen.append(m.text) if m.type == "error" else None)
     page.goto(f"{live_server.url}/inloggen/?next={beheer_pad}")
-    page.fill("#id_email", "loes@voorbeeld.test")
-    page.fill("#id_wachtwoord", WACHTWOORD)
-    page.click("button[type=submit]")
+    log_in_met_code(page, apparaat)
+    page.wait_for_selector("#id_wachtwoord")
     page.fill("#id_wachtwoord", WACHTWOORD)  # de bevestigingspagina
     page.click("button[type=submit]")
     page.wait_for_url(f"{live_server.url}{beheer_pad}")
@@ -515,7 +529,7 @@ def test_leraarsschermen_zonder_csp_meldingen_en_ernstige_fouten(page, live_serv
         )
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), adres
 
-    maak("loes@voorbeeld.test", rol="beheerder")
+    apparaat = beheerder_met_tweestap()
     student = maak()
     vers = maak_vers("D1", 1, 1)
     Voortgang.objects.create(gebruiker=student, vers=vers, soort="klank")
@@ -535,10 +549,8 @@ def test_leraarsschermen_zonder_csp_meldingen_en_ernstige_fouten(page, live_serv
     )
     detail = f"/leraar/student/{Gebruiker.objects.get(pk=student.pk).kenmerk}/"
     page.goto(f"{live_server.url}/inloggen/", wait_until="networkidle")
-    page.fill("#id_email", "loes@voorbeeld.test")
-    page.fill("#id_wachtwoord", WACHTWOORD)
-    page.click("button[type=submit]")
-    page.wait_for_url("**/pad/")
+    log_in_met_code(page, apparaat)
+    page.wait_for_url(f"{live_server.url}/pad/")
     for breedte in (320, 1280):
         page.set_viewport_size({"width": breedte, "height": 800})
         bekijk("/leraar/")
@@ -551,3 +563,72 @@ def test_leraarsschermen_zonder_csp_meldingen_en_ernstige_fouten(page, live_serv
     page.wait_for_selector(".melding--fout")
     bekijk("")
     assert fouten == [] and meldingen == []
+
+
+@pytest.mark.eis("NFR-GBR-03")
+def test_hele_pad_met_alleen_het_toetsenbord(page, live_server, monkeypatch, settings):
+    """P17, handmatige toets: aanmelden, inloggen, reflectie en gids zonder muis. Elke focus is
+    zichtbaar, het lokveld krijgt geen focus, en het antwoord van de gids staat in een gebied dat
+    een schermlezer voorleest."""
+    settings.MISTRAL_API_KEY = secrets.token_urlsafe(24)
+    monkeypatch.setattr(httpx, "post", NepMistral())  # nooit een echte aanroep naar Mistral
+    onzichtbaar: list[str] = []
+
+    def tab_naar(selector: str) -> None:
+        for _ in range(80):
+            page.keyboard.press("Tab")
+            stand = page.evaluate(
+                """s => { const e = document.activeElement, c = getComputedStyle(e);
+                return [e.matches(s), e.name === 'website',
+                        c.outlineStyle !== 'none' || c.boxShadow !== 'none',
+                        e.outerHTML.slice(0, 80)] }""",
+                selector,
+            )
+            assert not stand[1], "het lokveld krijgt focus"
+            if not stand[2]:
+                onzichtbaar.append(stand[3])
+            if stand[0]:
+                return
+        raise AssertionError(f"{selector} niet bereikt met Tab")
+
+    def typ(selector: str, tekst: str) -> None:
+        tab_naar(selector)
+        page.keyboard.type(tekst)
+
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.goto(f"{live_server.url}/aanmelden/", wait_until="networkidle")
+    typ("#id_naam", "Sita")
+    typ("#id_email", "sita@voorbeeld.test")
+    typ("#id_wachtwoord", secrets.token_urlsafe(16))
+    tab_naar("#id_herkomst")
+    page.keyboard.press("ArrowDown")
+    for vinkje in ("#id_leeftijd", "#id_toestemming"):
+        tab_naar(vinkje)
+        page.keyboard.press("Space")
+    tab_naar("button[type=submit]")
+    page.keyboard.press("Enter")
+    page.wait_for_url("**/verstuurd/")
+    assert Gebruiker.objects.filter(email="sita@voorbeeld.test").exists()
+
+    maak()
+    maak_vers("D1", 1, 1)
+    page.goto(f"{live_server.url}/inloggen/?next=/vers/D1/laag/stilte/", wait_until="networkidle")
+    typ("#id_email", "student@voorbeeld.test")
+    typ("#id_wachtwoord", WACHTWOORD)
+    page.keyboard.press("Enter")
+    page.wait_for_url(f"{live_server.url}/vers/D1/laag/stilte/", wait_until="networkidle")
+    typ("#id_tekst", "Een reflectie met alleen het toetsenbord.")
+    tab_naar("button[type=submit]")
+    page.keyboard.press("Enter")
+    page.wait_for_selector(".reflectie")
+    assert Reflectie.objects.filter(tekst__startswith="Een reflectie met alleen").exists()
+
+    page.goto(f"{live_server.url}/vers/D1/gids/", wait_until="networkidle")
+    tab_naar("form.kaart button[type=submit]")  # Ik geef toestemming
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#id_vraag")
+    typ("#id_vraag", "Wat betekent Hanuman?")
+    tab_naar("#vraagformulier button[type=submit]")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("[aria-live] .bericht--gids")
+    assert onzichtbaar == []

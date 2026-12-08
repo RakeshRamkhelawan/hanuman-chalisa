@@ -23,6 +23,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters
+from django_otp import user_has_device
 
 from accounts import afremmen
 from accounts.views import uitloggen
@@ -37,6 +38,7 @@ class BevestigFormulier(forms.Form):
     wachtwoord = forms.CharField(
         label=gettext_lazy("Wachtwoord"),
         strip=False,
+        max_length=128,  # Argon2 krijgt geen megabytes te hashen
         widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
     )
 
@@ -45,6 +47,10 @@ class Beheer(AdminSite):
     site_header = gettext_lazy("Beheer hanumanchalisa.nl")
     site_title = gettext_lazy("Beheer")
     index_title = gettext_lazy("Inhoud en gebruikers")
+
+    def has_permission(self, request: HttpRequest) -> bool:
+        """Alleen de beheerder, en alleen met tweestapsverificatie (review #55, H2)."""
+        return super().has_permission(request) and user_has_device(request.user, confirmed=True)
 
     def admin_view(self, view: Callable, cacheable: bool = False) -> Any:
         beschermd = super().admin_view(view, cacheable)

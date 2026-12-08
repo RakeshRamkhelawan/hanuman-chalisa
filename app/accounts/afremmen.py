@@ -5,6 +5,7 @@ SEC-AUT-07) en per IP-adres. Vanaf de eerste drempel wacht je steeds langer (2, 
 vanaf de tweede is inloggen een tijd geblokkeerd. Een geslaagde inlog wist de telling van dat adres.
 """
 
+import hashlib
 import ipaddress
 import time
 from dataclasses import dataclass
@@ -30,9 +31,14 @@ LERAAR = Regel(3, 5, timedelta(hours=1))
 IP = Regel(5, 10, timedelta(minutes=15))
 
 
+def _adres(email: str) -> str:
+    """Een hash: het e-mailadres zelf komt niet in de cachetabel (en dus niet in back-ups)."""
+    return hashlib.sha256(email.encode()).hexdigest()
+
+
 def _sleutels(email: str, ip: str) -> list[tuple[str, Regel]]:
     leraar = Gebruiker.objects.filter(email=email, rol__in=["leraar", "beheerder"]).exists()
-    sleutels = [(f"inloggen:email:{email}", LERAAR if leraar else STUDENT)]
+    sleutels = [(f"inloggen:email:{_adres(email)}", LERAAR if leraar else STUDENT)]
     if _telt(ip):
         sleutels.append((f"inloggen:ip:{ip}", IP))
     return sleutels
@@ -56,9 +62,12 @@ def _wacht(telling: dict, regel: Regel) -> float:
     return 0
 
 
-def wachttijd(email: str, ip: str) -> int:
-    """Seconden tot de volgende poging mag; 0 als het nu mag."""
-    wachten = [_wacht(t, r) for s, r in _sleutels(email, ip) if (t := cache.get(s))]
+def wachttijd(email: str, ip: str, bekend: bool = False) -> int:
+    """Seconden tot de volgende poging mag; 0 als het nu mag. Een bekend apparaat van de leraar
+    telt niet mee voor de blokkade per account: wie het adres kent, sluit de leraar zo niet
+    buiten (alleen de blokkade per IP-adres geldt dan)."""
+    sleutels = [(s, r) for s, r in _sleutels(email, ip) if not (bekend and ":email:" in s)]
+    wachten = [_wacht(t, r) for s, r in sleutels if (t := cache.get(s))]
     return max([0, *[round(w + 0.5) for w in wachten]])
 
 
@@ -81,7 +90,7 @@ def fout(email: str, ip: str, soort: str = Soort.INLOGGEN_MISLUKT) -> None:
 
 
 def gelukt(email: str) -> None:
-    cache.delete(f"inloggen:email:{email}")
+    cache.delete(f"inloggen:email:{_adres(email)}")
 
 
 PER_UUR = 5  # aanmelden en opnieuw versturen (SEC-AUT-12)
@@ -105,4 +114,6 @@ def aanmelden(ip: str) -> bool:
 def per_adres(soort: str, email: str, ip: str) -> bool:
     """Hooguit 5 mails per uur, per adres en per IP-adres: een nieuwe bevestigingslink of een
     herstellink (SEC-AUT-12, en tegen mailbommen)."""
-    return _per_uur(f"{soort}:email:{email}") and (not _telt(ip) or _per_uur(f"{soort}:ip:{ip}"))
+    return _per_uur(f"{soort}:email:{_adres(email)}") and (
+        not _telt(ip) or _per_uur(f"{soort}:ip:{ip}")
+    )

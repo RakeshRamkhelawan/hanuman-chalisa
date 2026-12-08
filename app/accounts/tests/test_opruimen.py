@@ -7,7 +7,9 @@ from datetime import timedelta
 import pytest
 from django.contrib.sessions.backends.db import SessionStore
 from django.contrib.sessions.models import Session
+from django.core.cache import cache
 from django.core.management import call_command
+from django.db import connection
 from django.utils import timezone
 
 from accounts.models import Gebruiker, Token
@@ -47,10 +49,22 @@ def test_gebruikte_en_verlopen_links_en_sessies_verdwijnen_geldige_blijven():
     blijft = sessie(timedelta(days=1))
     sessie(-timedelta(seconds=1))
 
+    cache.set("verlopen", 1)
+    cache.set("geldig", 1)
+    with connection.cursor() as cursor:  # de databasecache ruimt verlopen regels zelf niet op
+        cursor.execute(
+            "UPDATE cache SET expires = %s WHERE cache_key LIKE %s",
+            [timezone.now() - timedelta(seconds=1), "%verlopen"],
+        )
+
     call_command("ruim_tokens_op")
 
     assert Token.objects.count() == 1 and Token.geldig(geldig, "herstellen")
     assert list(Session.objects.values_list("session_key", flat=True)) == [blijft]
+    assert cache.get("geldig") == 1
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT count(*) FROM cache WHERE cache_key LIKE %s", ["%verlopen"])
+        assert cursor.fetchone()[0] == 0
 
 
 @pytest.mark.eis("SEC-LOG-03")

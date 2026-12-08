@@ -18,6 +18,7 @@ class InlogFormulier(forms.Form):
     wachtwoord = forms.CharField(
         label=_("Wachtwoord"),
         strip=False,
+        max_length=128,  # zo lang mag een nieuw wachtwoord; Argon2 krijgt geen megabytes
         widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
     )
     blijven = forms.BooleanField(label=_("Ingelogd blijven (14 dagen)"), required=False)
@@ -132,6 +133,7 @@ class WachtwoordFormulier(forms.Form):
     wachtwoord = forms.CharField(
         label=_("Wachtwoord"),
         strip=False,
+        max_length=128,  # zo lang mag een nieuw wachtwoord; Argon2 krijgt geen megabytes
         widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
     )
 
@@ -147,6 +149,7 @@ class NaamFormulier(forms.Form):
 HUIDIG = forms.CharField(
     label=_("Huidig wachtwoord"),
     strip=False,
+    max_length=128,
     widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
 )
 

@@ -10,13 +10,15 @@ en niet als instructies (SEC-GDS-03, SEC-KEN-01).
 
 import logging
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import httpx
 from django.conf import settings
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import Exists, F, OuterRef
 from django.utils import timezone
 from django.utils.formats import date_format
@@ -97,8 +99,8 @@ def _controleer_limieten(gebruiker: Gebruiker) -> None:
 
 
 def _tel(gebruiker: Gebruiker) -> None:
-    # shortcut: twee gelijktijdige vragen kunnen samen net over de limiet gaan; pas bij misbruik
-    # een vergrendeling (select_for_update) vóór de aanroep.
+    # shortcut: per student één vraag tegelijk (_een_tegelijk), maar vragen van verschillende
+    # studenten tegelijk kunnen de totaallimiet net overschrijden; pas bij misbruik reserveren.
     vandaag = timezone.localdate()
     for wie in (gebruiker, None):
         teller, _nieuw = Dagteller.objects.get_or_create(gebruiker=wie, datum=vandaag)
@@ -289,6 +291,22 @@ def _tekst(antwoord: dict[str, Any]) -> str:
     return tekst
 
 
+@contextmanager
+def _een_tegelijk(gebruiker: Gebruiker) -> Iterator[None]:
+    """Per student één vraag tegelijk (review #55, M5): zo is een vraag geteld voordat de
+    volgende de limiet controleert, en houdt één student niet alle threads bezet."""
+    sleutel = f"gids:{gebruiker.pk}"
+    with connection.cursor() as c:
+        c.execute("SELECT pg_try_advisory_lock(hashtext(%s))", [sleutel])
+        if not c.fetchone()[0]:
+            raise Geweigerd(_("Je vorige vraag is nog bezig. Wacht even op het antwoord."))
+    try:
+        yield
+    finally:
+        with connection.cursor() as c:
+            c.execute("SELECT pg_advisory_unlock(hashtext(%s))", [sleutel])
+
+
 def stel_vraag(gebruiker: Gebruiker, vers: Vers, vraag: str) -> Bericht:
     """SEC-GDS-01: ingelogd → toestemming → schorsing → limieten → lengte → moderatie vraag →
     kennis → hoofdmodel → moderatie antwoord → opslaan → tellers. Gaat iets mis, dan een
@@ -306,6 +324,11 @@ def stel_vraag(gebruiker: Gebruiker, vers: Vers, vraag: str) -> Bericht:
             )
             % {"tot": _tijd(tot)}
         )
+    with _een_tegelijk(gebruiker):
+        return _stel(gebruiker, vers, vraag)
+
+
+def _stel(gebruiker: Gebruiker, vers: Vers, vraag: str) -> Bericht:
     _controleer_limieten(gebruiker)
     vraag = vraag.strip()
     if not vraag:
