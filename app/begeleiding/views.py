@@ -210,7 +210,8 @@ def blokkeren(request: HttpRequest, kenmerk: UUID) -> HttpResponse:
     gekozen = _student(request, kenmerk)
     gekozen.geblokkeerd = not gekozen.geblokkeerd
     gekozen.save(update_fields=["geblokkeerd", "gewijzigd"])
-    log(Soort.STUDENT_GEBLOKKEERD if gekozen.geblokkeerd else Soort.STUDENT_GEDEBLOKKEERD, gekozen)
+    soort = Soort.STUDENT_GEBLOKKEERD if gekozen.geblokkeerd else Soort.STUDENT_GEDEBLOKKEERD
+    log(soort, gekozen, door=request.user.pk)
     if request.POST.get("terug") == "student":
         return redirect(reverse("leraar_student", args=[kenmerk]))
     return redirect(reverse("leraar_aanmeldingen") + f"#student-{kenmerk}")

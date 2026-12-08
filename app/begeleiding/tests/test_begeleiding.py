@@ -244,7 +244,9 @@ def test_blokkeren_eigen_student_kan_niet_meer_inloggen(klas, client_a):
     klas["a"].refresh_from_db()
     assert klas["a"].geblokkeerd
     assert Beveiligingslog.objects.filter(
-        gebeurtenis=Beveiligingslog.Soort.STUDENT_GEBLOKKEERD, gebruiker_id=klas["a"].pk
+        gebeurtenis=Beveiligingslog.Soort.STUDENT_GEBLOKKEERD,
+        gebruiker_id=klas["a"].pk,
+        extra__door=klas["rama"].pk,
     ).exists()
     # Een lopende sessie is weg, en opnieuw inloggen lukt niet.
     assert client_a.get("/pad/").status_code == 302
