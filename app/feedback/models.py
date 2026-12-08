@@ -1,5 +1,5 @@
-"""Feedback van een student, bij een vers of algemeen (E7 §5, FR-FBK-01). De leraar verwerkt
-die in stap 9 (FR-FBK-02); tot dan leest ze hem in het beheerscherm."""
+"""Feedback van een student, bij een vers of algemeen (E7 §5, FR-FBK-01). De eigen leraar en
+de beheerder verwerken hem op /leraar/feedback/ (FR-FBK-02, #50)."""
 
 from django.conf import settings
 from django.db import models

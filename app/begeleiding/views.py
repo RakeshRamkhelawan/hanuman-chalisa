@@ -16,9 +16,11 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.models import Gebruiker
-from begeleiding.forms import BegeleiderFormulier, NotitieFormulier
+from begeleiding.forms import BegeleiderFormulier, FeedbackStatusFormulier, NotitieFormulier
+from feedback.models import Feedback
 from inhoud.models import SOORTEN, Laag, Vers
 from kern.beveiliging import Soort, log
+from kern.models import Beveiligingslog
 from kern.rechten import eigen_of_404, leraar
 from leerpad.models import Voortgang
 from leerpad.views import STATIONS
@@ -107,6 +109,10 @@ def _detail(
         # SEC-TOE-03: alleen wat de student zelf deelde.
         "reflecties": student.reflecties.filter(gedeeld=True).select_related("vers"),
         "notities": student.notities.select_related("schrijver"),
+        # FR-GDS-14: alleen datum, aantal en soorten, nooit de vraag.
+        "signaleringen": Beveiligingslog.objects.filter(
+            gebruiker_id=student.pk, gebeurtenis=Soort.GIDS_GESCHORST
+        ).order_by("-aangemaakt"),
         "notitie": notitie or NotitieFormulier(),
         "begeleider": BegeleiderFormulier(initial={"begeleider": student.begeleider_id}),
     }
@@ -147,3 +153,64 @@ def begeleider(request: HttpRequest, kenmerk: UUID) -> HttpResponse:
         gekozen.save(update_fields=["begeleider", "gewijzigd"])
         log(Soort.BEGELEIDER_GEWIJZIGD, gekozen, van=van, naar=gekozen.begeleider_id)
     return redirect(reverse("leraar_student", args=[kenmerk]))
+
+
+def _feedback(gebruiker: Gebruiker) -> QuerySet[Feedback]:
+    """FR-LER-05: de feedback van de eigen studenten; de beheerder ziet alle feedback."""
+    alle = Feedback.objects.select_related("gebruiker", "vers")
+    return alle if gebruiker.is_beheerder else alle.filter(gebruiker__begeleider=gebruiker)
+
+
+def _feedbackpagina(
+    request: HttpRequest, fout: FeedbackStatusFormulier | None = None
+) -> HttpResponse:
+    regels = [
+        (
+            item,
+            fout
+            if fout and fout.instance.pk == item.pk
+            else FeedbackStatusFormulier(instance=item, auto_id=f"f{item.pk}_%s"),
+        )
+        for item in _feedback(request.user)  # type: ignore[arg-type]  # leraar
+    ]
+    nieuw = sum(item.status == Feedback.Status.NIEUW for item, _formulier in regels)
+    context = {"regels": regels, "nieuw": nieuw}
+    return render(request, "begeleiding/feedback.html", context, status=400 if fout else 200)
+
+
+@leraar
+def feedback(request: HttpRequest) -> HttpResponse:
+    return _feedbackpagina(request)
+
+
+@leraar
+@require_POST
+def feedback_wijzigen(request: HttpRequest, pk: int) -> HttpResponse:
+    """FR-FBK-02: status en notitie worden bewaard."""
+    item = get_object_or_404(_feedback(request.user), pk=pk)  # type: ignore[arg-type]  # leraar
+    formulier = FeedbackStatusFormulier(request.POST, instance=item, auto_id=f"f{pk}_%s")
+    if not formulier.is_valid():
+        return _feedbackpagina(request, formulier)
+    formulier.save()
+    return redirect(reverse("leraar_feedback") + f"#feedback-{pk}")
+
+
+@leraar
+def aanmeldingen(request: HttpRequest) -> HttpResponse:
+    """FR-LER-04: nieuwe studenten eerst, met herkomst; blokkeren en deblokkeren."""
+    lijst = studenten(request.user).order_by("-aangemaakt")  # type: ignore[arg-type]  # leraar
+    return render(request, "begeleiding/aanmeldingen.html", {"studenten": lijst})
+
+
+@leraar
+@require_POST
+def blokkeren(request: HttpRequest, kenmerk: UUID) -> HttpResponse:
+    """FR-LER-04: de leraar de eigen studenten, de beheerder iedereen; elke keer in het log. Een
+    geblokkeerde student kan niet inloggen en raakt een lopende sessie kwijt (is_active)."""
+    gekozen = _student(request, kenmerk)
+    gekozen.geblokkeerd = not gekozen.geblokkeerd
+    gekozen.save(update_fields=["geblokkeerd", "gewijzigd"])
+    log(Soort.STUDENT_GEBLOKKEERD if gekozen.geblokkeerd else Soort.STUDENT_GEDEBLOKKEERD, gekozen)
+    if request.POST.get("terug") == "student":
+        return redirect(reverse("leraar_student", args=[kenmerk]))
+    return redirect(reverse("leraar_aanmeldingen") + f"#student-{kenmerk}")

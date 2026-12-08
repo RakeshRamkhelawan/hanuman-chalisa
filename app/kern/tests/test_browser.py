@@ -11,6 +11,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from accounts.models import Gebruiker
 from accounts.tests.test_inloggen import WACHTWOORD, maak
 from accounts.tests.test_tweestap import code
+from feedback.models import Feedback
 from gids.tests.hulp import NepMistral
 from inhoud.models import Oefenvraag, Vers, Woord
 from leerpad.models import Voortgang
@@ -438,7 +439,9 @@ def test_gids_toestemming_en_gesprek_zonder_csp_meldingen_en_ernstige_fouten(
     assert fouten == [] and meldingen == []
 
 
-@pytest.mark.eis("SEC-HDR-02", "NFR-GBR-03", "FR-LER-01", "FR-LER-02", "FR-LER-03")
+@pytest.mark.eis(
+    "SEC-HDR-02", "NFR-GBR-03", "FR-LER-01", "FR-LER-02", "FR-LER-03", "FR-LER-04", "FR-LER-05"
+)
 def test_leraarsschermen_zonder_csp_meldingen_en_ernstige_fouten(page, live_server):
     meldingen: list[str] = []
     # De lege notitie geeft bewust 400 (zoals een ongeldige reflectie); dat is geen CSP-melding.
@@ -463,6 +466,7 @@ def test_leraarsschermen_zonder_csp_meldingen_en_ernstige_fouten(page, live_serv
     vers = maak_vers("D1", 1, 1)
     Voortgang.objects.create(gebruiker=student, vers=vers, soort="klank")
     Reflectie.objects.create(gebruiker=student, vers=vers, tekst="Gedeeld.", gedeeld=True)
+    Feedback.objects.create(gebruiker=student, vers=vers, tekst="Graag langzamer.")
     detail = f"/leraar/student/{Gebruiker.objects.get(pk=student.pk).kenmerk}/"
     page.goto(f"{live_server.url}/inloggen/", wait_until="networkidle")
     page.fill("#id_email", "loes@voorbeeld.test")
@@ -473,6 +477,9 @@ def test_leraarsschermen_zonder_csp_meldingen_en_ernstige_fouten(page, live_serv
         page.set_viewport_size({"width": breedte, "height": 800})
         bekijk("/leraar/")
         bekijk(detail)
+        bekijk("/leraar/feedback/")
+        bekijk("/leraar/aanmeldingen/")
+    page.goto(f"{live_server.url}{detail}", wait_until="networkidle")
     page.click("text=Notitie opslaan")  # leeg: met foutmelding
     page.wait_for_selector(".melding--fout")
     bekijk("")

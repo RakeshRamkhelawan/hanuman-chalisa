@@ -1,0 +1,56 @@
+{% extends "begeleiding/basis.html" %}
+{% load i18n %}
+{# Feedback (FR-LER-05, FR-FBK-02): leraar de eigen studenten, beheerder alles. #}
+{% block titel %}
+    {% translate "Feedback" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Feedback" %}
+{% endblock kop %}
+{% block ondertitel %}
+    <p class="kopbalk__ondertitel">
+        {% blocktranslate count aantal=nieuw %}{{ aantal }} nieuw{% plural %}{{ aantal }} nieuw{% endblocktranslate %}
+    </p>
+{% endblock ondertitel %}
+{% block leraar %}
+    {% for item, formulier in regels %}
+        <article class="kaart reflectie" id="feedback-{{ item.pk }}">
+            <h2 class="reflectie__vers">
+                <a href="{% url 'leraar_student' item.gebruiker.kenmerk %}">{{ item.gebruiker.naam }}</a>
+                ·
+                {% if item.vers %}
+                    {{ item.vers.naam }}
+                {% else %}
+                    {% translate "Algemeen" %}
+                {% endif %}
+            </h2>
+            <p class="hulptekst">
+                <time datetime="{{ item.aangemaakt|date:'c' }}">{{ item.aangemaakt|date:"j F Y" }}</time>
+                ·
+                {% if item.status == "nieuw" %}
+                    <span class="badge badge--nieuw">
+                        {% include "kern/icoon.html" with naam="info" %}
+                    {{ item.get_status_display }}</span>
+                {% elif item.status == "verwerkt" %}
+                    <span class="badge badge--actief">
+                        {% include "kern/icoon.html" with naam="vinkje" %}
+                    {{ item.get_status_display }}</span>
+                {% else %}
+                    <span class="badge badge--stil">
+                        {% include "kern/icoon.html" with naam="waarschuwing" %}
+                    {{ item.get_status_display }}</span>
+                {% endif %}
+            </p>
+            {{ item.tekst|linebreaks }}
+            <form method="post"
+                  action="{% url 'leraar_feedback_wijzigen' item.pk %}"
+                  novalidate>
+                {% csrf_token %}
+                {% include "accounts/velden.html" with formulier=formulier %}
+                <button class="knop knop--secundair" type="submit">{% translate "Opslaan" %}</button>
+            </form>
+        </article>
+    {% empty %}
+        <p class="kaart">{% translate "Nog geen feedback." %}</p>
+    {% endfor %}
+{% endblock leraar %}

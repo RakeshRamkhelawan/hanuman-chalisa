@@ -9,9 +9,7 @@ import re
 from pathlib import Path
 
 from django.conf import settings
-from django.http import HttpRequest
 from django.template.loader import render_to_string
-from django.urls import NoReverseMatch, reverse
 from django.utils.translation import gettext_lazy as _
 
 from accounts.models import Gebruiker
@@ -60,11 +58,18 @@ def zet_klaar(aan: str, sjabloon: str, **velden: str) -> Uitgaand:
 
 
 def aan_beheerder(sjabloon: str, **velden: str) -> None:
-    """Een mail aan elke beheerder (Loes). Nieuwe feedback en een signalering gaan volgens
-    ADR 0035 ook naar de eigen begeleider; dat komt met de leraarsschermen ervoor (#50)."""
+    """Een mail aan elke beheerder (Loes)."""
     beheerders = Gebruiker.objects.filter(rol=Gebruiker.Rol.BEHEERDER)
     for email in beheerders.values_list("email", flat=True):
         zet_klaar(email, sjabloon, **velden)
+
+
+def aan_begeleider_en_beheerder(student: Gebruiker, sjabloon: str, **velden: str) -> None:
+    """Nieuwe feedback en een signalering van de gids (ADR 0035): de eigen begeleider en de
+    beheerder, ieder één keer."""
+    aan_beheerder(sjabloon, **velden)
+    if student.begeleider and student.begeleider.rol == Gebruiker.Rol.LERAAR:
+        zet_klaar(student.begeleider.email, sjabloon, **velden)
 
 
 def aan_begeleider(student: Gebruiker, sjabloon: str, **velden: str) -> None:
@@ -73,13 +78,3 @@ def aan_begeleider(student: Gebruiker, sjabloon: str, **velden: str) -> None:
         zet_klaar(student.begeleider.email, sjabloon, **velden)
     else:
         aan_beheerder(sjabloon, **velden)
-
-
-def beheerlink(request: HttpRequest, naam: str, *args: object) -> str:
-    """Een pagina in het beheerscherm, voor een link in een mail aan de leraar. Zonder BEHEER_PAD
-    (lokaal) is er geen beheerscherm; dan de voorpagina."""
-    try:
-        adres = reverse(f"beheer:{naam}", args=args)
-    except NoReverseMatch:
-        adres = "/"
-    return request.build_absolute_uri(adres)

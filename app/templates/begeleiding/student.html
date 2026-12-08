@@ -66,6 +66,25 @@
     {% empty %}
         <p class="kaart">{% translate "Nog geen gedeelde reflecties." %}</p>
     {% endfor %}
+    {% if signaleringen %}
+        <h2 id="signaleringen">{% translate "Signaleringen van de gids" %}</h2>
+        <div class="kaart">
+            <p class="hulptekst">
+                {% translate "De gids was tijdelijk uit na geweigerde vragen. Je ziet alleen de soort en het aantal, nooit de vragen zelf." %}
+            </p>
+            <ul class="logboek">
+                {% for regel in signaleringen %}
+                    <li>
+                        <time datetime="{{ regel.aangemaakt|date:'c' }}">{{ regel.aangemaakt|date:"j F Y, H:i" }}</time>
+                        <span>
+                            {% blocktranslate count aantal=regel.extra.aantal %}{{ aantal }} geweigerde vraag{% plural %}{{ aantal }} geweigerde vragen{% endblocktranslate %}
+                        </span>
+                        {% if regel.extra.soorten %}<span class="hulptekst">{{ regel.extra.soorten }}</span>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
     <h2 id="notities">{% translate "Notities" %}</h2>
     <form class="kaart"
           method="post"
@@ -95,6 +114,20 @@
             </ul>
         </div>
     {% endif %}
+    <h2 id="account">{% translate "Account" %}</h2>
+    <form class="kaart"
+          method="post"
+          action="{% url 'leraar_blokkeren' student.kenmerk %}">
+        {% csrf_token %}
+        <input type="hidden" name="terug" value="student">
+        {% if student.geblokkeerd %}
+            <p>{% translate "Dit account is geblokkeerd: de student kan niet inloggen." %}</p>
+            <button class="knop knop--secundair" type="submit">{% translate "Deblokkeren" %}</button>
+        {% else %}
+            <p class="hulptekst">{% translate "Een geblokkeerde student kan niet meer inloggen. Je kunt dit altijd terugdraaien." %}</p>
+            <button class="knop knop--secundair" type="submit">{% translate "Blokkeren" %}</button>
+        {% endif %}
+    </form>
     {% if request.user.is_beheerder %}
         <h2 id="begeleider">{% translate "Begeleider" %}</h2>
         <form class="kaart"

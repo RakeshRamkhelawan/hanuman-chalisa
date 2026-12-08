@@ -6,6 +6,7 @@ from datetime import timedelta
 from django import forms
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import urlencode
 from django.utils.translation import gettext as _
@@ -15,7 +16,7 @@ from accounts.models import Gebruiker
 from feedback.models import Feedback
 from inhoud.models import Vers
 from kern.rechten import ingelogd
-from meldingen.mail import aan_beheerder, beheerlink
+from meldingen.mail import aan_begeleider_en_beheerder
 
 PER_DAG = 10  # tegen misbruik: meer feedback per student per 24 uur gaat niet weg
 
@@ -25,7 +26,9 @@ class FeedbackFormulier(forms.ModelForm):
         model = Feedback
         fields = ["tekst"]
         labels = {"tekst": gettext_lazy("Je feedback")}
-        help_texts = {"tekst": gettext_lazy("Hooguit 2.000 tekens. Alleen Loes leest het.")}
+        help_texts = {
+            "tekst": gettext_lazy("Hooguit 2.000 tekens. Alleen je leraar en Loes lezen het.")
+        }
         widgets = {"tekst": forms.Textarea(attrs={"rows": 6, "aria-describedby": "hulp_tekst"})}
 
 
@@ -46,8 +49,10 @@ def feedback(request: HttpRequest) -> HttpResponse:
             formulier.instance.gebruiker = gebruiker
             formulier.instance.vers = vers
             nieuw = formulier.save()
-            link = beheerlink(request, "feedback_feedback_change", nieuw.pk)
-            aan_beheerder("nieuwe_feedback", naam=gebruiker.naam, link=link)
+            link = request.build_absolute_uri(reverse("leraar_feedback")) + f"#feedback-{nieuw.pk}"
+            aan_begeleider_en_beheerder(
+                gebruiker, "nieuwe_feedback", naam=gebruiker.naam, link=link
+            )
             terug = {"vers": vers.code} if vers else {}
             return redirect(f"/feedback/?{urlencode({'verstuurd': '', **terug})}")
     context = {"formulier": formulier, "vers": vers, "verstuurd": "verstuurd" in request.GET}

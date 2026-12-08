@@ -32,7 +32,7 @@ from kennis.documenten import embed
 from kennis.models import Blok, Document, Koppeling
 from kern import beveiliging
 from kern.models import Beveiligingslog
-from meldingen.mail import aan_beheerder
+from meldingen.mail import aan_begeleider_en_beheerder
 
 logger = logging.getLogger(__name__)
 OPDRACHT = (Path(__file__).parent / "opdracht.md").read_text(encoding="utf-8")
@@ -139,13 +139,20 @@ def _signaleer(gebruiker: Gebruiker) -> None:
         .order_by("-aangemaakt")
         .values_list("geweigerd", flat=True)[: settings.GIDS_SCHORS_NA]
     )
-    beveiliging.log(Beveiligingslog.Soort.GIDS_GESCHORST, gebruiker, aantal=settings.GIDS_SCHORS_NA)
-    # shortcut: alleen de beheerder; #50 voegt de eigen begeleider toe (ADR 0035).
-    aan_beheerder(
+    namen = ", ".join(sorted({str(WEIGEREN.get(soort, soort)) for soort in soorten}))
+    # Alleen soorten, nooit tekst: de leraar ziet ze bij de student (FR-GDS-14, #50).
+    beveiliging.log(
+        Beveiligingslog.Soort.GIDS_GESCHORST,
+        gebruiker,
+        aantal=settings.GIDS_SCHORS_NA,
+        soorten=namen,
+    )
+    aan_begeleider_en_beheerder(
+        gebruiker,
         "gids_signalering",
         naam=gebruiker.naam,
         aantal=str(settings.GIDS_SCHORS_NA),
-        soorten=", ".join(sorted({str(WEIGEREN.get(soort, soort)) for soort in soorten})),
+        soorten=namen,
         tot=_tijd(tot),
     )
 
