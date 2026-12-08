@@ -15,6 +15,7 @@ from django.utils import timezone
 
 from accounts.models import Gebruiker
 from accounts.tests.test_inloggen import FOUT, WACHTWOORD, maak
+from begeleiding.models import Notitie
 from feedback.models import Feedback
 from gids.models import Bericht, Gesprek
 from kern.models import Beveiligingslog
@@ -37,6 +38,7 @@ def _vul(student: Gebruiker, tekst: str, nummer: int) -> None:
     """Een rij in de tabellen waar een student het meest in schrijft, en een mail in de wachtrij."""
     vers = maak_vers(f"V{nummer}", nummer, 1)
     Reflectie.objects.create(gebruiker=student, vers=vers, tekst=tekst)
+    Notitie.objects.create(student=student, tekst=f"Notitie: {tekst}")
     gesprek = Gesprek.objects.create(gebruiker=student, vers=vers)
     Bericht.objects.create(gesprek=gesprek, rol="student", tekst=tekst)
     Feedback.objects.create(gebruiker=student, vers=vers, tekst=tekst)
@@ -68,6 +70,7 @@ def test_download_bevat_alles_van_mij_en_niets_van_een_ander(client_a, student_a
     assert gegevens["account"]["email"] == student_a.email
     assert gegevens["reflecties"][0]["tekst"] == VAN_A
     assert gegevens["gesprekken met de gids"][0]["tekst"] == VAN_A
+    assert gegevens["notities van je leraar"][0]["tekst"] == f"Notitie: {VAN_A}"  # #148
     assert VAN_B not in inhoud and student_b.email not in inhoud
     assert student_a.password not in inhoud  # de hash van het wachtwoord gaat nooit mee
     overzicht = kort(client_a.get("/account/gegevens/"))

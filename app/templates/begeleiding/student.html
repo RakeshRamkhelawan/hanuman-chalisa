@@ -127,6 +127,9 @@
         </div>
     {% endif %}
     <h2 id="notities">{% translate "Notities" %}</h2>
+    <p class="hulptekst">
+        {% translate "De student ziet notities niet in de app, maar kan ze wel inzien via Mijn gegevens (AVG). Schrijf ze zakelijk." %}
+    </p>
     <form class="kaart"
           method="post"
           action="{% url 'leraar_notitie' student.kenmerk %}"

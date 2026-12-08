@@ -9,7 +9,7 @@ from django.db.models import QuerySet
 from django.utils import timezone
 
 from accounts.models import BekendApparaat, Gebruiker
-from begeleiding.models import Opdracht, Reactie
+from begeleiding.models import Notitie, Opdracht, Reactie
 from feedback.models import Feedback
 from gids.models import Bericht, Dagteller
 from kern.beveiliging import Soort, log
@@ -36,6 +36,9 @@ def _onderdelen(g: Gebruiker) -> list[tuple[str, QuerySet[Any], list[str]]]:
          ["vers__code", "tekst", "gedeeld", "gedeeld_op", "aangemaakt", "gewijzigd"]),
         ("reacties van je leraar", Reactie.objects.filter(reflectie__gebruiker=g),
          ["reflectie__vers__code", "schrijver__naam", "tekst", "aangemaakt", "gelezen_op"]),
+        # Notities over de student vallen onder het inzagerecht (AVG art. 15; besluit Loes, #148).
+        ("notities van je leraar", Notitie.objects.filter(student=g),
+         ["schrijver__naam", "tekst", "aangemaakt"]),
         ("opdrachten", Opdracht.objects.filter(student=g),
          ["vers__code", "station", "toelichting", "streefdatum", "schrijver__naam",
           "aangemaakt", "gelezen_op", "afgerond_op"]),
@@ -68,7 +71,6 @@ NIET_IN_DOWNLOAD = {
     "otp_totp.TOTPDevice": "de sleutel van tweestapsverificatie: een geheim",
     "admin.LogEntry": "alleen voor de beheerder",
     "gids.Gesprek": "staat erin via 'gesprekken met de gids': elk bericht noemt zijn vers",
-    "begeleiding.Notitie": "notities van de leraar; de student ziet ze niet (FR-LER-03)",
 }
 
 

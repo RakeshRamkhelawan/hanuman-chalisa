@@ -142,11 +142,14 @@ def test_notities_gaan_mee_naar_de_volgende_leraar(klas, client_leraar, client_a
     # De nieuwe leraar ziet de notitie met de naam van wie hem schreef; de vorige niets meer.
     html = kort(klas["client_lakshmana"].get(_detail(klas["a"])))
     assert "Oefent graag hardop" in html and "Rama" in html
+    assert "kan ze wel inzien via Mijn gegevens" in html  # #148
     assert klas["client_rama"].get(_detail(klas["a"])).status_code == 404
     assert "Sita" not in kort(klas["client_rama"].get("/leraar/"))
     # De student ziet de notitie nergens; wel wie haar begeleidt.
     account = kort(client_a.get("/account/"))
     assert "Oefent graag hardop" not in account and "Lakshmana begeleidt je." in account
+    # Wel in Mijn gegevens: het inzagerecht (AVG art. 15, #148).
+    assert "Oefent graag hardop" in kort(client_a.get("/account/gegevens/"))
 
 
 @pytest.mark.eis("FR-LER-07")

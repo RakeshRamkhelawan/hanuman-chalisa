@@ -129,7 +129,7 @@ Controleren: `systemctl list-timers 'hanuman-opruimen@*'` en `journalctl -u hanu
 
 De timer `hanuman-inactief@<omgeving>.timer` start elke nacht om 02:30 `docker compose exec -T app python manage.py inactieve_accounts`. Een student die 12 maanden niet heeft ingelogd krijgt een mail; logt die een maand daarna nog steeds niet in, dan verdwijnt het account met alles erop. Leraars en de beheerder blijven buiten schot. Een run met werk schrijft één regel `taak inactieve_accounts klaar …` met de aantallen (gewaarschuwd, verwijderd, terug).
 
-De timer verwijdert gegevens: installeren mag, aanzetten pas na akkoord van Loes in een eigen vraag (CLAUDE.md, harde grenzen).
+De timer verwijdert gegevens: installeren mag, aanzetten pas na akkoord van Loes in een eigen vraag (CLAUDE.md, harde grenzen). Op test staat hij aan sinds 8 december 2026, na haar akkoord en een back-up; op productie nog niet.
 
 ```bash
 sudo install -m 644 deploy/systemd/hanuman-inactief@.service deploy/systemd/hanuman-inactief@.timer /etc/systemd/system/
