@@ -145,7 +145,7 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 | --- | --- | --- | --- |
 | FR-LER-01 | Overzicht van de eigen studenten (beheerder: alle studenten): naam, huidig station, laatste activiteit, markering "staat stil" (14 dagen geen activiteit) | M | Gegevens kloppen |
 | FR-LER-02 | Per student: pad met gelezen lagen, oefenresultaten, gedeelde reflecties, opdrachten | M | Geen niet-gedeelde reflecties of gidsgesprekken zichtbaar |
-| FR-LER-03 | Notities per student met de naam van wie ze schreef; zichtbaar voor de huidige leraar van de student (ook notities van eerdere leraren) en de beheerder, nooit voor de student | M | Toegangstest |
+| FR-LER-03 | Notities per student met de naam van wie ze schreef; zichtbaar voor de huidige leraar van de student (ook notities van eerdere leraren) en de beheerder; de student ziet ze nooit in de app, wel in Mijn gegevens (inzagerecht AVG art. 15, besluit Loes 8 december 2026, #148) | M | Toegangstest |
 | FR-LER-04 | Aanmeldingen: nieuwe studenten met herkomstkanaal; student blokkeren en deblokkeren (leraar: eigen studenten; beheerder: iedereen) | M | Geblokkeerde student kan niet inloggen |
 | FR-LER-05 | Feedback-overzicht (zie FBK): leraar ziet feedback van de eigen studenten, beheerder alle feedback | M | Juiste feedback zichtbaar |
 | FR-LER-06 | Lagen of verzen voor een student als aandachtspunt markeren | C | — |
