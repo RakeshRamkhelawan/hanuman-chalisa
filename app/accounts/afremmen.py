@@ -67,7 +67,7 @@ def fout(email: str, ip: str, soort: str = Soort.INLOGGEN_MISLUKT) -> None:
     (het e-mailadres zelf nooit, SEC-LOG-02)."""
     persoon = Gebruiker.objects.filter(email=email).first()
     log(soort, persoon)
-    # shortcut: tellen in de databasecache is niet atomair (zoals de snelheidslimiet); bij
+    # shortcut: tellen in de databasecache is niet atomair; bij
     # gelijktijdige pogingen kan er een wegvallen. De wachttijd vangt dat ruim op.
     for sleutel, regel in _sleutels(email, ip):
         telling = cache.get(sleutel) or {"fouten": 0}

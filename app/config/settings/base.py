@@ -61,6 +61,7 @@ MIDDLEWARE = [
     "kern.middleware.onderhoudsmodus",
     "kern.middleware.snelheidslimiet",
     "kern.middleware.testomgeving_wachtwoord",
+    "kern.middleware.geen_nultekens",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     # Vóór CSRF: een view zonder regel geeft 404, ook bij een POST zonder token (SEC-TOE-01).
@@ -98,6 +99,8 @@ SESSION_COOKIE_AGE = 14 * 24 * 3600
 LOGIN_URL = "inloggen"
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
+# Formulieren en HTMX sturen het token als veld mee; geen script leest het cookie (ZAP, #54).
+CSRF_COOKIE_HTTPONLY = True
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"

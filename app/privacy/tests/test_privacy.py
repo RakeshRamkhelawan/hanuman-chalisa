@@ -182,3 +182,13 @@ def test_na_een_backupherstel_wordt_opnieuw_verwijderd(student_a, student_b):
     call_command("verwijder_opnieuw")
     assert not Gebruiker.objects.filter(email="terug@voorbeeld.test").exists()
     assert Gebruiker.objects.filter(pk__in=[student_a.pk, student_b.pk]).count() == 2
+
+
+@pytest.mark.eis("FR-PRV-01", "SEC-INV-02")
+def test_download_is_nooit_als_html_te_lezen(client_a, student_a):
+    """ZAP (#54): zelfs geopend in een browser kan tekst uit de download geen HTML worden."""
+    _vul(student_a, "</p><script>alert(1)</script> & meer", 1)
+    inhoud = client_a.get("/account/gegevens/downloaden/").content.decode()
+    assert "<" not in inhoud and ">" not in inhoud
+    reflectie = json.loads(inhoud)["reflecties"][0]["tekst"]
+    assert reflectie == "</p><script>alert(1)</script> & meer"

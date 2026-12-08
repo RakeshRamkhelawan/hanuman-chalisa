@@ -49,3 +49,20 @@ class Beveiligingslog(Tijdstempels):
 
     def __str__(self) -> str:
         return f"{self.get_gebeurtenis_display()} ({self.aangemaakt:%Y-%m-%d %H:%M})"
+
+
+class Snelheidsteller(Tijdstempels):
+    """Verzoeken per IP-adres (of IPv6-blok) in de lopende minuut (SEC-SRV-02, ADR 0037).
+    Een regel van een eerdere minuut gaat meteen weg; het adres blijft hier niet staan."""
+
+    sleutel = models.CharField(_("IP-adres of blok"), max_length=43, primary_key=True)
+    minuut = models.PositiveBigIntegerField(_("minuut sinds 1970"))
+    aantal = models.PositiveIntegerField(_("aantal"))
+
+    class Meta:
+        verbose_name = _("snelheidsteller")
+        verbose_name_plural = _("snelheidstellers")
+        indexes = [models.Index(fields=["minuut"])]
+
+    def __str__(self) -> str:
+        return f"{self.sleutel}: {self.aantal}"

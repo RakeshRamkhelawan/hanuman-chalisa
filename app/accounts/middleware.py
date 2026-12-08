@@ -7,6 +7,7 @@ from collections.abc import Callable
 from django.conf import settings
 from django.contrib.auth import logout
 from django.http import HttpRequest, HttpResponse
+from django.utils.cache import add_never_cache_headers
 
 from accounts import apparaat
 from accounts.models import Gebruiker
@@ -30,9 +31,15 @@ def sessieduur(
             stil, totaal = grenzen(request.user, sessie.get("blijven", False))
             if nu - sessie.get("actief", 0) > stil or nu - sessie.get("ingelogd", 0) > totaal:
                 logout(request)
-            else:
+            elif nu - sessie.get("actief", 0) > 60:
+                # Hooguit eens per minuut wegschrijven (NFR-PRF-06); de grens wordt zo hooguit
+                # een minuut korter, nooit langer.
                 sessie["actief"] = nu
-        return get_response(request)
+        antwoord = get_response(request)
+        if request.user.is_authenticated:
+            # Geen kopie van een ingelogde pagina in de browsercache (ASVS V14.3.2, #54).
+            add_never_cache_headers(antwoord)
+        return antwoord
 
     return middleware
 

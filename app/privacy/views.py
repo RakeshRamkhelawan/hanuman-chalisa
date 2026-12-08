@@ -55,6 +55,8 @@ def downloaden(request: HttpRequest) -> HttpResponse:
     """FR-PRV-01: alles als één JSON-bestand."""
     alles = gegevens(request.user)  # type: ignore[arg-type]  # ingelogd
     inhoud = json.dumps(alles, cls=DjangoJSONEncoder, ensure_ascii=False, indent=2)
+    # Nooit als HTML te lezen, ook niet als iemand het bestand in een browser opent (ZAP, #54).
+    inhoud = inhoud.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     antwoord = HttpResponse(inhoud, content_type="application/json; charset=utf-8")
     antwoord["Content-Disposition"] = 'attachment; filename="hanumanchalisa-mijn-gegevens.json"'
     return antwoord

@@ -1,5 +1,11 @@
+import time
+
 import pytest
-from django.core.cache import cache
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
+
+from kern.middleware import _tel
+from kern.models import Snelheidsteller
 
 pytestmark = [pytest.mark.django_db, pytest.mark.eis("SEC-SRV-02")]
 
@@ -7,7 +13,6 @@ pytestmark = [pytest.mark.django_db, pytest.mark.eis("SEC-SRV-02")]
 @pytest.fixture(autouse=True)
 def limiet_van_drie(settings):
     settings.SNELHEIDSLIMIET_PER_MINUUT = 3
-    cache.clear()
 
 
 def test_boven_de_limiet_volgt_429(client):
@@ -45,3 +50,21 @@ def test_gezondheidscheck_telt_niet_mee(client):
     for _ in range(5):
         client.get("/gezond")
     assert client.get("/voorbeeld").status_code == 200
+
+
+def test_tellen_is_een_databasevraag():
+    """NFR-PRF-06: de limiet telt op elke pagina mee, dus één vraag en niet zeven (ADR 0037)."""
+    minuut = int(time.time() // 60)
+    _tel("203.0.113.20", minuut)
+    with CaptureQueriesContext(connection) as vragen:
+        assert _tel("203.0.113.20", minuut) == 2
+    assert len(vragen) == 1
+
+
+def test_oude_minuten_gaan_weg_en_tellen_opnieuw():
+    """Geen IP-adressen bewaren langer dan nodig: de eerste telling van een minuut ruimt op."""
+    _tel("203.0.113.21", 100)
+    _tel("203.0.113.21", 100)
+    _tel("203.0.113.22", 100)
+    assert _tel("203.0.113.21", 101) == 1
+    assert list(Snelheidsteller.objects.values_list("sleutel", "minuut")) == [("203.0.113.21", 101)]

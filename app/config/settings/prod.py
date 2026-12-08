@@ -24,5 +24,10 @@ SECURE_HSTS_SECONDS = 31_536_000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
+# Alleen over https en voor precies dit domein (ASVS V3.3.1, #54).
+SESSION_COOKIE_NAME = "__Host-sessionid"
+CSRF_COOKIE_NAME = "__Host-csrftoken"
+# Statische bestanden alleen voor de eigen site, geen CORS-header (ZAP, #54).
+WHITENOISE_ALLOW_ALL_ORIGINS = False
 # Geen HSTS-preload: dat is een blijvende aanmelding bij de browsers, en E7 vraagt het niet.
 SILENCED_SYSTEM_CHECKS = ["security.W021"]

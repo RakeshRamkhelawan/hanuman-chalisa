@@ -33,7 +33,7 @@ from kern.rechten import eigen_of_404, ingelogd, leraar
 from leerpad.models import Voortgang
 from leerpad.views import STATIONS
 from meldingen.mail import zet_klaar
-from oefenen.models import scores
+from oefenen.models import scores_per_station
 from reflecties.models import Reflectie
 
 STIL_NA = timedelta(days=14)  # FR-LER-01
@@ -83,6 +83,7 @@ def _pad(student: Gebruiker) -> list[dict[str, Any]]:
     afgerond = set(student.afgerond.values_list("vers_id", flat=True))
     namen = dict(Laag.Soort.choices)
     verzen = list(Vers.objects.order_by("volgorde"))
+    alle_scores = scores_per_station(student)
     stations = []
     for nummer, thema in STATIONS.items():
         in_station = [v for v in verzen if v.station == nummer]
@@ -92,7 +93,7 @@ def _pad(student: Gebruiker) -> list[dict[str, Any]]:
                 "thema": thema,
                 "afgerond": sum(v.pk in afgerond for v in in_station),
                 "totaal": len(in_station),
-                "scores": scores(student, nummer),
+                "scores": alle_scores.get(nummer),
                 "verzen": [
                     {
                         "vers": v,

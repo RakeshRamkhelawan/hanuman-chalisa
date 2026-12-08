@@ -160,3 +160,12 @@ def test_wachtwoord_en_email_gewijzigd_staan_in_het_beveiligingslog(client_a, st
     ]
     assert (Soort.EMAIL_GEWIJZIGD, student_a.pk) in [(g, i) for g, i, _ in regels]
     assert NIEUW_ADRES not in str(regels) and A not in str(regels)
+
+
+@pytest.mark.eis("SEC-SES-01")
+def test_ingelogde_pagina_komt_niet_in_de_browsercache(client):
+    """ASVS V14.3.2 (#54): een gedeelde computer bewaart geen kopie van een ingelogde pagina."""
+    maak()
+    assert "no-store" not in client.get("/").get("Cache-Control", "")
+    inloggen(client)
+    assert "no-store" in client.get("/reflecties/")["Cache-Control"]

@@ -54,15 +54,21 @@ class Resultaat(Tijdstempels):
 
 def scores(gebruiker: Any, station: int) -> dict[str, Any] | None:
     """FR-OEF-02/03: de laatste en de beste afgeronde poging, elk met `goed` en `totaal`."""
-    pogingen = list(
-        gebruiker.pogingen.filter(station=station, afgerond=True).annotate(
-            goed=Count("resultaten", filter=Q(resultaten__goed=True)), totaal=Count("resultaten")
-        )
-    )
-    if not pogingen:
-        return None
-    beste = max(pogingen, key=lambda p: p.goed / p.totaal)  # afgerond: minstens één antwoord
-    return {"laatste": pogingen[-1], "beste": beste}
+    return scores_per_station(gebruiker, station=station).get(station)
+
+
+def scores_per_station(gebruiker: Any, **filter: Any) -> dict[int, dict[str, Any]]:
+    """`scores` voor alle stations in één databasevraag (NFR-PRF-06)."""
+    per_station: dict[int, list[Any]] = {}
+    for poging in gebruiker.pogingen.filter(afgerond=True, **filter).annotate(
+        goed=Count("resultaten", filter=Q(resultaten__goed=True)), totaal=Count("resultaten")
+    ):
+        per_station.setdefault(poging.station, []).append(poging)
+    # afgerond: minstens één antwoord, dus totaal > 0
+    return {
+        station: {"laatste": p[-1], "beste": max(p, key=lambda x: x.goed / x.totaal)}
+        for station, p in per_station.items()
+    }
 
 
 class Leerkaart(Tijdstempels):
