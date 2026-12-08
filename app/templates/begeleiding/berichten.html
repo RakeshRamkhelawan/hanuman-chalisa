@@ -1,0 +1,59 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{# Berichten (FR-OPD-04): opdrachten en reacties van de leraar; wat nieuw is, staat gemarkeerd. #}
+{% block titel %}
+    {% translate "Berichten" %}
+{% endblock titel %}
+{% block terug %}
+    <a class="kopbalk__terug" href="{% url 'pad' %}">
+        {% include "kern/icoon.html" with naam="pijl-terug" %}
+    {% translate "Mijn pad" %}</a>
+{% endblock terug %}
+{% block kop %}
+    {% translate "Berichten" %}
+{% endblock kop %}
+{% block inhoud %}
+    <h2>{% translate "Opdrachten" %}</h2>
+    {% for opdracht in opdrachten %}
+        <article class="kaart opdracht" id="opdracht-{{ opdracht.pk }}">
+            <p class="opdracht__label">
+                {% include "begeleiding/_onderwerp.html" %}
+                {% if not opdracht.gelezen_op %}
+                    <span class="badge badge--nieuw">{% translate "Nieuw" %}</span>
+                {% endif %}
+            </p>
+            <p>{{ opdracht.toelichting|linebreaksbr }}</p>
+            <form method="post" action="{% url 'opdracht_afgerond' opdracht.pk %}">
+                {% csrf_token %}
+                {% if opdracht.afgerond_op %}
+                    <p class="hulptekst">
+                        {% include "kern/icoon.html" with naam="vinkje" %}
+                        {% blocktranslate with datum=opdracht.afgerond_op|date:"j F" %}Afgerond op {{ datum }}{% endblocktranslate %}
+                    </p>
+                    <button class="knop knop--secundair" type="submit">{% translate "Toch nog niet afgerond" %}</button>
+                {% else %}
+                    <button class="knop knop--primair" type="submit">{% translate "Markeer als afgerond" %}</button>
+                {% endif %}
+            </form>
+        </article>
+    {% empty %}
+        <p class="kaart">{% translate "Nog geen opdrachten." %}</p>
+    {% endfor %}
+    <h2>{% translate "Reacties op je reflecties" %}</h2>
+    {% for reactie in reacties %}
+        <article class="kaart">
+            <p class="reflectie__vers">
+                <a href="{% url 'reflecties' %}#reflectie-{{ reactie.reflectie.pk }}">{{ reactie.reflectie.vers.naam }}</a>
+                {% if not reactie.gelezen_op %}
+                    <span class="badge badge--nieuw">{% translate "Nieuw" %}</span>
+                {% endif %}
+            </p>
+            {% include "begeleiding/_reactie.html" %}
+        </article>
+    {% empty %}
+        <p class="kaart">{% translate "Nog geen reacties." %}</p>
+    {% endfor %}
+{% endblock inhoud %}
+{% block navigatie %}
+    {% include "kern/navigatie.html" with actief="pad" %}
+{% endblock navigatie %}

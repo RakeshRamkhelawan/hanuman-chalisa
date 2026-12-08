@@ -29,6 +29,8 @@ ONDERWERPEN = {
     "reflectie_gedeeld": _("Een student heeft een reflectie met je gedeeld"),
     "nieuwe_feedback": _("Nieuwe feedback van een student"),
     "gids_signalering": _("De gids is tijdelijk uitgeschakeld voor een student"),
+    "nieuwe_opdracht": _("Je hebt een opdracht van je leraar"),
+    "reactie_leraar": _("Je leraar heeft gereageerd op je reflectie"),
 }
 # FR-MAIL-03: alleen deze velden mogen in een mail, nooit de tekst van een reflectie, gesprek of
 # feedback. Een nieuw veld hier is een bewuste keuze, met een test.

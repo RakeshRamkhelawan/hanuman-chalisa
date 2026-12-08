@@ -161,7 +161,7 @@ Alle vier de inhoudstabellen hebben ook `bron_hash`: de inhoud zoals de laatste 
 
 **gids.Gesprek**: gebruiker (CASCADE), vers; uniek per gebruiker + vers. **gids.Bericht**: gesprek (CASCADE), rol (student/gids), tekst, tokens_in, tokens_uit, model, geweigerd (leeg of categorie), bronnen (titel en auteur/traditie van de meegestuurde kennisblokken, voor de bronregel; FR-KEN-05). **gids.Dagteller**: gebruiker (CASCADE, leeg = totaal), datum, aantal; uniek per gebruiker + datum. **gids.Schorsing**: gebruiker (CASCADE), tot, aantal_geweigerd, categorieën (alleen soorten, geen tekst).
 
-**begeleiding.Opdracht**: student (CASCADE), vers of station, toelichting, streefdatum, afgerond_op, gelezen_op. **begeleiding.Reactie**: reflectie (CASCADE) of opdracht (CASCADE), tekst, gelezen_op. **begeleiding.Notitie**: student (CASCADE), schrijver (→ Gebruiker, SET_NULL), tekst.
+**begeleiding.Opdracht**: id (UUID), student (CASCADE), schrijver (→ Gebruiker, SET_NULL), vers en/of station (beide mogen leeg), toelichting, streefdatum, afgerond_op, gelezen_op. **begeleiding.Reactie**: reflectie (CASCADE), schrijver (→ Gebruiker, SET_NULL), tekst, gelezen_op; een reactie op een opdracht is er niet (geen eis vraagt erom, #49). **begeleiding.Notitie**: student (CASCADE), schrijver (→ Gebruiker, SET_NULL), tekst.
 
 **kennis.Document**: `pad` (uniek, relatief aan `kennis/`), titel, bron, auteur_traditie, soort, licentie (keuze uit FR-KEN-08), status (concept/goedgekeurd/ingetrokken), goedgekeurd_door, goedgekeurd_op, inhoud_hash, geimporteerd_op. **kennis.Blok**: document (CASCADE), volgnummer, tekst, tokens, `embedding` vector(1024) met HNSW-index (cosine). **kennis.Koppeling**: blok (CASCADE), soort (vers/persoon/episode/thema), waarde; index op (soort, waarde).
 
@@ -194,7 +194,8 @@ Indexen op alle verwijzingen en op (gebruiker, vers) waar opgevraagd. Database-b
 | `/oefenen/station/<n>/` | Oefenen | student | deel: vraag/uitleg |
 | `/woordenlijst/`, `/woordenlijst/kaarten/` | Woordenlijst, leerkaarten | student | deel: kaart |
 | `/reciteren/` | Reciteren + logboek | student | deel: logboek |
-| `/berichten/` | Opdrachten en reacties | student | — |
+| `/berichten/` | Opdrachten en reacties; openen markeert ze als gelezen | student | — |
+| `/berichten/<id>/afgerond/` | Opdracht afgerond of toch nog niet | student, POST | — |
 | `/feedback/` | Feedback geven | student, POST | deel |
 | `/account/…` | Gegevens, wachtwoord, e-mail, tweestapsverificatie, gids-toestemming, downloaden, verwijderen | eigenaar; wijzigingen met wachtwoord | — |
 | `/leraar/` | Overzicht (leraar: eigen studenten; beheerder: alle) | leraar | — |

@@ -14,6 +14,7 @@ from django.views.decorators.http import require_POST
 from django_otp import user_has_device
 
 from accounts.models import Gebruiker
+from begeleiding.models import ongelezen
 from inhoud.models import SOORTEN, Laag, Oefenvraag, Vers, Woord
 from kern.rechten import ingelogd
 from leerpad.models import VersAfgerond, Voortgang
@@ -76,6 +77,9 @@ def pad(request: HttpRequest) -> HttpResponse:
         "van_de_dag": vers_van_de_dag(),
         # FR-ACC-09: zolang tweestapsverificatie uit staat, bij elke inlog een herinnering.
         "herinnering": leraar and not user_has_device(gebruiker, confirmed=True),
+        # FR-OPD-01/04: open opdrachten van de leraar en de teller voor Berichten.
+        "opdrachten": gebruiker.opdrachten.filter(afgerond_op=None).select_related("vers"),
+        "ongelezen": ongelezen(gebruiker),
     }
     return render(request, "leerpad/pad.html", context)
 

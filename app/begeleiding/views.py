@@ -16,16 +16,25 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.models import Gebruiker
-from begeleiding.forms import BegeleiderFormulier, FeedbackStatusFormulier, NotitieFormulier
+from begeleiding.forms import (
+    BegeleiderFormulier,
+    FeedbackStatusFormulier,
+    NotitieFormulier,
+    OpdrachtFormulier,
+    ReactieFormulier,
+)
+from begeleiding.models import Opdracht, Reactie
 from feedback.models import Feedback
 from inhoud.models import SOORTEN, Laag, Vers
 from kennis.models import Document
 from kern.beveiliging import Soort, log
 from kern.models import Beveiligingslog
-from kern.rechten import eigen_of_404, leraar
+from kern.rechten import eigen_of_404, ingelogd, leraar
 from leerpad.models import Voortgang
 from leerpad.views import STATIONS
+from meldingen.mail import zet_klaar
 from oefenen.models import scores
+from reflecties.models import Reflectie
 
 STIL_NA = timedelta(days=14)  # FR-LER-01
 ACTIEF = timedelta(days=7)
@@ -103,12 +112,25 @@ def _detail(
     student: Gebruiker,
     notitie: NotitieFormulier | None = None,
     status: int = 200,
+    opdracht: OpdrachtFormulier | None = None,
+    reactie: ReactieFormulier | None = None,
 ) -> HttpResponse:
+    # SEC-TOE-03: alleen wat de student zelf deelde.
+    gedeeld = student.reflecties.filter(gedeeld=True).select_related("vers")
     context = {
         "student": student,
         "stations": _pad(student),
-        # SEC-TOE-03: alleen wat de student zelf deelde.
-        "reflecties": student.reflecties.filter(gedeeld=True).select_related("vers"),
+        "reflecties": [
+            (
+                reflectie,
+                reactie
+                if reactie and reactie.instance.reflectie_id == reflectie.pk
+                else ReactieFormulier(auto_id=f"r{reflectie.pk}_%s"),
+            )
+            for reflectie in gedeeld.prefetch_related("reacties__schrijver")
+        ],
+        "opdrachten": student.opdrachten.select_related("vers", "schrijver"),
+        "opdracht": opdracht or OpdrachtFormulier(),
         "notities": student.notities.select_related("schrijver"),
         # FR-GDS-14: alleen datum, aantal en soorten, nooit de vraag.
         "signaleringen": Beveiligingslog.objects.filter(
@@ -227,3 +249,66 @@ def kennis(request: HttpRequest) -> HttpResponse:
     return render(
         request, "begeleiding/kennis.html", {"documenten": documenten, "laatste": laatste}
     )
+
+
+@leraar
+@require_POST
+def opdracht(request: HttpRequest, kenmerk: UUID) -> HttpResponse:
+    """FR-OPD-01: de student krijgt een mail zonder de inhoud, met een link (FR-MAIL-03)."""
+    gekozen = _student(request, kenmerk)
+    formulier = OpdrachtFormulier(request.POST)
+    if not formulier.is_valid():
+        return _detail(request, gekozen, opdracht=formulier, status=400)
+    formulier.instance.student = gekozen
+    formulier.instance.schrijver = request.user
+    formulier.save()
+    link = request.build_absolute_uri(reverse("berichten"))
+    zet_klaar(gekozen.email, "nieuwe_opdracht", naam=gekozen.naam, link=link)
+    return redirect(reverse("leraar_student", args=[kenmerk]) + "#opdrachten")
+
+
+@leraar
+@require_POST
+def reactie(request: HttpRequest, pk: UUID) -> HttpResponse:
+    """FR-OPD-03: alleen op een gedeelde reflectie van een eigen student (beheerder: iedereen)."""
+    gebruiker: Gebruiker = request.user  # type: ignore[assignment]  # leraar
+    gedeeld = Reflectie.objects.filter(gedeeld=True, gebruiker__rol=Gebruiker.Rol.STUDENT)
+    if gebruiker.is_beheerder:
+        reflectie = get_object_or_404(gedeeld, pk=pk)
+    else:
+        reflectie = eigen_of_404(gedeeld, gebruiker, veld="gebruiker__begeleider", pk=pk)
+    student = reflectie.gebruiker
+    formulier = ReactieFormulier(
+        request.POST, instance=Reactie(reflectie=reflectie), auto_id=f"r{pk}_%s"
+    )
+    if not formulier.is_valid():
+        return _detail(request, student, reactie=formulier, status=400)
+    formulier.instance.schrijver = gebruiker
+    formulier.save()
+    link = request.build_absolute_uri(reverse("berichten"))
+    zet_klaar(student.email, "reactie_leraar", naam=student.naam, link=link)
+    return redirect(reverse("leraar_student", args=[student.kenmerk]) + f"#reflectie-{pk}")
+
+
+@ingelogd
+def berichten(request: HttpRequest) -> HttpResponse:
+    """FR-OPD-04: opdrachten en reacties; wat nieuw is, staat gemarkeerd en is daarna gelezen."""
+    gebruiker: Gebruiker = request.user  # type: ignore[assignment]  # ingelogd
+    opdrachten = list(gebruiker.opdrachten.select_related("vers", "schrijver"))
+    reacties = Reactie.objects.filter(reflectie__gebruiker=gebruiker)
+    lijst = list(reacties.select_related("reflectie__vers", "schrijver").order_by("-aangemaakt"))
+    nu = timezone.now()
+    gebruiker.opdrachten.filter(gelezen_op=None).update(gelezen_op=nu)
+    reacties.filter(gelezen_op=None).update(gelezen_op=nu)
+    context = {"opdrachten": opdrachten, "reacties": lijst}
+    return render(request, "begeleiding/berichten.html", context)
+
+
+@ingelogd
+@require_POST
+def afgerond(request: HttpRequest, pk: UUID) -> HttpResponse:
+    """FR-OPD-02: afgerond, of toch nog niet; de leraar ziet de status bij de student."""
+    gekozen = eigen_of_404(Opdracht.objects.all(), request.user, veld="student", pk=pk)
+    gekozen.afgerond_op = None if gekozen.afgerond_op else timezone.now()
+    gekozen.save(update_fields=["afgerond_op", "gewijzigd"])
+    return redirect(reverse("berichten") + f"#opdracht-{pk}")

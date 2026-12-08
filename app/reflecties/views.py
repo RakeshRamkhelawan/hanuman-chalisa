@@ -47,7 +47,8 @@ def overzicht(request: HttpRequest) -> HttpResponse:
     gelukt = next(
         (g for g in ("gewijzigd", "verwijderd", "gedeeld", "prive") if g in request.GET), None
     )
-    context = {"reflecties": gebruiker.reflecties.select_related("vers"), "gelukt": gelukt}
+    lijst = gebruiker.reflecties.select_related("vers").prefetch_related("reacties__schrijver")
+    context = {"reflecties": lijst, "gelukt": gelukt}
     return render(request, "reflecties/overzicht.html", context)
 
 

@@ -1,0 +1,15 @@
+{% load i18n %}
+{# Reactie van de leraar op een reflectie (FR-OPD-03), in het tipvlak (E8: info-kleur). #}
+<div class="tipvlak reactie">
+    <div>
+        <p class="hulptekst">
+            {% if reactie.schrijver %}
+                {{ reactie.schrijver.naam }}
+            {% else %}
+                {% translate "Een vorige leraar" %}
+            {% endif %}
+            · <time datetime="{{ reactie.aangemaakt|date:'c' }}">{{ reactie.aangemaakt|date:"j F Y" }}</time>
+        </p>
+        {{ reactie.tekst|linebreaks }}
+    </div>
+</div>
