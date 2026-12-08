@@ -7,9 +7,10 @@ from django.contrib.sessions.models import Session
 from django.core.cache import cache
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import connection
 from django.utils import timezone
 
-from accounts.models import Gebruiker
+from accounts.models import BekendApparaat, Gebruiker
 from accounts.tests.conftest import Klok
 from meldingen.models import Uitgaand
 
@@ -161,6 +162,37 @@ def test_intern_docker_adres_telt_niet_per_ip(client, klok):
     for n in range(10):
         _fouten(client, klok, 1, email=f"poging{n}@voorbeeld.test", ip="172.18.0.1")
     assert inloggen(client, ip="172.18.0.1").status_code == 302
+
+
+@pytest.mark.eis("SEC-AUT-11")
+def test_bekend_apparaat_van_de_leraar_omzeilt_de_blokkade_per_account(client, klok):
+    """Wie het adres van de leraar kent, sluit haar met foute pogingen niet buiten (#55, M6)."""
+    leraar = maak("loes@voorbeeld.test", rol="leraar")
+    kenmerk = secrets.token_urlsafe(16)
+    BekendApparaat.nieuw(leraar, kenmerk)
+    _fouten(client, klok, 5, email="loes@voorbeeld.test")
+    assert inloggen(client, email="loes@voorbeeld.test").status_code == 429
+    client.cookies["apparaat"] = secrets.token_urlsafe(16)  # onbekend kenmerk helpt niet
+    assert inloggen(client, email="loes@voorbeeld.test").status_code == 429
+    client.cookies["apparaat"] = kenmerk
+    assert inloggen(client, email="loes@voorbeeld.test").status_code == 302
+
+
+@pytest.mark.eis("SEC-AUT-03")
+def test_geen_mailadres_in_de_cachetabel(client, klok):
+    """De cachetabel gaat mee in back-ups; daarom alleen een hash van het adres (#55, M2)."""
+    _fouten(client, klok, 1, email="geheim@voorbeeld.test")
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT cache_key FROM cache")
+        sleutels = [rij[0] for rij in cursor.fetchall()]
+    assert sleutels and not any("geheim" in sleutel for sleutel in sleutels)
+
+
+def test_te_lang_wachtwoord_geeft_een_melding_en_geen_hashwerk(client):
+    """Argon2 over een wachtwoord van megabytes kost veel rekentijd (#55, L7)."""
+    maak()
+    antwoord = inloggen(client, wachtwoord="x" * 200)
+    assert antwoord.status_code == 200 and "_auth_user_id" not in client.session
 
 
 @pytest.mark.eis("SEC-SES-03")

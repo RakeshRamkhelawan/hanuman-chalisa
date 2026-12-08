@@ -25,7 +25,7 @@ from django_otp import user_has_device
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from qrcode.image.svg import SvgPathImage
 
-from accounts import afremmen
+from accounts import afremmen, apparaat
 from accounts.forms import (
     AanmeldFormulier,
     AdresFormulier,
@@ -37,7 +37,7 @@ from accounts.forms import (
     WachtwoordFormulier,
     WachtwoordWijzigenFormulier,
 )
-from accounts.models import Gebruiker, Herstelcode, Token
+from accounts.models import BekendApparaat, Gebruiker, Herstelcode, Token
 from kern.beveiliging import Soort, log
 from kern.logboek import klant_ip
 from kern.rechten import ingelogd, openbaar
@@ -111,7 +111,9 @@ def _stuur_bevestiging(request: HttpRequest, gebruiker: Gebruiker) -> None:
     gebruiker.tokens.filter(soort=Token.Soort.BEVESTIGEN, gebruikt_op__isnull=True).delete()
     ruw = Token.maak(gebruiker, Token.Soort.BEVESTIGEN, timedelta(hours=24))
     link = request.build_absolute_uri(reverse("bevestig", args=[ruw]))
-    zet_klaar(gebruiker.email, "bevestigen", naam=gebruiker.naam, link=link)
+    # Geen naam: het adres is nog niet bevestigd, en anders zet een vreemde zijn eigen tekst in
+    # een mail van ons aan een willekeurig adres (review #55).
+    zet_klaar(gebruiker.email, "bevestigen", link=link)
 
 
 @openbaar
@@ -168,7 +170,8 @@ def inloggen(request: HttpRequest) -> HttpResponse:
     status, onbevestigd = 200, False
     if request.method == "POST" and formulier.is_valid():
         email, ip = formulier.cleaned_data["email"], klant_ip(request)
-        if wacht := afremmen.wachttijd(email, ip):
+        bekend = BekendApparaat.bekend(email, request.COOKIES.get(apparaat.COOKIE))
+        if wacht := afremmen.wachttijd(email, ip, bekend):
             formulier.add_error(
                 None, _("Te veel pogingen. Probeer het over %(n)s seconden opnieuw.") % {"n": wacht}
             )
@@ -388,6 +391,8 @@ def _wijzig_wachtwoord(request: HttpRequest, gebruiker: Gebruiker, nieuw: str) -
     # deze sessie krijgt de nieuwe hash en blijft ingelogd.
     gebruiker.set_password(nieuw)
     gebruiker.save(update_fields=["password", "gewijzigd"])
+    # Een openstaande herstellink vervalt: die kan van vóór de wijziging zijn (review #55).
+    gebruiker.tokens.filter(soort=Token.Soort.HERSTELLEN, gebruikt_op__isnull=True).delete()
     update_session_auth_hash(request, gebruiker)
     log(Soort.WACHTWOORD_GEWIJZIGD, gebruiker, via="mijn_account")
     link = request.build_absolute_uri(reverse("wachtwoord_vergeten"))
@@ -426,6 +431,9 @@ def email_bevestig(request: HttpRequest, token: str) -> HttpResponse:
                 gebruiker = gevonden.gebruiker
                 gebruiker.email, gebruiker.email_bevestigd = gevonden.nieuw_email, nu
                 gebruiker.save(update_fields=["email", "email_bevestigd", "gewijzigd"])
+                # Een herstellink naar het oude adres werkt niet meer (review #55).
+                herstel = Token.Soort.HERSTELLEN
+                gebruiker.tokens.filter(soort=herstel, gebruikt_op__isnull=True).delete()
             # Openbare pagina: de link kan op een ander apparaat geopend zijn, dus het account mee.
             log(Soort.EMAIL_GEWIJZIGD, gebruiker)
             toestand = "gewijzigd"

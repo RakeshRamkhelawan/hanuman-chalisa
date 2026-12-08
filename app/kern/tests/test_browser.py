@@ -53,8 +53,23 @@ def test_geen_meldingen_van_de_csp(page, live_server):
 
 
 @pytest.mark.eis("SEC-HDR-02", "SEC-TOE-04")
+def beheerder_met_tweestap() -> TOTPDevice:
+    """Zonder tweestap ziet ook de beheerder geen leraarsschermen en geen beheer (#55, H2)."""
+    gebruiker = maak("loes@voorbeeld.test", rol="beheerder")
+    return TOTPDevice.objects.create(user=gebruiker, name="telefoon", confirmed=True)
+
+
+def log_in_met_code(page, apparaat: TOTPDevice) -> None:
+    page.fill("#id_email", "loes@voorbeeld.test")
+    page.fill("#id_wachtwoord", WACHTWOORD)
+    page.click("button[type=submit]")
+    page.wait_for_selector("#id_code")
+    page.fill("#id_code", code(apparaat))
+    page.click("button[type=submit]")
+
+
 def test_beheerscherm_zonder_meldingen_van_de_csp(page, live_server, beheer_pad):
-    maak("loes@voorbeeld.test", rol="beheerder")
+    apparaat = beheerder_met_tweestap()
     vers = Vers.objects.create(
         code="1", volgorde=3, station=1, devanagari="श्री", transliteratie="śrī", vertaling="eer"
     )
@@ -62,9 +77,8 @@ def test_beheerscherm_zonder_meldingen_van_de_csp(page, live_server, beheer_pad)
     meldingen: list[str] = []
     page.on("console", lambda m: meldingen.append(m.text) if m.type == "error" else None)
     page.goto(f"{live_server.url}/inloggen/?next={beheer_pad}")
-    page.fill("#id_email", "loes@voorbeeld.test")
-    page.fill("#id_wachtwoord", WACHTWOORD)
-    page.click("button[type=submit]")
+    log_in_met_code(page, apparaat)
+    page.wait_for_selector("#id_wachtwoord")
     page.fill("#id_wachtwoord", WACHTWOORD)  # de bevestigingspagina
     page.click("button[type=submit]")
     page.wait_for_url(f"{live_server.url}{beheer_pad}")
@@ -515,7 +529,7 @@ def test_leraarsschermen_zonder_csp_meldingen_en_ernstige_fouten(page, live_serv
         )
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), adres
 
-    maak("loes@voorbeeld.test", rol="beheerder")
+    apparaat = beheerder_met_tweestap()
     student = maak()
     vers = maak_vers("D1", 1, 1)
     Voortgang.objects.create(gebruiker=student, vers=vers, soort="klank")
@@ -535,10 +549,8 @@ def test_leraarsschermen_zonder_csp_meldingen_en_ernstige_fouten(page, live_serv
     )
     detail = f"/leraar/student/{Gebruiker.objects.get(pk=student.pk).kenmerk}/"
     page.goto(f"{live_server.url}/inloggen/", wait_until="networkidle")
-    page.fill("#id_email", "loes@voorbeeld.test")
-    page.fill("#id_wachtwoord", WACHTWOORD)
-    page.click("button[type=submit]")
-    page.wait_for_url("**/pad/")
+    log_in_met_code(page, apparaat)
+    page.wait_for_url(f"{live_server.url}/pad/")
     for breedte in (320, 1280):
         page.set_viewport_size({"width": breedte, "height": 800})
         bekijk("/leraar/")

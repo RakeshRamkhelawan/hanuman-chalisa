@@ -37,7 +37,7 @@ def oefenen(request: HttpRequest, nummer: int) -> HttpResponse:
         if open_ is None or vraag is None or request.POST.get("vraag") != str(vraag.pk):
             return redirect("oefenen", nummer=nummer)
         gekozen = request.POST.get("gekozen", "")
-        if gekozen.isdigit() and int(gekozen) < len(vraag.opties):
+        if gekozen.isascii() and gekozen.isdigit() and int(gekozen) < len(vraag.opties):
             _, nieuw = Resultaat.objects.get_or_create(
                 poging=open_,
                 oefenvraag=vraag,
@@ -85,7 +85,7 @@ def kaarten(request: HttpRequest) -> HttpResponse:
     gebruiker: Gebruiker = request.user  # type: ignore[assignment]  # ingelogd
     if request.method == "POST":
         woord_id, status = request.POST.get("woord", ""), request.POST.get("status")
-        if not woord_id.isdigit() or status not in Leerkaart.Status.values:
+        if not (woord_id.isascii() and woord_id.isdigit()) or status not in Leerkaart.Status.values:
             return HttpResponseBadRequest()
         woord = get_object_or_404(Woord, pk=woord_id)
         Leerkaart.objects.update_or_create(

@@ -99,7 +99,7 @@ De database heeft 12 tabellen. De leerinhoud (verzen, lagen, vragen) staat apart
 | reciteerlog | student, datum, aantal keer, eventueel notitie |
 | opdracht | student, vers of station, toelichting, streefdatum, afgerond |
 | feedback | reflectie of opdracht, tekst van de leraar, gelezen door student, datum |
-| leraarsnotitie | student, tekst, datum (nooit zichtbaar voor de student) |
+| leraarsnotitie | student, tekst, datum (nooit zichtbaar in de app voor de student; wel in Mijn gegevens en de download, inzagerecht AVG) |
 | gidsgesprek | student, vers, vraag, antwoord, gebruikte tokens, datum (privé bij de student, zoals reflecties) |
 
 Wachtwoorden worden nooit leesbaar opgeslagen, alleen als hash door het framework. Bij verwijderen van een account verdwijnen alle gekoppelde rijen mee.
@@ -113,7 +113,7 @@ De server controleert bij elke vraag om gegevens wie er vraagt; het scherm verbe
 | Een student ziet alleen eigen voortgang, reflecties, resultaten en berichten | Student A vraagt via een aangepast adres de reflectie van student B op → geweigerd |
 | Een student kan niets van een ander wijzigen | Student A stuurt een wijziging voor de voortgang van B → geweigerd, niets veranderd |
 | De leraar ziet een reflectie alleen als die gedeeld is | Niet-gedeelde reflectie opvragen als leraar → niet zichtbaar |
-| Leraarsnotities zijn nooit zichtbaar voor studenten | Student vraagt eigen profiel op → geen leraarsnotitie in het antwoord |
+| Leraarsnotities zijn nooit zichtbaar in de app voor studenten; wel in Mijn gegevens (inzagerecht) | Student opent Mijn pad, Berichten of Reflecties → geen leraarsnotitie; de download bevat alleen notities over die student |
 | Leraarsschermen alleen voor de leraarsrol | Student opent een leraarsadres → geweigerd |
 | Niemand kan zichzelf leraar maken | Aanmelden of profiel wijzigen met rol = leraar → genegeerd |
 | Zonder inlog alleen de openbare schermen | Niet ingelogd een studentscherm openen → doorgestuurd naar inloggen |

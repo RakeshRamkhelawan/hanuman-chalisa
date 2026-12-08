@@ -140,6 +140,16 @@ class BekendApparaat(Tijdstempels):
         _, gemaakt = cls.objects.get_or_create(gebruiker=gebruiker, kenmerk_hash=_hash(kenmerk))
         return gemaakt
 
+    @classmethod
+    def bekend(cls, email: str, kenmerk: str | None) -> bool:
+        """Logde de gebruiker met dit adres eerder in vanuit deze browser?"""
+        return (
+            bool(kenmerk)
+            and cls.objects.filter(
+                gebruiker__email=email, kenmerk_hash=_hash(kenmerk or "")
+            ).exists()
+        )
+
 
 class Token(Tijdstempels):
     """Link voor bevestigen, herstellen of e-mail wijzigen; alleen de hash (SEC-AUT-06)."""

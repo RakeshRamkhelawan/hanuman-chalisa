@@ -51,7 +51,7 @@ def reciteren(request: HttpRequest) -> HttpResponse:
     logregels = gebruiker.logregels.all()
     formulier = LogregelFormulier(initial={"datum": timezone.localdate()})
     if request.method == "POST" and "verwijder" in request.POST:
-        if not request.POST["verwijder"].isdigit():
+        if not (request.POST["verwijder"].isascii() and request.POST["verwijder"].isdigit()):
             raise Http404
         eigen_of_404(Logregel.objects.all(), gebruiker, pk=request.POST["verwijder"]).delete()
         return redirect("/reciteren/?verwijderd#logboek")

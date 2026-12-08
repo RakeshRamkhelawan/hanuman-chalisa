@@ -1,4 +1,4 @@
-{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% blocktranslate %}Welkom, {{ naam }}. Bevestig je e-mailadres met deze link; hij werkt 24 uur:{% endblocktranslate %}
+{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% blocktranslate %}Welkom. Bevestig je e-mailadres met deze link; hij werkt 24 uur:{% endblocktranslate %}
 
 {{ link }}
 

@@ -57,7 +57,8 @@ def leraar(view: View) -> View:
             if gebruiker.is_authenticated:  # anoniem niet: dat zijn vooral robots
                 log(Soort.TOEGANG_GEWEIGERD)
             raise Http404
-        if gebruiker.rol == Gebruiker.Rol.LERAAR and not user_has_device(gebruiker, confirmed=True):
+        # Ook de beheerder: die mag het meest (review #55, H2).
+        if not user_has_device(gebruiker, confirmed=True):
             return render(request, "kern/tweestap_nodig.html", status=403)
         return view(request, *args, **kwargs)
 

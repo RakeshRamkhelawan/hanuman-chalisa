@@ -4137,4 +4137,46 @@ def afgerond(request: HttpRequest, pk: UUID) -> HttpResponse:
 
 ## Besluiten per bevinding
 
-_In te vullen na de review (P05 stap 5): opgelost in commit …, of geaccepteerd omdat …_
+Review op 8 december 2026 door een tweede AI-model (P05); beoordeeld door Claude. "Opgelost" betekent: in pull request #156, met een test.
+
+### Opgelost
+
+| Bevinding | Besluit |
+| --- | --- |
+| H2: de beheerder kon zonder tweestap bij studentgegevens en het beheerscherm | Opgelost. `kern.rechten.leraar` vraagt tweestap ook van de beheerder; `BeheerSite.has_permission` ook. Test: `test_beheerder_zonder_tweestap_ziet_geen_studentgegevens_en_geen_beheer` |
+| H1 (deel): naam van de student in de bevestigingsmail | Opgelost: de mail noemt geen naam. Test in `test_aanmelden_maakt_een_onbevestigd_account_en_een_bevestigingsmail` |
+| M2.3: e-mailadres in de cachetabel (en zo in back-ups) | Opgelost: cachesleutels gebruiken een sha256-hash van het adres; `ruim_tokens_op` haalt elke nacht verlopen cacheregels weg. Tests: `test_geen_mailadres_in_de_cachetabel`, `test_gebruikte_en_verlopen_links_en_sessies_verdwijnen_geldige_blijven` |
+| M2.2: mails aan de leraar met de naam van een student | Tekst en HTML worden al gewist na verzenden of opgeven; het verwerkingsregister zegt nu precies wat 30 dagen blijft |
+| M1: blauwdruk zei "notities nooit zichtbaar", de app toont ze in Mijn gegevens | Tekst aangepast aan het besluit van de eigenaar in #148 (inzagerecht AVG): niet in de app, wel in Mijn gegevens en de download |
+| M5: gelijktijdige gidsvragen omzeilen de daglimiet en houden alle workers bezet | Opgelost: één vraag tegelijk per student (advisory lock in PostgreSQL), Gunicorn met 2 workers × 8 threads. Test: `test_een_vraag_tegelijk_per_student` |
+| M6: wie het adres van de leraar kent, blokkeert haar met foute pogingen | Opgelost: vanaf een bekend apparaat geldt de blokkade per account niet (die per IP-adres wel). Test: `test_bekend_apparaat_van_de_leraar_omzeilt_de_blokkade_per_account` |
+| L1: `isdigit()` accepteert "²", dan een 500 | Opgelost met `isascii() and isdigit()` in reciteren en oefenen. Test in `test_logboek_van_a_is_niet_zichtbaar_of_te_verwijderen_voor_b` |
+| L4: herstellinks blijven geldig na een wachtwoord- of adreswijziging | Opgelost: openstaande herstellinks vervallen. Test: `test_wachtwoord_of_adres_wijzigen_laat_herstellinks_vervallen`. De korte race (link gebruikt tijdens de wijziging) is geaccepteerd |
+| L7: geen maximumlengte op wachtwoordvelden | Opgelost: `max_length=128`. Test: `test_te_lang_wachtwoord_geeft_een_melding_en_geen_hashwerk` |
+
+### Naar een issue vóór livegang
+
+| Bevinding | Besluit |
+| --- | --- |
+| M3: tweestap aanzetten vraagt geen wachtwoord | #152 (bij V7.5.1), met code bij uitzetten en een mail bij elke wijziging |
+| L3: apparaatcookie zonder `__Host-` | Stond al in #152 (V3.3.1) |
+| H1 (rest): IPv6-adressen, `X-Forwarded-For` vanaf het gedeelde netwerk, plafond op uitgaande mail | #153 (bij V15.3.4) |
+| L6: alle geheimen in elke container | #153 |
+
+### Niet terecht of geaccepteerd
+
+| Bevinding | Besluit |
+| --- | --- |
+| M4: het beheerscherm toont gevoelige inhoud | Niet terecht: alleen gedeelde reflecties, alleen-lezen; gidsgesprekken staan er niet in |
+| M2.1: LogEntry van Django-admin bewaart e-mailadressen | Niet terecht: `Gebruiker` staat niet in het beheerscherm |
+| M2.4: bewaartermijn van het beveiligingslog | Stond al in het verwerkingsregister (90 dagen) |
+| M2.5: verwerkersovereenkomst met Mistral | Actie voor de eigenaar (#52, blauwdruk); geen code |
+| L2: het beheerpad is te raden | Niet terecht: `BEHEER_PAD` is willekeurig en staat alleen op de server |
+| L5: Host-header | Niet terecht: `ALLOWED_HOSTS` is strikt |
+| L8: naam van de begeleider | Niet terecht: het template toont `begeleider.naam`, geen e-mailadres |
+| L9: htmx bewaart pagina's in de geschiedenis | Niet terecht: `historyCacheSize` staat op 0 op de pagina met push-url |
+| L10: het beveiligingslog groeit | Niet terecht: na 90 dagen opgeruimd |
+| L11: Caddy logt IP-adressen | Niet terecht: de site heeft geen `log`-blok |
+| L12: injectie in mailonderwerp of HTML | Niet terecht: vaste onderwerpen, autoescape in HTML-mails |
+| "Ook nakijken": mass assignment, toewijzing begeleider, het filter `safe` | Niet terecht: `ReflectieFormulier` heeft alleen `tekst`; `BegeleiderFormulier` filtert op leraar en beheerder; geen `safe`-filter in de templates |
+| De opmerking over ADR-029 en `HANDOVER_CONTEXT.md` | Hoort niet bij dit project; genegeerd |

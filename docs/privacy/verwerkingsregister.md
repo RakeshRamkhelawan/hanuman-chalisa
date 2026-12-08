@@ -64,7 +64,7 @@ Register van verwerkingsactiviteiten (AVG artikel 30), volgens P14 A. Verplicht,
 | Doel | Bevestigen, wachtwoord herstellen, meldingen (nieuwe opdracht, reactie, gedeelde reflectie, feedback, waarschuwing bij inactiviteit) |
 | Gegevens | E-mailadres, naam, een link. Nooit de tekst van een reflectie, gesprek of feedback (FR-MAIL-03) |
 | Ontvangers | Verwerker: Brevo (verzenden) |
-| Bewaartermijn | In de wachtrij: tekst en HTML gewist na verzenden, de regel na 30 dagen. Bij Brevo volgens de verwerkersovereenkomst |
+| Bewaartermijn | In de wachtrij: tekst en HTML (bij een melding aan de leraar met de naam van de student) gewist na verzenden of opgeven. Daarna blijven alleen adres, soort mail en vast onderwerp, 30 dagen. De bevestigingsmail noemt geen naam (#55). Bij Brevo volgens de verwerkersovereenkomst |
 
 ### 6. Feedback
 
@@ -80,9 +80,9 @@ Register van verwerkingsactiviteiten (AVG artikel 30), volgens P14 A. Verplicht,
 | Onderdeel | Wat |
 | --- | --- |
 | Doel | Misbruik tegengaan en storingen snel zien |
-| Gegevens | Beveiligingslog (gebeurtenis, intern gebruikerskenmerk, ingekort IP-adres). Logboek van de app (verzoeknummer, routepatroon, intern kenmerk, ingekort IP-adres; geen e-mailadressen, links of fouttekst). Tellers tegen misbruik (snelheidslimiet, afremmen bij foute pogingen): volledig IP-adres of e-mailadres, alleen zolang de teller loopt |
+| Gegevens | Beveiligingslog (gebeurtenis, intern gebruikerskenmerk, ingekort IP-adres). Logboek van de app (verzoeknummer, routepatroon, intern kenmerk, ingekort IP-adres; geen e-mailadressen, links of fouttekst). Tellers tegen misbruik (snelheidslimiet, afremmen bij foute pogingen): volledig IP-adres of een hash van het e-mailadres (het adres zelf niet, #55), alleen zolang de teller loopt |
 | Ontvangers | De beheerder. Better Stack krijgt alleen of de site en de taken werken, geen persoonsgegevens |
-| Bewaartermijn | Beveiligingslog 90 dagen; logboek 90 dagen; snelheidsteller enkele minuten (ADR 0037). Afremmen: na de blokkade (hooguit een uur) telt de regel niet meer, maar hij blijft in de cachetabel tot die wordt opgeschoond (open punt uit #54). Bij het verwijderen van een account blijven de regels in het beveiligingslog, zonder koppeling aan de persoon |
+| Bewaartermijn | Beveiligingslog 90 dagen; logboek 90 dagen; snelheidsteller enkele minuten (ADR 0037). Afremmen: na de blokkade (hooguit een uur) telt de regel niet meer; verlopen regels verdwijnen elke nacht uit de cachetabel (`ruim_tokens_op`, #55). Bij het verwijderen van een account blijven de regels in het beveiligingslog, zonder koppeling aan de persoon |
 
 ### 8. Back-ups
 

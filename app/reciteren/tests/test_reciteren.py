@@ -87,6 +87,7 @@ def test_logboek_van_a_is_niet_zichtbaar_of_te_verwijderen_voor_b(client_a, clie
     assert "Alleen voor A" not in html and "Nog niets in je logboek." in html
     assert client_b.post("/reciteren/", {"verwijder": van_a.pk}).status_code == 404
     assert client_b.post("/reciteren/", {"verwijder": "x"}).status_code == 404
+    assert client_b.post("/reciteren/", {"verwijder": "²"}).status_code == 404  # geen 500
     assert Logregel.objects.filter(pk=van_a.pk).exists()
     antwoord = client_a.post("/reciteren/", {"verwijder": van_a.pk})
     assert antwoord["Location"] == "/reciteren/?verwijderd#logboek"

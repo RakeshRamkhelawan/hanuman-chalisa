@@ -2,6 +2,7 @@
 
 import re
 import secrets
+from datetime import timedelta
 
 import pytest
 from django.test import Client
@@ -117,6 +118,20 @@ def test_nieuw_adres_pas_actief_na_bevestiging_en_oud_adres_krijgt_melding(clien
     client_a.post("/uitloggen/")
     assert inloggen(client_a, A).status_code == 200  # oude adres werkt niet meer
     assert inloggen(client_a, NIEUW_ADRES)["Location"] == "/pad/"
+
+
+@pytest.mark.eis("FR-ACC-07", "SEC-AUT-06")
+def test_wachtwoord_of_adres_wijzigen_laat_herstellinks_vervallen(client_a, student_a):
+    """Een herstellink in een oude of gelekte mailbox werkt daarna niet meer (#55, L4)."""
+    ruw = Token.maak(student_a, Token.Soort.HERSTELLEN, timedelta(hours=1))
+    nieuw = secrets.token_urlsafe(16)
+    wijzig_wachtwoord(client_a, WACHTWOORD, nieuw)
+    assert Token.geldig(ruw, "herstellen") is None
+
+    ruw = Token.maak(student_a, Token.Soort.HERSTELLEN, timedelta(hours=1))
+    wijzig_email(client_a, huidig=nieuw)
+    client_a.post(link(Uitgaand.objects.get(sjabloon="email_wijzigen")))
+    assert Token.geldig(ruw, "herstellen") is None
 
 
 @pytest.mark.eis("FR-ACC-07")
