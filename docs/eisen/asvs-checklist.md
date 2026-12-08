@@ -15,10 +15,10 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 
 | Status | Aantal |
 | --- | --- |
-| voldaan | 128 |
+| voldaan | 129 |
 | n.v.t. | 91 |
 | bewust afwijkend | 1 |
-| open | 33 |
+| open | 32 |
 | **Totaal** | **253** |
 
 ## V1 Codering en sanitisatie
@@ -100,7 +100,7 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 | V4.1.1 | Elk antwoord met inhoud heeft een kloppend Content-Type met charset | voldaan | Pagina's, de download, 400, 401, 429 en `/gezond` hebben `charset=utf-8` (`kern/views.py::gezond`, #54); statische bestanden via WhiteNoise met charset (gemeten op test: `text/css; charset="utf-8"`) |
 | V4.1.2 | Alleen browser-eindpunten sturen http door naar https | n.v.t. | Er zijn alleen browser-eindpunten en `/gezond`, dat de bewaking via https aanroept; http geeft 308 naar https (gemeten) |
 | V4.1.3 | Headers van een tussenlaag zijn niet door de gebruiker te vervalsen | voldaan | De app neemt de laatste waarde van `X-Forwarded-For`, die Caddy zet (`kern/logboek.py::klant_ip`): `app/kern/tests/test_snelheidslimiet.py::test_vervalst_eerste_adres_helpt_niet` |
-| V4.2.1 | Alle lagen bepalen het einde van een HTTP-bericht op dezelfde manier (geen request smuggling) | open | Caddy staat voor Gunicorn; niet getest. Nagaan in de ZAP-scan #54 (testverslag in de PR) en aan de hand van de versies van Caddy en Gunicorn |
+| V4.2.1 | Alle lagen bepalen het einde van een HTTP-bericht op dezelfde manier (geen request smuggling) | voldaan | Getest op test (8 december 2026) met ruwe verzoeken via TLS: dubbele `Content-Length` en `Transfer-Encoding` met een spatie geven 400 van Caddy, dubbele `Transfer-Encoding` 501; `Content-Length` samen met `chunked` komt als één verzoek bij de app aan (403 van de CSRF-controle). Caddy (Go) stuurt het verzoek opnieuw opgebouwd door naar Gunicorn 27.0.1 |
 | V4.3.1 | GraphQL beschermd tegen dure, diep geneste vragen | n.v.t. | Geen GraphQL |
 | V4.3.2 | GraphQL-introspectie uit in productie | n.v.t. | Geen GraphQL |
 | V4.4.1 | WebSockets alleen over TLS (WSS) | n.v.t. | Geen WebSockets (HTMX zonder ws-uitbreiding) |
