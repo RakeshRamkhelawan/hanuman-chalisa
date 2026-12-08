@@ -1,0 +1,73 @@
+{% extends "begeleiding/basis.html" %}
+{% load i18n %}
+{# Kennisbank (FR-KEN-07): wat de laatste import uit de map las. Alleen lezen; wijzigen gaat via de map (P18). #}
+{% block titel %}
+    {% translate "Kennisbank" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Kennisbank" %}
+{% endblock kop %}
+{% block ondertitel %}
+    <p class="kopbalk__ondertitel">
+        {% blocktranslate count aantal=documenten|length %}{{ aantal }} document{% plural %}{{ aantal }} documenten{% endblocktranslate %}
+        {% if laatste %}
+            · {% translate "laatste import" %} <time datetime="{{ laatste|date:'c' }}">{{ laatste|date:"j F Y, H:i" }}</time>
+        {% endif %}
+    </p>
+{% endblock ondertitel %}
+{% block leraar %}
+    <h2 id="kop-kennis">{% translate "Documenten" %}</h2>
+    {% if documenten %}
+        <div class="kaart tabel"
+             role="region"
+             aria-labelledby="kop-kennis"
+             tabindex="0">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">{% translate "Document" %}</th>
+                        <th scope="col">{% translate "Soort" %}</th>
+                        <th scope="col">{% translate "Status" %}</th>
+                        <th scope="col">{% translate "Licentie" %}</th>
+                        <th scope="col">{% translate "Blokken" %}</th>
+                        <th scope="col">{% translate "Geïmporteerd" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for document in documenten %}
+                        <tr>
+                            <th scope="row">
+                                {{ document.titel }}
+                                <br>
+                                <small>{{ document.pad }}</small>
+                            </th>
+                            <td>{{ document.soort }}</td>
+                            <td>
+                                {% if document.status == "goedgekeurd" %}
+                                    <span class="badge badge--actief">
+                                        {% include "kern/icoon.html" with naam="vinkje" %}
+                                    {{ document.get_status_display }}</span>
+                                {% elif document.status == "concept" %}
+                                    <span class="badge badge--nieuw">
+                                        {% include "kern/icoon.html" with naam="info" %}
+                                    {{ document.get_status_display }}</span>
+                                {% else %}
+                                    <span class="badge badge--stil">
+                                        {% include "kern/icoon.html" with naam="slot" %}
+                                    {{ document.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ document.get_licentie_display }}</td>
+                            <td>{{ document.blokken_aantal }}</td>
+                            <td>
+                                <time datetime="{{ document.geimporteerd_op|date:'c' }}">{{ document.geimporteerd_op|date:"j F Y" }}</time>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="kaart">{% translate "De kennisbank is nog leeg." %}</p>
+    {% endif %}
+{% endblock leraar %}
