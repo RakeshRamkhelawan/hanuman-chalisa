@@ -1,6 +1,6 @@
 # 0037. Snelheidsteller in een eigen tabel, met één databasevraag
 
-- **Status:** Voorgesteld (akkoord van Loes via de pull request van #54)
+- **Status:** Geaccepteerd (akkoord van Loes in PR #151, 8 december 2026)
 - **Datum:** 2026-12-08
 - **Besloten door:** Loes
 - **Vervangt:** in ADR 0029 de regel "De tellers staan in de databasecache van Django"
