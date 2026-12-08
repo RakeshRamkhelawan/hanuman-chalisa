@@ -1,0 +1,18 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{# Na het verwijderen (FR-PRV-02); de student is al uitgelogd. #}
+{% block titel %}
+    {% translate "Account verwijderd" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Account verwijderd" %}
+{% endblock kop %}
+{% block inhoud %}
+    <p class="melding melding--goed" role="status">{% translate "Je account en al je gegevens zijn verwijderd." %}</p>
+    <p>
+        {% translate "In de back-ups staat je account nog hooguit 30 dagen; daarna is het overal weg. Wordt in die tijd een back-up teruggezet, dan verwijderen we je account opnieuw." %}
+    </p>
+    <p>
+        <a href="/">{% translate "Naar de beginpagina" %}</a>
+    </p>
+{% endblock inhoud %}

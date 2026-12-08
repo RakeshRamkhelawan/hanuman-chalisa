@@ -1,0 +1,9 @@
+{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% blocktranslate %}Beste {{ naam }},{% endblocktranslate %}
+
+{% translate "Je hebt al een jaar niet ingelogd op hanumanchalisa.nl." %}
+
+{% blocktranslate %}Log je niet in vóór {{ tot }}, dan verwijderen we je account met al je gegevens. Wil je het houden, log dan in:{% endblocktranslate %}
+
+{{ link }}
+
+{% translate "Wil je je reflecties bewaren, download ze dan na het inloggen bij Mijn account." %}{% endblock %}

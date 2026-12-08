@@ -1,0 +1,16 @@
+{% extends "mail/basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Je account wordt over een maand verwijderd" %}
+{% endblock titel %}
+{% block inhoud %}
+    <p>{% blocktranslate %}Beste {{ naam }},{% endblocktranslate %}</p>
+    <p>{% translate "Je hebt al een jaar niet ingelogd op hanumanchalisa.nl." %}</p>
+    <p>
+        {% blocktranslate %}Log je niet in vóór {{ tot }}, dan verwijderen we je account met al je gegevens. Wil je het houden, log dan in.{% endblocktranslate %}
+    </p>
+    <p>
+        <a href="{{ link }}">{% translate "Inloggen" %}</a>
+    </p>
+    <p>{% translate "Wil je je reflecties bewaren, download ze dan na het inloggen bij Mijn account." %}</p>
+{% endblock inhoud %}

@@ -52,6 +52,21 @@
         <a class="knop knop--secundair" href="{% url 'tweestap' %}">{% translate "Tweestapsverificatie instellen" %}</a>
     </section>
     {% include "gids/_account.html" %}
+    <section class="kaart" aria-labelledby="gegevens-kop">
+        <h2 id="gegevens-kop">{% translate "Je gegevens" %}</h2>
+        <p>{% translate "Bekijk alles wat hanumanchalisa.nl van je bewaart, of download het als bestand." %}</p>
+        <p>
+            <a href="{% url 'gegevens' %}">{% translate "Mijn gegevens bekijken" %}</a>
+        </p>
+        <p>
+            <a href="{% url 'gegevens_downloaden' %}">{% translate "Download als bestand (JSON)" %}</a>
+        </p>
+        {% if request.user.rol == "student" %}
+            <p>
+                <a href="{% url 'account_verwijderen' %}">{% translate "Account verwijderen" %}</a>
+            </p>
+        {% endif %}
+    </section>
 {% endblock inhoud %}
 {% block navigatie %}
     {% include "kern/navigatie.html" with actief="account" %}

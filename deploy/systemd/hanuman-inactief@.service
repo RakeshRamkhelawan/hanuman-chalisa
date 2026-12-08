@@ -1,0 +1,11 @@
+# Inactieve studentaccounts waarschuwen en verwijderen (FR-PRV-03, #51); %i is de omgeving.
+# Installeren: zie docs/server.md, sectie Inactieve accounts. Aanzetten pas na akkoord van Loes.
+[Unit]
+Description=Inactieve accounts waarschuwen en verwijderen hanumanchalisa (%i)
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/hanumanchalisa/%i
+ExecStart=/usr/bin/docker compose exec -T app python manage.py inactieve_accounts
