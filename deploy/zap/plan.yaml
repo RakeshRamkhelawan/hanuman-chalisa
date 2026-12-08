@@ -1,0 +1,54 @@
+env:
+  contexts:
+    - name: hc
+      urls: ["http://app:8000"]
+      includePaths: ["http://app:8000.*"]
+      excludePaths:
+        - "http://app:8000/uitloggen/.*"
+        - "http://app:8000/account/verwijderen/.*"
+        - "http://app:8000/account/tweestap/uit/.*"
+        - "http://app:8000/leraar/student/.*/blokkeren/.*"
+  parameters:
+    failOnError: false
+    progressToStdout: true
+jobs:
+  - type: requestor
+    requests:
+      - url: "http://app:8000/"
+      - url: "http://app:8000/pad/"
+      - url: "http://app:8000/vers/1/"
+      - url: "http://app:8000/vers/D1/"
+      - url: "http://app:8000/oefenen/station/1/"
+      - url: "http://app:8000/reflecties/"
+      - url: "http://app:8000/account/"
+      - url: "http://app:8000/account/gegevens/"
+      - url: "http://app:8000/account/gids/"
+      - url: "http://app:8000/berichten/"
+      - url: "http://app:8000/reciteren/"
+      - url: "http://app:8000/woordenlijst/"
+      - url: "http://app:8000/feedback/"
+      - url: "http://app:8000/leraar/"
+      - url: "http://app:8000/leraar/feedback/"
+      - url: "http://app:8000/leraar/aanmeldingen/"
+      - url: "http://app:8000/leraar/kennis/"
+      - url: "http://app:8000/aanmelden/"
+      - url: "http://app:8000/inloggen/"
+      - url: "http://app:8000/wachtwoord/vergeten/"
+  - type: spider
+    parameters: {context: hc, maxDuration: 5, maxDepth: 6}
+  - type: passiveScan-wait
+    parameters: {maxDuration: 5}
+  - type: activeScan
+    parameters: {context: hc, maxScanDurationInMins: 40, threadPerHost: 4}
+  - type: passiveScan-wait
+    parameters: {maxDuration: 5}
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: "rapport-${ROL}.json"
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk
+      reportFile: "rapport-${ROL}.html"

@@ -10,7 +10,7 @@ import config.urls
 from kern.logboek import JsonOpmaak, kort_ip
 from kern.rechten import openbaar
 
-# Elke pagina telt mee in de snelheidslimiet, en die staat in de databasecache.
+# Elke pagina telt mee in de snelheidslimiet, en die telt in de database.
 pytestmark = pytest.mark.django_db
 
 

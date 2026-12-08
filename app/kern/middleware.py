@@ -7,7 +7,7 @@ import uuid
 from collections.abc import Callable
 
 from django.conf import settings
-from django.core.cache import cache
+from django.db import connection
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils.translation import gettext as _
@@ -70,6 +70,32 @@ def onderhoudsmodus(
     return middleware
 
 
+def _tel(sleutel: str, minuut: int) -> int:
+    """Telt dit verzoek in één atomaire databasevraag (ADR 0037) en geeft het aantal in deze
+    minuut. Bij de eerste van een nieuwe minuut gaan oude regels weg; SKIP LOCKED wacht niet op
+    andere verzoeken, dus twee verzoeken houden elkaar nooit vast."""
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """INSERT INTO kern_snelheidsteller (sleutel, minuut, aantal, aangemaakt, gewijzigd)
+            VALUES (%s, %s, 1, now(), now())
+            ON CONFLICT (sleutel) DO UPDATE SET
+                aantal = CASE WHEN kern_snelheidsteller.minuut = EXCLUDED.minuut
+                    THEN kern_snelheidsteller.aantal + 1 ELSE 1 END,
+                minuut = EXCLUDED.minuut, gewijzigd = now()
+            RETURNING aantal""",
+            [sleutel, minuut],
+        )
+        aantal: int = cursor.fetchone()[0]
+        if aantal == 1:
+            cursor.execute(
+                """DELETE FROM kern_snelheidsteller WHERE sleutel IN (
+                    SELECT sleutel FROM kern_snelheidsteller WHERE minuut < %s
+                    FOR UPDATE SKIP LOCKED)""",
+                [minuut],
+            )
+    return aantal
+
+
 def snelheidslimiet(
     get_response: Callable[[HttpRequest], HttpResponse],
 ) -> Callable[[HttpRequest], HttpResponse]:
@@ -82,17 +108,7 @@ def snelheidslimiet(
         if ":" in ip:  # IPv6: één aansluiting heeft een heel /64-blok, dus tel per blok
             with contextlib.suppress(ValueError):
                 ip = str(ipaddress.ip_network(f"{ip}/64", strict=False))
-        sleutel = f"snelheid:{ip}:{int(time.time() // 60)}"
-        # shortcut: tellen in de databasecache is niet atomair; bij gelijktijdige verzoeken kan
-        # een telling wegvallen. Goed genoeg voor een grens van 300; anders een eigen tabel met F().
-        if cache.add(sleutel, 1, 60):
-            aantal = 1
-        else:
-            try:
-                aantal = cache.incr(sleutel)
-            except ValueError:  # net verlopen
-                cache.set(sleutel, 1, 60)
-                aantal = 1
+        aantal = _tel(ip, int(time.time() // 60))
         if aantal > settings.SNELHEIDSLIMIET_PER_MINUUT:
             antwoord = HttpResponse(
                 _("Te veel verzoeken. Probeer het over een minuut opnieuw."),
@@ -101,6 +117,27 @@ def snelheidslimiet(
             )
             antwoord["Retry-After"] = "60"
             return antwoord
+        return get_response(request)
+
+    return middleware
+
+
+def geen_nultekens(
+    get_response: Callable[[HttpRequest], HttpResponse],
+) -> Callable[[HttpRequest], HttpResponse]:
+    """SEC-INV-01: PostgreSQL weigert een nulteken in tekst; zonder deze controle werd dat een
+    serverfout (500) bij elke zoekvraag met invoer uit het adres of een formulier (ZAP, #54)."""
+
+    def middleware(request: HttpRequest) -> HttpResponse:
+        velden = [*request.GET.lists(), *request.POST.lists()]
+        if "\x00" in request.path or any(
+            "\x00" in sleutel or any("\x00" in w for w in waarden) for sleutel, waarden in velden
+        ):
+            return HttpResponse(
+                _("Ongeldig teken in het verzoek."),
+                status=400,
+                content_type="text/plain; charset=utf-8",
+            )
         return get_response(request)
 
     return middleware

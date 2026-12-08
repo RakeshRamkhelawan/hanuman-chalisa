@@ -37,8 +37,17 @@ De exacte commando's staan in de `Makefile` (#10); de instellingen van de hulpmi
 
 ## Extra: aanvalsscan
 
-Vóór livegang (stap 10), na grote wijzigingen aan inloggen, rechten of de AI-gids, en daarna maandelijks (P13): een OWASP ZAP-basisscan tegen test.hanumanchalisa.nl. Bevindingen van niveau middel of hoog worden opgelost vóór livegang.
+Vóór livegang (stap 10), na grote wijzigingen aan inloggen, rechten of de AI-gids, en daarna maandelijks (P13). Bevindingen van niveau middel of hoog worden opgelost vóór livegang.
+
+- **Aanvalsscan lokaal:** `bash deploy/zap/scan.sh` vanuit Git Bash in de hoofdmap. Het script start de app met de productie-instellingen in een eigen dockernetwerk, zonder https en zonder snelheidslimiet (`deploy/zap/instellingen.py`). Daarna laat het OWASP ZAP drie rondes aanvallen: zonder account, als student en als leraar. Uitloggen, account verwijderen, tweestap uitzetten en een student blokkeren slaat het over. Er gaan geen mails weg. Rapporten en een overzicht komen in `zap-uit/`. Kijk ook naar het aantal serverfouten (500): elke 500 is een bevinding. Controleer per ingelogde ronde in `log-<rol>.txt` dat de spider duidelijk meer adressen vindt dan zonder account; vindt hij er evenveel, dan was de ronde niet ingelogd (zo was de leraarssessie eerst verlopen: die vervalt na 30 minuten stilte, en de ronde als student duurt uren).
+- **Op test alleen wat veilig is:** headers en https met `curl -sI` en `openssl s_client`, en de cookie-instellingen in de rooktest. De aanvalsscan draait niet op test: die vult formulieren in en zet mails in de wachtrij, en de timer verstuurt ze.
 
 ## Optioneel: Gitleaks vóór elke commit
 
 Een pre-commit-hook voert Gitleaks uit bij elke commit, zodat een geheim nooit in de geschiedenis belandt.
+
+## Wijzigingen
+
+| Datum | Wijziging |
+| --- | --- |
+| 8 december 2026 | Aanvalsscan lokaal met `deploy/zap/scan.sh`; op test alleen headers, https en cookies (#54) |

@@ -1,6 +1,6 @@
 # 0029. Snelheidslimiet in de app in plaats van in Caddy
 
-- **Status:** Geaccepteerd
+- **Status:** Geaccepteerd; de opslag van de tellers is vervangen door ADR 0037
 - **Datum:** 2026-12-04
 - **Besloten door:** Loes
 

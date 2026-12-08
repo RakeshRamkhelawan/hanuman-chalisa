@@ -8,7 +8,7 @@ from django.test import Client
 
 TEMPLATES = Path(__file__).resolve().parents[2] / "templates"
 
-# Elke pagina telt mee in de snelheidslimiet, en die staat in de databasecache.
+# Elke pagina telt mee in de snelheidslimiet, en die telt in de database.
 pytestmark = pytest.mark.django_db
 
 

@@ -45,8 +45,9 @@ def soort(user_agent: str) -> str:
 def bij_inloggen(
     sender: object, request: HttpRequest | None, user: Gebruiker, **kwargs: object
 ) -> None:
-    # Zonder echt verzoek (force_login in tests) is er geen browser om te herkennen.
-    if not user.is_leraar or request is None or not request.META:
+    # Zonder echt verzoek (force_login) is er geen browser om te herkennen; een echt verzoek
+    # heeft altijd SERVER_NAME (WSGI), dat van force_login niet.
+    if not user.is_leraar or request is None or "SERVER_NAME" not in request.META:
         return
     kenmerk = request.COOKIES.get(COOKIE) or secrets.token_urlsafe(32)
     request.apparaat_kenmerk = kenmerk  # type: ignore[attr-defined]

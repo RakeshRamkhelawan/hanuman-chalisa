@@ -174,6 +174,8 @@ Alle vier de inhoudstabellen hebben ook `bron_hash`: de inhoud zoals de laatste 
 
 **kern.Beveiligingslog**: tijd, gebeurtenis, gebruiker-ID (leeg), IP (ingekort), extra (zonder geheimen of inhoud); 90 dagen (SEC-LOG).
 
+**kern.Snelheidsteller**: IP-adres of IPv6-blok (sleutel), minuut, aantal; alleen de lopende minuut, oudere regels gaan bij de volgende telling weg (SEC-SRV-02, ADR 0037).
+
 Indexen op alle verwijzingen en op (gebruiker, vers) waar opgevraagd. Database-beperkingen (`CHECK`, `UNIQUE`) waar hierboven "uniek" of een bereik staat.
 
 ## 6. Routes en rechten

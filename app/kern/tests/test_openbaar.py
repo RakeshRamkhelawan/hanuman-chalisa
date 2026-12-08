@@ -5,7 +5,7 @@ from django.urls import reverse
 
 from accounts.tests.test_inloggen import inloggen, maak
 
-# Elke pagina telt mee in de snelheidslimiet, en die staat in de databasecache.
+# Elke pagina telt mee in de snelheidslimiet, en die telt in de database.
 pytestmark = pytest.mark.django_db
 
 OPENBAAR = ["/", "/privacy/", "/voorwaarden/", "/toegankelijkheid/"]

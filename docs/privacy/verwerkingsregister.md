@@ -80,9 +80,9 @@ Register van verwerkingsactiviteiten (AVG artikel 30), volgens P14 A. Verplicht,
 | Onderdeel | Wat |
 | --- | --- |
 | Doel | Misbruik tegengaan en storingen snel zien |
-| Gegevens | Beveiligingslog (gebeurtenis, intern gebruikerskenmerk, ingekort IP-adres). Logboek van de app (verzoeknummer, routepatroon, intern kenmerk, ingekort IP-adres; geen e-mailadressen, links of fouttekst) |
+| Gegevens | Beveiligingslog (gebeurtenis, intern gebruikerskenmerk, ingekort IP-adres). Logboek van de app (verzoeknummer, routepatroon, intern kenmerk, ingekort IP-adres; geen e-mailadressen, links of fouttekst). Tellers tegen misbruik (snelheidslimiet, afremmen bij foute pogingen): volledig IP-adres of e-mailadres, alleen zolang de teller loopt |
 | Ontvangers | De beheerder. Better Stack krijgt alleen of de site en de taken werken, geen persoonsgegevens |
-| Bewaartermijn | Beveiligingslog 90 dagen; logboek 90 dagen. Bij het verwijderen van een account blijven de regels in het beveiligingslog, zonder koppeling aan de persoon |
+| Bewaartermijn | Beveiligingslog 90 dagen; logboek 90 dagen; snelheidsteller enkele minuten (ADR 0037). Afremmen: na de blokkade (hooguit een uur) telt de regel niet meer, maar hij blijft in de cachetabel tot die wordt opgeschoond (open punt uit #54). Bij het verwijderen van een account blijven de regels in het beveiligingslog, zonder koppeling aan de persoon |
 
 ### 8. Back-ups
 

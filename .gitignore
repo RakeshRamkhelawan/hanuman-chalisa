@@ -34,3 +34,6 @@ Thumbs.db
 
 # Tussenbestand van make eisen
 .eisen.json
+
+# Rapporten van de lokale ZAP-scan (deploy/zap/scan.sh)
+zap-uit/
