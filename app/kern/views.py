@@ -44,25 +44,37 @@ def welkom(request: HttpRequest) -> HttpResponse:
     return render(request, "kern/welkom.html", {"vers": VOORBEELDVERS})
 
 
+def _verklaring(request: HttpRequest, sjabloon: str) -> HttpResponse:
+    """FR-OPN-02 (#52): de melding "Concept" staat erboven tot Loes de teksten goedkeurt en
+    PRIVACY_VERSIE een datum krijgt. Haar volledige naam komt uit `.env`, niet uit de repository."""
+    context = {
+        "contact": settings.CONTACT_EMAIL,
+        "concept": settings.PRIVACY_VERSIE == "concept",
+        "versie": settings.PRIVACY_VERSIE,
+        "verantwoordelijke": settings.VERANTWOORDELIJKE,
+    }
+    return render(request, sjabloon, context)
+
+
 @openbaar
 @require_GET
 def privacy(request: HttpRequest) -> HttpResponse:
-    """Privacyverklaring, voorlopig een concept (FR-OPN-02; de echte tekst komt met #52)."""
-    return render(request, "kern/privacy.html", {"contact": settings.CONTACT_EMAIL})
+    """Privacyverklaring (FR-OPN-02, P14)."""
+    return _verklaring(request, "kern/privacy.html")
 
 
 @openbaar
 @require_GET
 def voorwaarden(request: HttpRequest) -> HttpResponse:
-    """Voorwaarden, voorlopig een concept (FR-OPN-02)."""
-    return render(request, "kern/voorwaarden.html", {"contact": settings.CONTACT_EMAIL})
+    """Voorwaarden, met de regels voor de gids (FR-OPN-02, FR-OPN-05)."""
+    return _verklaring(request, "kern/voorwaarden.html")
 
 
 @openbaar
 @require_GET
 def toegankelijkheid(request: HttpRequest) -> HttpResponse:
-    """Toegankelijkheidsverklaring, voorlopig een concept (FR-OPN-02, P17)."""
-    return render(request, "kern/toegankelijkheid.html", {"contact": settings.CONTACT_EMAIL})
+    """Toegankelijkheidsverklaring (FR-OPN-02, P17)."""
+    return _verklaring(request, "kern/toegankelijkheid.html")
 
 
 @openbaar

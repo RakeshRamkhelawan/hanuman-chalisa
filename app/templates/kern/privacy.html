@@ -1,5 +1,6 @@
 {% extends "basis.html" %}
 {% load i18n %}
+{# Privacyverklaring (FR-OPN-02, P14, #52); de feiten staan in docs/privacy/verwerkingsregister.md. #}
 {% block titel %}
     {% translate "Privacy" %}
 {% endblock titel %}
@@ -7,23 +8,94 @@
     {% translate "Privacy" %}
 {% endblock kop %}
 {% block inhoud %}
-    {% include "kern/concept.html" %}
+    {% if concept %}
+        {% include "kern/concept.html" %}
+    {% endif %}
     <section class="kaart">
-        <h2>{% translate "Wat we bewaren" %}</h2>
-        <p>{% translate "Als je een account hebt, bewaart de app:" %}</p>
-        <ul>
-            <li>{% translate "je naam en e-mailadres;" %}</li>
-            <li>{% translate "hoe je de app hebt gevonden;" %}</li>
-            <li>{% translate "je voortgang op het pad;" %}</li>
-            <li>{% translate "je reflecties." %}</li>
-        </ul>
-        <p>{% translate "Een reflectie is privé. Alleen als jij hem deelt, lezen je eigen leraar en de beheerder (Loes) hem." %}</p>
-        <h2>{% translate "Waar het staat" %}</h2>
-        <p>{% translate "Alle gegevens staan op een server in de Europese Unie." %}</p>
-        <h2>{% translate "Vragen" %}</h2>
+        <h2>{% translate "Wie is verantwoordelijk" %}</h2>
         <p>
             {% blocktranslate trimmed %}
-                Heb je een vraag over je gegevens? Mail naar <a href="mailto:{{ contact }}">{{ contact }}</a>.
+                hanumanchalisa.nl is van {{ verantwoordelijke }}, leraar van de Hanuman Chalisa. Zij is verantwoordelijk voor je gegevens. Vragen? Mail naar <a href="mailto:{{ contact }}">{{ contact }}</a>.
+            {% endblocktranslate %}
+        </p>
+        <h2>{% translate "Wat we bewaren en waarom" %}</h2>
+        <ul>
+            <li>
+                {% translate "Je account: je naam, je e-mailadres, hoe je de app vond, dat je 16 jaar of ouder bent, en wanneer je toestemming gaf. Je wachtwoord bewaren we alleen versleuteld." %}
+            </li>
+            <li>
+                {% translate "Wat je leert: welke lagen je las, welke verzen je afrondde, je oefenresultaten, leerkaarten en je reciteerlogboek." %}
+            </li>
+            <li>
+                {% translate "Je reflecties. Die kunnen iets zeggen over je geloof; daarom vragen we er uitdrukkelijk toestemming voor." %}
+            </li>
+            <li>{% translate "Je vragen aan de gids en de antwoorden, als je de gids gebruikt." %}</li>
+            <li>{% translate "Je feedback, en opdrachten, reacties en notities van je leraar." %}</li>
+            <li>{% translate "Voor de beveiliging: wanneer je inlogt en een ingekort IP-adres." %}</li>
+        </ul>
+        <p>
+            {% translate "We gebruiken je gegevens alleen om je te laten leren en je leraar je te laten begeleiden. We verkopen niets, tonen geen advertenties en volgen je niet. De app gebruikt alleen een cookie om je ingelogd te houden en een cookie tegen misbruik van formulieren." %}
+        </p>
+        <h2>{% translate "Op welke grond" %}</h2>
+        <p>
+            {% translate "Bij het aanmelden geef je uitdrukkelijk toestemming. Voor de gids geef je apart toestemming. Je trekt die in door je account te verwijderen, of voor de gids in Mijn account. Voor de beveiliging (inloggen, misbruik tegengaan) is het gerechtvaardigd belang de grond: zonder beveiliging is de app niet veilig." %}
+        </p>
+        <h2>{% translate "Wie wat ziet" %}</h2>
+        <ul>
+            <li>
+                {% translate "Een reflectie is privé. Alleen als jij hem deelt, lezen je eigen leraar en de beheerder hem. Delen kun je weer intrekken." %}
+            </li>
+            <li>
+                {% translate "Je gesprekken met de gids ziet alleen jij. Weigert de gids drie vragen binnen 24 uur, dan hoort je leraar alleen de soort en het aantal, nooit wat je vroeg." %}
+            </li>
+            <li>
+                {% translate "Je leraar en de beheerder zien je naam, je e-mailadres, je voortgang en je feedback. Notities die je leraar over je schrijft, zie je bij Mijn gegevens." %}
+            </li>
+        </ul>
+        <h2>{% translate "Wie ons helpt" %}</h2>
+        <p>
+            {% translate "Deze diensten verwerken gegevens voor ons, allemaal in de Europese Unie en met een verwerkersovereenkomst:" %}
+        </p>
+        <ul>
+            <li>{% translate "OVH: de server en de back-ups." %}</li>
+            <li>
+                {% translate "Brevo: het versturen van e-mail. Een mail bevat alleen een link, nooit je reflecties of gesprekken." %}
+            </li>
+            <li>
+                {% translate "Mistral: de AI-gids. Je vraag gaat met de tekst van het vers naar Mistral. Typ daarom geen namen of gezondheidsgegevens." %}
+            </li>
+        </ul>
+        <h2>{% translate "Hoe lang" %}</h2>
+        <ul>
+            <li>{% translate "Alles van je account: tot je het verwijdert." %}</li>
+            <li>
+                {% translate "Log je 12 maanden niet in, dan krijg je een mail. Log je daarna nog een maand niet in, dan verwijderen we je account met alles erop." %}
+            </li>
+            <li>{% translate "Beveiligingsgegevens: 90 dagen." %}</li>
+            <li>
+                {% translate "Back-ups: 30 dagen. Een verwijderd account staat dus nog hooguit 30 dagen in een back-up." %}
+            </li>
+        </ul>
+        <h2>{% translate "Wat je zelf kunt" %}</h2>
+        <ul>
+            <li>{% translate "Bij Mijn account zie je al je gegevens en download je ze als bestand." %}</li>
+            <li>{% translate "Je naam en e-mailadres pas je zelf aan." %}</li>
+            <li>{% translate "Je verwijdert je account, en daarmee alles, met je wachtwoord." %}</li>
+            <li>{% translate "Je trekt je toestemming voor de gids in en verwijdert je gesprekken." %}</li>
+        </ul>
+        <p>
+            {% blocktranslate trimmed %}
+                Wil je iets anders, zoals bezwaar maken of iets laten verbeteren? Mail naar <a href="mailto:{{ contact }}">{{ contact }}</a>; we reageren binnen een maand. Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens.
+            {% endblocktranslate %}
+        </p>
+        <h2>{% translate "Beveiliging" %}</h2>
+        <p>
+            {% translate "De verbinding is altijd versleuteld. Leraren loggen in met een tweede stap; iedereen kan die aanzetten. Back-ups zijn versleuteld. Gaat er toch iets mis met je gegevens, dan melden we dat volgens de wet en laten we het je weten als het jou raakt." %}
+        </p>
+        <h2>{% translate "Wijzigingen" %}</h2>
+        <p>
+            {% blocktranslate trimmed %}
+                Versie: {{ versie }}. Verandert er iets belangrijks, dan laten we het je weten.
             {% endblocktranslate %}
         </p>
     </section>
