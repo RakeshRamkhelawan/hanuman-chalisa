@@ -1,21 +1,34 @@
 {% extends "basis.html" %}
 {% load i18n %}
-{# Leraarsschermen (E8 §5): zijmenu links, inhoud tot 1040 px. #49 en #50 voegen menu-items toe. #}
+{# Leraarsschermen (E8 §5): zijmenu links, inhoud tot 1040 px. #}
 {% block inhoud %}
-    <div class="leraar">
-        <nav class="zijmenu" aria-label="{% translate 'Leraarsmenu' %}">
-            <ul>
-                <li>
-                    <a href="{% url 'leraar' %}"
-                       class="zijmenu__actief"
-                       {% if request.resolver_match.url_name == "leraar" %}aria-current="page"{% endif %}>
-                        {% include "kern/icoon.html" with naam="account" %}
-                    {% translate "Studenten" %}</a>
-                </li>
-            </ul>
-        </nav>
-        <div class="leraar__inhoud">
-            {% block leraar %}{% endblock %}
+    {% with pagina=request.resolver_match.url_name %}
+        <div class="leraar">
+            <nav class="zijmenu" aria-label="{% translate 'Leraarsmenu' %}">
+                <ul>
+                    <li>
+                        <a href="{% url 'leraar' %}"
+                           {% if pagina == "leraar" or pagina == "leraar_student" %}class="zijmenu__actief" aria-current="page"{% endif %}>
+                            {% include "kern/icoon.html" with naam="account" %}
+                        {% translate "Studenten" %}</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'leraar_feedback' %}"
+                           {% if pagina == "leraar_feedback" %}class="zijmenu__actief" aria-current="page"{% endif %}>
+                            {% include "kern/icoon.html" with naam="reflectie" %}
+                        {% translate "Feedback" %}</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'leraar_aanmeldingen' %}"
+                           {% if pagina == "leraar_aanmeldingen" %}class="zijmenu__actief" aria-current="page"{% endif %}>
+                            {% include "kern/icoon.html" with naam="slot" %}
+                        {% translate "Aanmeldingen" %}</a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="leraar__inhoud">
+                {% block leraar %}{% endblock %}
+            </div>
         </div>
-    </div>
+    {% endwith %}
 {% endblock inhoud %}

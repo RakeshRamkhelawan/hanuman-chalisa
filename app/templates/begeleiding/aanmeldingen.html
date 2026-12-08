@@ -1,0 +1,74 @@
+{% extends "begeleiding/basis.html" %}
+{% load i18n %}
+{# Aanmeldingen (FR-LER-04): nieuwe studenten eerst, met herkomst; blokkeren en deblokkeren. #}
+{% block titel %}
+    {% translate "Aanmeldingen" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Aanmeldingen" %}
+{% endblock kop %}
+{% block leraar %}
+    <h2 id="kop-aanmeldingen">{% translate "Studenten, nieuwste eerst" %}</h2>
+    {% if studenten %}
+        <div class="kaart tabel"
+             role="region"
+             aria-labelledby="kop-aanmeldingen"
+             tabindex="0">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">{% translate "Naam" %}</th>
+                        <th scope="col">{% translate "Aangemeld" %}</th>
+                        <th scope="col">{% translate "Hoe kent de student ons" %}</th>
+                        <th scope="col">{% translate "Status" %}</th>
+                        <th scope="col">{% translate "Actie" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in studenten %}
+                        <tr id="student-{{ student.kenmerk }}">
+                            <th scope="row">
+                                <a href="{% url 'leraar_student' student.kenmerk %}">{{ student.naam }}</a>
+                            </th>
+                            <td>
+                                <time datetime="{{ student.aangemaakt|date:'c' }}">{{ student.aangemaakt|date:"j F Y" }}</time>
+                            </td>
+                            <td>{{ student.get_herkomst_display }}</td>
+                            <td>
+                                {% if student.geblokkeerd %}
+                                    <span class="badge badge--stil">
+                                        {% include "kern/icoon.html" with naam="slot" %}
+                                    {% translate "Geblokkeerd" %}</span>
+                                {% elif not student.email_bevestigd %}
+                                    <span class="badge badge--nieuw">
+                                        {% include "kern/icoon.html" with naam="info" %}
+                                    {% translate "E-mail nog niet bevestigd" %}</span>
+                                {% else %}
+                                    <span class="badge badge--actief">
+                                        {% include "kern/icoon.html" with naam="vinkje" %}
+                                    {% translate "Actief" %}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="post" action="{% url 'leraar_blokkeren' student.kenmerk %}">
+                                    {% csrf_token %}
+                                    {% if student.geblokkeerd %}
+                                        <button class="knop knop--secundair" type="submit">
+                                            {% translate "Deblokkeren" %}<span class="verborgen"> {{ student.naam }}</span>
+                                        </button>
+                                    {% else %}
+                                        <button class="knop knop--secundair" type="submit">
+                                            {% translate "Blokkeren" %}<span class="verborgen"> {{ student.naam }}</span>
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="kaart">{% translate "Nog geen aanmeldingen." %}</p>
+    {% endif %}
+{% endblock leraar %}

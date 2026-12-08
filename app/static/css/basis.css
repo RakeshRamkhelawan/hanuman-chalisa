@@ -495,7 +495,8 @@ body:has(.leraar) .kopbalk__binnen { max-width: var(--breedte-leraar); }
 .kerncijfer { display: flex; flex-direction: column; gap: var(--ruimte-1); margin: 0; }
 .kerncijfer__label { font-size: 15px; color: var(--kleur-tekst-zacht); }
 .kerncijfer__getal { font-family: var(--letter-kop); font-variant-numeric: lining-nums; font-size: 40px; font-weight: 600; line-height: 1; color: var(--kleur-indigo); }
-.tabel { padding: 0; overflow-x: auto; }
+/* relative: anders valt verborgen schermlezertekst in een knop buiten de scrollende tabel */
+.tabel { position: relative; padding: 0; overflow-x: auto; }
 .tabel table { width: 100%; min-width: 560px; border-collapse: collapse; }
 .tabel th, .tabel td { padding: var(--ruimte-2) var(--ruimte-4); text-align: left; vertical-align: middle; border-bottom: 1px solid var(--kleur-scheiding); }
 .tabel time, .tabel .badge { white-space: nowrap; }

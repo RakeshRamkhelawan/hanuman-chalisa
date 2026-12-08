@@ -4,7 +4,6 @@ import pytest
 
 from feedback.models import Feedback
 from feedback.views import PER_DAG
-from kern.tests.test_beheer import bevestig
 from kern.tests.toegang import LERAAR
 from leerpad.tests.hulp import kort, maak_vers
 from meldingen.models import Uitgaand
@@ -29,7 +28,7 @@ def test_knop_geef_feedback_bij_elk_vers_en_op_mijn_pad(client_a):
 
 @pytest.mark.eis("FR-FBK-01", "FR-MAIL-03")
 def test_feedback_bij_een_vers_opgeslagen_en_gemeld_zonder_tekst(
-    client_a, client_leraar, student_a, beheer_pad
+    client_a, client_leraar, student_a
 ):
     vers = maak_vers("D1", 1, 1)
     student_a.naam = "Arjuna"
@@ -41,14 +40,12 @@ def test_feedback_bij_een_vers_opgeslagen_en_gemeld_zonder_tekst(
     assert feedback.status == Feedback.Status.NIEUW
     [mail] = mails()
     assert mail.aan == LERAAR and "Arjuna" in mail.tekst
-    link = f"{beheer_pad}feedback/feedback/{feedback.pk}/change/"
+    link = f"/leraar/feedback/#feedback-{feedback.pk}"
     assert link in mail.tekst and link in mail.html
     assert TEKST not in mail.tekst + mail.html + mail.onderwerp
     assert "Je feedback is verstuurd" in kort(client_a.get(antwoord["Location"]))
-    # De leraar leest hem in het beheerscherm, maar wijzigt er (nog) niets.
-    bevestig(client_leraar, beheer_pad)
-    assert TEKST in client_leraar.get(link).content.decode()
-    assert client_leraar.get(f"{beheer_pad}feedback/feedback/add/").status_code == 403
+    # De beheerder leest hem op het leraarsscherm (#50).
+    assert TEKST in kort(client_leraar.get("/leraar/feedback/"))
 
 
 @pytest.mark.eis("FR-FBK-01")

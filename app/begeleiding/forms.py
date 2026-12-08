@@ -3,6 +3,16 @@ from django.utils.translation import gettext_lazy as _
 
 from accounts.models import Gebruiker
 from begeleiding.models import Notitie
+from feedback.models import Feedback
+
+
+class FeedbackStatusFormulier(forms.ModelForm):
+    """FR-FBK-02: verwerkt of niet verwerkt, met een korte notitie."""
+
+    class Meta:
+        model = Feedback
+        fields = ["status", "notitie_leraar"]
+        labels = {"status": _("Status"), "notitie_leraar": _("Notitie")}
 
 
 class NotitieFormulier(forms.ModelForm):
