@@ -26,6 +26,7 @@ def test_telt_alleen_recente_fouten_ook_van_gisteren(tmp_path):
 @pytest.fixture
 def meldingen(monkeypatch, tmp_path):
     monkeypatch.setenv("LOG_MAP", str(tmp_path))
+    monkeypatch.setenv("KLOK_GESYNCHRONISEERD", "yes")
     gedaan: list[tuple[str, str]] = []
     monkeypatch.setattr(
         bewaking, "meld", lambda achtervoegsel, naam: gedaan.append((achtervoegsel, naam))
@@ -48,5 +49,17 @@ def test_fout_in_het_logboek_meldt_storing(meldingen, tmp_path):
 
 def test_weinig_schijfruimte_meldt_storing(meldingen, monkeypatch):
     monkeypatch.setattr(bewaking.shutil, "disk_usage", lambda pad: Schijf(100, 90, 10))
+    assert bewaking.main() == 1
+    assert meldingen == [("/fail", "BEWAKING_HEARTBEAT_URL")]
+
+
+@pytest.mark.eis("SEC-LOG-02")
+@pytest.mark.parametrize("stand", ["no", None])
+def test_klok_niet_gesynchroniseerd_of_onbekend_meldt_storing(meldingen, monkeypatch, stand):
+    """V16.2.2 (#153): tijden in het logboek kloppen alleen met een gesynchroniseerde klok."""
+    if stand is None:
+        monkeypatch.delenv("KLOK_GESYNCHRONISEERD")
+    else:
+        monkeypatch.setenv("KLOK_GESYNCHRONISEERD", stand)
     assert bewaking.main() == 1
     assert meldingen == [("/fail", "BEWAKING_HEARTBEAT_URL")]

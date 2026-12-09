@@ -77,3 +77,14 @@ def test_eerste_verzoek_boven_de_limiet_in_het_beveiligingslog(client):
         client.get("/voorbeeld")
     regel = Beveiligingslog.objects.get()
     assert regel.gebeurtenis == "snelheidslimiet" and regel.ip
+
+
+@pytest.mark.eis("SEC-SRV-02")
+def test_x_forwarded_for_alleen_van_caddy(client, settings):
+    """#153 (review #55, H1): een andere container op het netwerk kan geen adres verzinnen."""
+    settings.PROXY_ADRES = "172.31.53.2"  # Caddy; de testclient komt van 127.0.0.1
+    for nep in ("203.0.113.1", "203.0.113.2", "203.0.113.3"):
+        client.get("/voorbeeld", HTTP_X_FORWARDED_FOR=nep)
+    assert client.get("/voorbeeld", HTTP_X_FORWARDED_FOR="203.0.113.4").status_code == 429
+    via_caddy = {"REMOTE_ADDR": "172.31.53.2", "HTTP_X_FORWARDED_FOR": "203.0.113.4"}
+    assert client.get("/voorbeeld", **via_caddy).status_code == 200

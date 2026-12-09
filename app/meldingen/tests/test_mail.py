@@ -128,3 +128,23 @@ def test_oude_verstuurde_mails_worden_opgeruimd():
     Uitgaand.objects.update(gewijzigd=oud, volgende_poging=timezone.now() + timedelta(hours=1))
     verstuur()
     assert list(Uitgaand.objects.values_list("pk", flat=True)) == [wacht.pk]
+
+
+@pytest.mark.eis("FR-MAIL-04")
+def test_plafond_per_uur_tegen_een_mailbom(settings, caplog):
+    """#153 (review #55, H1): boven het plafond wacht de rest; de bewaking ziet de ERROR."""
+    settings.MAIL_PER_UUR = 2
+    for _ in range(3):
+        zet_klaar(ADRES, "proef")
+    verstuur()
+    assert len(postvak.outbox) == 2
+    assert [r.getMessage() for r in caplog.records if r.levelno == logging.ERROR] == [
+        "mailplafond van 2 per uur bereikt"
+    ]
+    verstuur()
+    assert len(postvak.outbox) == 2
+    Uitgaand.objects.exclude(verstuurd_op=None).update(
+        verstuurd_op=timezone.now() - timedelta(minutes=61)
+    )
+    verstuur()
+    assert len(postvak.outbox) == 3

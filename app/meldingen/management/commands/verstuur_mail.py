@@ -33,7 +33,13 @@ class Command(BaseCommand):
         with taak("verstuur_mail") as uitkomst:
             nu = timezone.now()
             klaar = Uitgaand.objects.filter(verstuurd_op=None, opgegeven_op=None)
-            ids = list(klaar.filter(volgende_poging__lte=nu).values_list("pk", flat=True)[:100])
+            # Plafond per uur (#153): een mailbom raakt de Brevo-rekening niet; de rest wacht.
+            verstuurd = Uitgaand.objects.filter(verstuurd_op__gte=nu - timedelta(hours=1)).count()
+            ruimte = max(0, min(100, settings.MAIL_PER_UUR - verstuurd))
+            wachtend = klaar.filter(volgende_poging__lte=nu)
+            ids = list(wachtend.values_list("pk", flat=True)[:ruimte])
+            if len(ids) < min(100, wachtend.count()):
+                logger.error("mailplafond van %s per uur bereikt", settings.MAIL_PER_UUR)
             # Per mail een eigen verbinding: is Brevo onbereikbaar, dan telt dat als poging.
             for pk in ids:
                 with transaction.atomic():

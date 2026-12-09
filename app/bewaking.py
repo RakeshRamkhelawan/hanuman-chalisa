@@ -43,6 +43,9 @@ def main() -> int:
     fouten = fouten_sinds(map_, datetime.now(UTC) - VENSTER)
     if fouten:
         problemen.append(f"{fouten} fout(en) in het logboek van het afgelopen uur")
+    # De timer op de server geeft de NTP-stand van de server mee (V16.2.2, #153).
+    if os.environ.get("KLOK_GESYNCHRONISEERD") != "yes":
+        problemen.append("de klok van de server is niet gesynchroniseerd (of onbekend)")
     schijf = shutil.disk_usage(map_)
     if schijf.free / schijf.total < MINIMAAL_VRIJ:
         problemen.append(f"nog {schijf.free / schijf.total:.0%} schijfruimte vrij")

@@ -8,7 +8,8 @@
 | Geheim | Waar gebruikt | Waar bewaard |
 | --- | --- | --- |
 | Django `SECRET_KEY` (test en prod apart) | App | `.env` op de server + kluis |
-| Databasewachtwoord (test en prod apart) | App, database | `.env` op de server + kluis |
+| Databasewachtwoord superuser (`POSTGRES_PASSWORD`, test en prod apart) | Alleen de database | `.env` op de server + kluis |
+| Databasewachtwoord app (`APP_DB_WACHTWOORD`, test en prod apart; ADR 0038) | App, back-up | `.env` op de server (door de server aangemaakt) + kluis |
 | Brevo SMTP/API-sleutel | E-mail | `.env` op de server + kluis |
 | Mistral API-sleutel (test en prod apart) | AI-gids | `.env` op de server + kluis |
 | Wachtwoord testomgeving (extra slot, `TESTOMGEVING_WACHTWOORD`) | App (ADR 0030) | `.env` van test + kluis |

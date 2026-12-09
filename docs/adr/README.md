@@ -41,3 +41,4 @@ Elk technisch besluit voor hanumanchalisa.nl, met het waarom. Zie [0001](0001-we
 | 0035 | [Meerdere leraren: elke student heeft één leraar, Loes is beheerder](0035-meerdere-leraren.md) | Geaccepteerd |
 | 0036 | [Claude test, Loes geeft akkoord](0036-claude-test.md) | Geaccepteerd |
 | 0037 | [Snelheidsteller in een eigen tabel, met één databasevraag](0037-snelheidsteller-in-eigen-tabel.md) | Geaccepteerd |
+| 0038 | [Eigen netwerk naar Caddy, uitgaand via een proxy, en een eigen databasegebruiker](0038-eigen-netwerk-proxy-en-databasegebruiker.md) | Voorgesteld |
