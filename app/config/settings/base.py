@@ -127,8 +127,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Eigen gebruikersmodel met e-mail als inlognaam (E7 §5); wachtwoorden met Argon2id (SEC-AUT-02).
 AUTH_USER_MODEL = "accounts.Gebruiker"
 PASSWORD_HASHERS = ["accounts.hashers.Argon2idHasher"]
-# SEC-AUT-01: minstens 12 tekens, geen eisen aan tekensoorten, niet op Django's lijst van 20.000
-# veelgebruikte wachtwoorden.
+# SEC-AUT-01: minstens 12 tekens, geen eisen aan tekensoorten, niet op een lijst van gelekte
+# wachtwoorden (ASVS V6.2.12, #154): de 46.227 van 12 tekens of meer uit SecLists' top 1 miljoen
+# (xato-net, MIT) en Django's eigen lijst. Django's lijst alleen had er daarvan 194.
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "accounts.wachtwoord.MinimaleLengte",
@@ -136,7 +137,10 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {"NAME": "accounts.wachtwoord.LeraarMinimaleLengte"},  # SEC-AUT-09: leraar 16 tekens
     {"NAME": "accounts.wachtwoord.Contextwoorden"},  # ASVS V6.2.11 (#152)
-    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
+        "OPTIONS": {"password_list_path": BASE_DIR / "accounts" / "gelekte-wachtwoorden.txt.gz"},
+    },
 ]
 # Het beheerscherm (SEC-TOE-04) staat op dit pad; leeg = geen beheerscherm. Alleen in .env (P08).
 BEHEER_PAD = os.environ.get("BEHEER_PAD", "").strip("/")
