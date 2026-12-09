@@ -17,6 +17,13 @@ def test_elke_static_verwijzing_staat_in_het_manifest(client, settings, tmp_path
     assert client.get("/voorbeeld").status_code == 200
 
 
+@pytest.mark.django_db
+def test_geen_voorbeeldpagina_op_productie(client, settings):
+    """ASVS V13.4.5 en V15.2.3 (#152): prod.py zet VOORBEELD uit, behalve op test."""
+    settings.VOORBEELD = False
+    assert client.get("/voorbeeld").status_code == 404
+
+
 def test_fouten_komen_ook_zonder_debug_in_het_logboek():
     """Django zelf schrijft een 500 alleen met DEBUG weg; zonder dit blijft docker logs leeg."""
     root = logging.getLogger()

@@ -3,6 +3,7 @@
 from typing import Any
 
 from django.contrib.auth.password_validation import MinimumLengthValidator
+from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
 
@@ -16,6 +17,20 @@ class MinimaleLengte(MinimumLengthValidator):
 
     def get_help_text(self) -> str:
         return _("Gebruik minstens %(n)d tekens.") % {"n": self.min_length}
+
+
+class Contextwoorden:
+    """ASVS V6.1.2/V6.2.11 (#152): geen woorden van deze site in een wachtwoord; die probeert een
+    aanvaller als eerste. Dezelfde lijst staat in E4 bij SEC-AUT-01."""
+
+    WOORDEN = ("hanuman", "chalisa", "sanskritisetu")
+
+    def validate(self, password: str, user: Any = None) -> None:
+        if any(woord in password.lower() for woord in self.WOORDEN):
+            raise ValidationError(self.get_help_text(), code="contextwoord")
+
+    def get_help_text(self) -> str:
+        return _("Gebruik geen woorden van deze site, zoals “hanuman” of “chalisa”.")
 
 
 class LeraarMinimaleLengte(MinimaleLengte):

@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import DatabaseError, connection
-from django.http import HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
@@ -80,7 +80,9 @@ def toegankelijkheid(request: HttpRequest) -> HttpResponse:
 @openbaar
 @require_GET
 def voorbeeld(request: HttpRequest) -> HttpResponse:
-    """Voorbeeldpagina van het ontwerpsysteem (E8, #11)."""
+    """Voorbeeldpagina van het ontwerpsysteem (E8, #11); niet op productie (ASVS V13.4.5, #152)."""
+    if not settings.VOORBEELD:
+        raise Http404
     return render(request, "kern/voorbeeld.html", {"vers": VOORBEELDVERS, "iconen": ICONEN})
 
 

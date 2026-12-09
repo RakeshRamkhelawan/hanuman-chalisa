@@ -12,6 +12,7 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils.translation import gettext as _
 
+from kern import beveiliging
 from kern.beheer import beheer
 from kern.logboek import VERZOEK, klant_ip
 
@@ -110,6 +111,8 @@ def snelheidslimiet(
                 ip = str(ipaddress.ip_network(f"{ip}/64", strict=False))
         aantal = _tel(ip, int(time.time() // 60))
         if aantal > settings.SNELHEIDSLIMIET_PER_MINUUT:
+            if aantal == settings.SNELHEIDSLIMIET_PER_MINUUT + 1:  # één regel per minuut per adres
+                beveiliging.log(beveiliging.Soort.SNELHEIDSLIMIET)
             antwoord = HttpResponse(
                 _("Te veel verzoeken. Probeer het over een minuut opnieuw."),
                 status=429,

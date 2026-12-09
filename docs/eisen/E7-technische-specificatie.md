@@ -212,6 +212,7 @@ Indexen op alle verwijzingen en op (gebruiker, vers) waar opgevraagd. Database-b
 | `/<BEHEER_PAD>/` | Django-beheer (inhoud) | beheerder + wachtwoordbevestiging | — |
 | `/privacy/`, `/voorwaarden/`, `/toegankelijkheid/` | Openbare teksten | iedereen | — |
 | `/gezond` | Gezondheidscheck | iedereen | — |
+| `/voorbeeld` | Voorbeeldpagina van het ontwerpsysteem (E8); op productie 404 (ASVS V13.4.5) | iedereen, lokaal en op test | — |
 
 - Alle `POST`-acties met CSRF-token; geen wijzigingen via `GET`.
 - `<id>` van reflecties, berichten en studenten in URL's: willekeurig kenmerk (UUID), geen oplopend nummer.

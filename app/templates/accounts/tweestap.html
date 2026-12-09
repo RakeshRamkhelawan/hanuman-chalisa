@@ -29,9 +29,22 @@
             {% for fout in formulier.non_field_errors %}
                 <p class="melding melding--fout" role="alert">{{ fout }}</p>
             {% endfor %}
+            <p>{% translate "Uitzetten vraagt je wachtwoord en een code uit de app (of een herstelcode)." %}</p>
             <div class="veld">
                 <label for="id_wachtwoord">{{ formulier.wachtwoord.label }}</label>
                 {{ formulier.wachtwoord }}
+                {% for fout in formulier.wachtwoord.errors %}
+                    <p class="melding melding--fout" role="alert">{{ fout }}</p>
+                {% endfor %}
+            </div>
+            <div class="veld">
+                <label for="id_code">{{ formulier.code.label }}</label>
+                {{ formulier.code }}
+                <p class="hulptekst"
+                   id="hulp_code">{% translate "De zes cijfers uit de app, of een van je herstelcodes." %}</p>
+                {% for fout in formulier.code.errors %}
+                    <p class="melding melding--fout" role="alert">{{ fout }}</p>
+                {% endfor %}
             </div>
             <button class="knop knop--secundair" type="submit">{% translate "Uitzetten" %}</button>
         </form>
@@ -69,6 +82,17 @@
                 {{ formulier.code }}
                 <p class="hulptekst" id="hulp_code">{% translate "De zes cijfers die de app nu laat zien." %}</p>
                 {% for fout in formulier.code.errors %}
+                    <p class="melding melding--fout" role="alert">{{ fout }}</p>
+                {% endfor %}
+            </div>
+            <h2>{% translate "3. Bevestig met je wachtwoord" %}</h2>
+            {% for fout in formulier.non_field_errors %}
+                <p class="melding melding--fout" role="alert">{{ fout }}</p>
+            {% endfor %}
+            <div class="veld">
+                <label for="id_wachtwoord">{{ formulier.wachtwoord.label }}</label>
+                {{ formulier.wachtwoord }}
+                {% for fout in formulier.wachtwoord.errors %}
                     <p class="melding melding--fout" role="alert">{{ fout }}</p>
                 {% endfor %}
             </div>

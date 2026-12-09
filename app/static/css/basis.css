@@ -456,6 +456,8 @@ a:hover { color: var(--kleur-indigo-hover); }
 .voettekst { border-top: 1px solid var(--kleur-scheiding); padding: var(--ruimte-5) var(--ruimte-4); }
 .voettekst ul { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ruimte-1) var(--ruimte-5); max-width: var(--leesbreedte); margin: 0 auto; padding: 0; list-style: none; }
 .voettekst a { display: inline-block; padding: var(--ruimte-2) 0; font-size: 15px; color: var(--kleur-tekst-zacht); }
+.voettekst form { margin: 0; }
+.voettekst__knop { padding: var(--ruimte-2) 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--kleur-tekst-zacht); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* Reciteren: leerschema, de hele Chalisa en het logboek */
 .weken { list-style: none; padding: 0; margin: 0 0 var(--ruimte-4); display: grid; gap: var(--ruimte-3); }

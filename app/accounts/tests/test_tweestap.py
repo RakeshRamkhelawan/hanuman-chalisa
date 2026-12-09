@@ -11,6 +11,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from accounts.models import Herstelcode
 from accounts.tests.conftest import Klok
 from accounts.tests.test_inloggen import FOUT, WACHTWOORD, inloggen, maak
+from meldingen.models import Uitgaand
 
 pytestmark = pytest.mark.django_db
 LOES = "loes@voorbeeld.test"
@@ -28,7 +29,7 @@ def zet_aan(client, klok: Klok, email: str = "student@voorbeeld.test") -> list[s
     inloggen(client, email=email)
     client.get("/account/tweestap/")
     apparaat = TOTPDevice.objects.get(user__email=email)
-    antwoord = client.post("/account/tweestap/", {"code": code(apparaat)})
+    antwoord = client.post("/account/tweestap/", {"code": code(apparaat), "wachtwoord": WACHTWOORD})
     client.post("/uitloggen/")
     klok.verder(30)  # een volgende app-code; elke code werkt maar één keer
     return antwoord.context["codes"]
@@ -42,14 +43,21 @@ def test_aanzetten_pas_na_een_goede_code_met_eenmalig_getoonde_herstelcodes(clie
     apparaat = TOTPDevice.objects.get()
     assert '<svg class="qr"' in pagina and "<path d=" in pagina
     assert not apparaat.confirmed
-    fout = client.post("/account/tweestap/", {"code": "abcdef"})
+    fout = client.post("/account/tweestap/", {"code": "abcdef", "wachtwoord": WACHTWOORD})
     assert "Deze code klopt niet" in fout.content.decode()
+    # Een goede code zonder het wachtwoord zet het niet aan (ASVS V7.5.1, #152).
+    fout = client.post("/account/tweestap/", {"code": code(apparaat), "wachtwoord": FOUT})
+    assert "Dit wachtwoord klopt niet" in fout.content.decode()
     assert not TOTPDevice.objects.get().confirmed and not Herstelcode.objects.exists()
+    assert not Uitgaand.objects.exists()
 
-    antwoord = client.post("/account/tweestap/", {"code": code(apparaat)})
+    antwoord = client.post("/account/tweestap/", {"code": code(apparaat), "wachtwoord": WACHTWOORD})
     codes = antwoord.context["codes"]
     assert TOTPDevice.objects.get().confirmed
+    assert Uitgaand.objects.get().sjabloon == "tweestap_gewijzigd"
     assert len(codes) == len(set(codes)) == 10
+    # 112 bits per code (ASVS V6.5.2, #152): 28 hexadecimale tekens.
+    assert all(len(c.replace("-", "")) == 28 for c in codes)
     # Alleen de hash staat in de database; daarna toont de pagina de codes niet meer.
     opgeslagen = set(Herstelcode.objects.values_list("code_hash", flat=True))
     assert len(opgeslagen) == 10 and not {c.replace("-", "") for c in codes} & opgeslagen
@@ -136,20 +144,27 @@ def test_halve_inlog_verloopt_na_5_minuten(client, klok):
     assert client.get("/inloggen/code/")["Location"] == "/inloggen/?verlopen"
 
 
-@pytest.mark.eis("FR-ACC-08")
-def test_uitzetten_alleen_met_het_goede_wachtwoord(client, klok):
+@pytest.mark.eis("FR-ACC-08", "SEC-AUT-08")
+def test_uitzetten_alleen_met_het_goede_wachtwoord_en_een_code(client, klok):
     gebruiker = maak()
-    zet_aan(client, klok)
+    codes = zet_aan(client, klok)
     inloggen(client)
     client.post("/inloggen/code/", {"code": code(TOTPDevice.objects.get(user=gebruiker))})
-    antwoord = client.post("/account/tweestap/uit/", {"wachtwoord": FOUT})
+    Uitgaand.objects.all().delete()
+    antwoord = client.post("/account/tweestap/uit/", {"wachtwoord": FOUT, "code": codes[0]})
     assert "Dit wachtwoord klopt niet" in antwoord.content.decode()
+    # Het wachtwoord alleen is niet genoeg (#152, review #55 M3).
+    antwoord = client.post("/account/tweestap/uit/", {"wachtwoord": WACHTWOORD, "code": "123456"})
+    assert "Deze code klopt niet" in antwoord.content.decode()
     assert TOTPDevice.objects.exists() and Herstelcode.objects.exists()
+    assert not Uitgaand.objects.exists()
 
-    antwoord = client.post("/account/tweestap/uit/", {"wachtwoord": WACHTWOORD})
+    gegevens = {"wachtwoord": WACHTWOORD, "code": codes[0]}  # een herstelcode mag ook
+    antwoord = client.post("/account/tweestap/uit/", gegevens)
     assert antwoord["Location"] == "/account/tweestap/?uit"
     assert not TOTPDevice.objects.filter(confirmed=True).exists()
     assert not Herstelcode.objects.exists()
+    assert Uitgaand.objects.get().sjabloon == "tweestap_gewijzigd"
     client.post("/uitloggen/")
     assert inloggen(client)["Location"] == "/pad/"
 
@@ -173,8 +188,8 @@ def test_foute_wachtwoorden_bij_uitzetten_worden_afgeremd(client, klok):
     inloggen(client)
     client.post("/inloggen/code/", {"code": code(TOTPDevice.objects.get(user=gebruiker))})
     for _ in range(5):
-        client.post("/account/tweestap/uit/", {"wachtwoord": FOUT})
-    antwoord = client.post("/account/tweestap/uit/", {"wachtwoord": WACHTWOORD})
+        client.post("/account/tweestap/uit/", {"wachtwoord": FOUT, "code": "123456"})
+    antwoord = client.post("/account/tweestap/uit/", {"wachtwoord": WACHTWOORD, "code": "1"})
     assert antwoord.status_code == 429 and TOTPDevice.objects.exists()
 
 

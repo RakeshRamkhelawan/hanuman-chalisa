@@ -66,7 +66,9 @@ def test_leraar_komt_erin_na_bevestiging_van_het_wachtwoord(leraar, beheer_pad):
     assert antwoord.status_code == 302
     assert antwoord["Location"].startswith(f"{beheer_pad}bevestigen/?next=")
     assert "Bevestig je wachtwoord" in leraar.get(antwoord["Location"]).content.decode()
+    oud = leraar.session.session_key
     assert bevestig(leraar, beheer_pad)["Location"] == beheer_pad
+    assert leraar.session.session_key != oud  # nieuwe sessie-ID (ASVS V7.2.4, #152)
     assert "Beheer hanumanchalisa.nl" in leraar.get(beheer_pad).content.decode()
     # Inloggen gaat via de eigen inlogpagina, niet via die van Django-admin.
     assert leraar.get(f"{beheer_pad}login/").status_code == 404

@@ -7,6 +7,7 @@ cookie zelf zet accounts.middleware.apparaatcookie op het antwoord.
 
 import secrets
 
+from django.conf import settings
 from django.http import HttpRequest
 from django.urls import reverse
 from django.utils import formats, timezone
@@ -15,7 +16,13 @@ from django.utils.translation import gettext as _
 from accounts.models import BekendApparaat, Gebruiker
 from meldingen.mail import zet_klaar
 
-COOKIE = "apparaat"
+
+def cookienaam() -> str:
+    """Via https alleen voor precies deze host (ASVS V3.3.1/V3.3.3, #152); `__Host-` vraagt
+    Secure, dus lokaal over http zonder voorvoegsel."""
+    return "__Host-apparaat" if settings.SESSION_COOKIE_SECURE else "apparaat"
+
+
 BEWAREN = 5 * 365 * 24 * 3600  # langlevend: een gewiste cookie geeft hooguit een mail te veel
 
 # Volgorde telt: Edge en Opera noemen ook Chrome, Chrome noemt ook Safari.
@@ -49,7 +56,7 @@ def bij_inloggen(
     # heeft altijd SERVER_NAME (WSGI), dat van force_login niet.
     if not user.is_leraar or request is None or "SERVER_NAME" not in request.META:
         return
-    kenmerk = request.COOKIES.get(COOKIE) or secrets.token_urlsafe(32)
+    kenmerk = request.COOKIES.get(cookienaam()) or secrets.token_urlsafe(32)
     request.apparaat_kenmerk = kenmerk  # type: ignore[attr-defined]
     if BekendApparaat.nieuw(user, kenmerk):
         zet_klaar(

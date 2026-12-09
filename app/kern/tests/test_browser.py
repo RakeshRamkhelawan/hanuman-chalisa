@@ -212,6 +212,7 @@ def test_tweestapschermen_zonder_csp_meldingen_en_ernstige_fouten(page, live_ser
     assert page.locator("svg.qr").bounding_box()["width"] >= 150
     axe()
     page.fill("#id_code", code(TOTPDevice.objects.get()))
+    page.fill("#id_wachtwoord", WACHTWOORD)  # ASVS V7.5.1 (#152)
     page.click("button[type=submit]")
     page.wait_for_selector(".herstelcodes")
     axe()

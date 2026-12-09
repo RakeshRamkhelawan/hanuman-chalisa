@@ -11,7 +11,7 @@ from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.test import Client
 
-from accounts.apparaat import COOKIE, soort
+from accounts.apparaat import cookienaam, soort
 from accounts.forms import NieuwWachtwoordFormulier
 from accounts.models import BekendApparaat, Gebruiker
 from accounts.tests.test_inloggen import WACHTWOORD, inloggen, maak
@@ -63,7 +63,7 @@ def test_mail_bij_eerste_inlog_vanaf_een_nieuw_apparaat(client):
     assert "Firefox op Windows" in mail.tekst
     assert "http://testserver/wachtwoord/vergeten/" in mail.tekst
 
-    cookie = antwoord.cookies[COOKIE]
+    cookie = antwoord.cookies[cookienaam()]
     assert cookie["httponly"] and cookie["samesite"] == "Lax" and cookie["max-age"]
     # Alleen de hash staat in de database, het kenmerk zelf niet.
     [apparaat] = BekendApparaat.objects.all()
@@ -89,14 +89,19 @@ def test_geen_mail_en_geen_apparaat_voor_een_student(client):
     antwoord = inloggen(client)
     assert antwoord.status_code == 302
     assert mails() == [] and not BekendApparaat.objects.exists()
-    assert COOKIE not in antwoord.cookies
+    assert cookienaam() not in antwoord.cookies
 
 
 @pytest.mark.eis("FR-ACC-11")
 def test_cookie_alleen_via_https_als_de_sessiecookie_dat_ook_is(client, settings):
     settings.SESSION_COOKIE_SECURE = True
     maak(LERAAR, rol="leraar")
-    assert inloggen(client, LERAAR).cookies[COOKIE]["secure"]
+    cookie = inloggen(client, LERAAR).cookies["__Host-apparaat"]  # ASVS V3.3.1/V3.3.3 (#152)
+    assert cookie["secure"] and cookie["path"] == "/" and not cookie["domain"]
+    client.cookies["__Host-apparaat"] = cookie.value
+    client.post("/uitloggen/")
+    inloggen(client, LERAAR)
+    assert len(mails()) == 1  # met het voorvoegsel herkend: geen tweede mail
 
 
 @pytest.mark.parametrize(

@@ -54,7 +54,7 @@ def apparaatcookie(
         antwoord = get_response(request)
         if kenmerk := getattr(request, "apparaat_kenmerk", None):
             antwoord.set_cookie(
-                apparaat.COOKIE,
+                apparaat.cookienaam(),
                 kenmerk,
                 max_age=apparaat.BEWAREN,
                 secure=settings.SESSION_COOKIE_SECURE,

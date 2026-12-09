@@ -23,6 +23,7 @@ ONDERWERPEN = {
     "wachtwoord_herstel": _("Een nieuw wachtwoord kiezen"),
     "nieuw_apparaat": _("Ingelogd op het leraarsaccount vanaf een nieuw apparaat"),
     "wachtwoord_gewijzigd": _("Je wachtwoord is gewijzigd"),
+    "tweestap_gewijzigd": _("Je tweestapsverificatie is gewijzigd"),
     "email_wijzigen": _("Bevestig je nieuwe e-mailadres"),
     "email_in_gebruik": _("Er is al een account met dit e-mailadres"),
     "email_wijziging_gemeld": _("Je e-mailadres wordt gewijzigd"),

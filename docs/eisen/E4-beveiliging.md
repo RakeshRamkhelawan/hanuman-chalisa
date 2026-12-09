@@ -6,7 +6,7 @@ De app voldoet aan OWASP ASVS 5.0.0 niveau 2 (ADR 0020). Hieronder staat wat dat
 
 | Nr | Eis |
 | --- | --- |
-| SEC-AUT-01 | Wachtwoorden min. 12 tekens, max. minstens 64; geen eisen aan tekensoorten; vergelijken met een lijst van veelgebruikte en gelekte wachtwoorden |
+| SEC-AUT-01 | Wachtwoorden min. 12 tekens, max. minstens 64; geen eisen aan tekensoorten; vergelijken met een lijst van veelgebruikte en gelekte wachtwoorden; geen woorden van deze site: hanuman, chalisa, sanskritisetu (ASVS V6.1.2) |
 | SEC-AUT-02 | Wachtwoorden opgeslagen met Argon2id (via Django) |
 | SEC-AUT-03 | Afremmen: na 5 foute pogingen per account of per IP-adres oplopende wachttijd; na 10 tijdelijke blokkade (15 min) |
 | SEC-AUT-04 | Tweestapsverificatie (TOTP-app) beschikbaar voor iedereen, niet verplicht; herstelcodes eenmalig getoond en alleen als hash opgeslagen |

@@ -5,7 +5,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
 from kern.middleware import _tel
-from kern.models import Snelheidsteller
+from kern.models import Beveiligingslog, Snelheidsteller
 
 pytestmark = [pytest.mark.django_db, pytest.mark.eis("SEC-SRV-02")]
 
@@ -68,3 +68,12 @@ def test_oude_minuten_gaan_weg_en_tellen_opnieuw():
     _tel("203.0.113.22", 100)
     assert _tel("203.0.113.21", 101) == 1
     assert list(Snelheidsteller.objects.values_list("sleutel", "minuut")) == [("203.0.113.21", 101)]
+
+
+@pytest.mark.eis("SEC-LOG-01")
+def test_eerste_verzoek_boven_de_limiet_in_het_beveiligingslog(client):
+    """ASVS V16.3.3 (#152): één regel per minuut per adres, zodat een aanval het log niet vult."""
+    for _ in range(6):
+        client.get("/voorbeeld")
+    regel = Beveiligingslog.objects.get()
+    assert regel.gebeurtenis == "snelheidslimiet" and regel.ip
