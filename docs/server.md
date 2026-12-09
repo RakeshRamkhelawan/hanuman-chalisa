@@ -2,7 +2,7 @@
 
 Wat er op de server draait, waar, met welke poorten en versies. Zonder geheimen. Bijwerken bij elke wijziging (P07).
 
-**Laatst bijgewerkt:** 5 december 2026: inventarisatie vooraf (#6, alleen gelezen), de inrichting voor deze app (#8), het DNS-record voor test (#14), de containers van de testomgeving (#13) test live achter Caddy (#15), de extensie vector (#58) en de dagelijkse back-up (#16); 6 december 2026: leerinhoud geïmporteerd op test (#32), export van de leerinhoud (#35).
+**Laatst bijgewerkt:** 9 december 2026: eigen netwerk, uitgaande proxy en databasegebruiker (#153). Eerder: 5 december 2026: inventarisatie vooraf (#6, alleen gelezen), de inrichting voor deze app (#8), het DNS-record voor test (#14), de containers van de testomgeving (#13) test live achter Caddy (#15), de extensie vector (#58) en de dagelijkse back-up (#16); 6 december 2026: leerinhoud geïmporteerd op test (#32), export van de leerinhoud (#35).
 
 ## Server
 
@@ -41,7 +41,7 @@ Drie Compose-projecten, allemaal in de thuismap van `ubuntu`:
 
 **Besluit #7 (Loes, 4 december 2026): de app komt achter deze bestaande Caddy.**
 
-- De container `app` sluit aan op het bestaande netwerk `forgejo_default`. Dat is het netwerk `web` uit E7 §2. Aan Caddy zelf en aan de Compose-bestanden van Forgejo en Kindstem verandert niets.
+- ~~De container `app` sluit aan op het bestaande netwerk `forgejo_default`.~~ Sinds 9 december 2026 (#153, ADR 0038) praten Caddy en de app over het afgesloten netwerk `hanumanchalisa-web` (subnet `172.30.53.0/24`, Caddy op `172.30.53.2`). Dat is het netwerk `web` uit E7 §2. Caddy kreeg dat netwerk erbij in `/home/ubuntu/forgejo/docker-compose.yml` (kopie van daarvoor: `docker-compose.yml.2026-12-09-voor-hanumanchalisa-web`), met akkoord van Loes. Verder verandert er niets aan Caddy en aan Kindstem.
 - `db` en `cron` blijven op het eigen netwerk `intern` van de app.
 - Kindstem wordt maar op één plek geraakt: site-blokken in `/home/ubuntu/forgejo/Caddyfile`, voor `test.hanumanchalisa.nl` (staat erin sinds 5 december 2026, #15) en voor `hanumanchalisa.nl` met `www` (bij livegang). De bestaande blokken blijven ongewijzigd. De kopie van vóór #15 staat ernaast als `Caddyfile.2026-12-05-voor-hanumanchalisa`.
 - De Caddyfile is als los bestand in de container gekoppeld. Wijzig hem daarom zonder een nieuw bestand te maken (`>>` of `cat kopie > Caddyfile`); `mv` of een editor die een nieuw bestand schrijft, maakt dat de container de oude versie blijft zien.
@@ -97,7 +97,9 @@ Een nieuwe omgeving (bijv. prod) krijgt eerst haar logmap: `sudo install -d -o 1
 
 Gecontroleerd op 5 december 2026: logregels zijn JSON, zonder token, e-mailadres of volledig IP-adres; rotatie geforceerd, waarna de app zelf een nieuw bestand begon; Kindstem 200.
 
-**Bevinding:** bezoekers via IPv6 komen bij de app binnen met een adres uit het Docker-netwerk (172.18.x), via IPv4 met hun echte adres. Waarschijnlijk vertaalt Docker IPv6 naar IPv4 voor de gedeelde Caddy. Gevolg: alle IPv6-bezoekers delen één snelheidslimiet (#13), en het logboek ziet hun adres niet. Een oplossing raakt de gedeelde Caddy of Docker van Kindstem; dat beslist Loes.
+**Bevinding:** bezoekers via IPv6 komen bij de app binnen met een adres uit het Docker-netwerk (172.18.x), via IPv4 met hun echte adres. Waarschijnlijk vertaalt Docker IPv6 naar IPv4 voor de gedeelde Caddy. Gevolg: alle IPv6-bezoekers delen één snelheidslimiet (#13), en het logboek ziet hun adres niet. **Besluit (Loes, 9 december 2026, #153):** de domeinen van deze app krijgen geen AAAA-record; iedereen komt via IPv4 binnen met het echte adres. Ook `hanumanchalisa.nl` en `www` krijgen bij de livegang alleen een A-record.
+
+**Klok (V16.2.2):** de server synchroniseert met chrony (`timedatectl`: `NTPSynchronized=yes`, tijdzone UTC). De bewakingsdienst geeft die stand mee aan de bewaking (`KLOK_GESYNCHRONISEERD`); staat de klok niet gelijk, dan meldt de bewaking een storing. Na een wijziging aan `deploy/systemd/hanuman-bewaking@.service`: opnieuw installeren met `sudo install -m 644 …` en `sudo systemctl daemon-reload`.
 
 ## Mail versturen (#21, E7 §7, ADR 0033)
 
@@ -238,7 +240,9 @@ Strato ondertekent mail vanuit de mailbox info@ zelf met DKIM (`strato-dkim-0002
 | Tak | De kloon staat op de tak die getest wordt; uitrollen volgens P10-A |
 | Starten | `sudo sh -c 'cd /srv/hanumanchalisa/test && docker compose up -d --build'` |
 | Containers | `hanuman-test-app-1` (Gunicorn, gebruiker `app`, alleen-lezen) en `hanuman-test-db-1` (`pgvector/pgvector:0.8.2-pg17`), elk maximaal 512 MB |
-| Netwerken | `hanuman-test_intern` (afgesloten, app en database) en `forgejo_default` (alleen de app, alias `hanuman-test-app`) |
+| Netwerken | `hanuman-test_intern` (afgesloten: app, database, back-up, bewaking en de proxy `uit`), `hanumanchalisa-web` (afgesloten: alleen Caddy en de app, alias `hanuman-test-app`) en `hanuman-test_uitgaand` (alleen `uit`). Sinds 9 december 2026 (#153, ADR 0038) |
+| Uitgaand | Alleen via `hanuman-test-uit-1` (nginx, `deploy/uit/nginx.conf`): Mistral, Brevo (587), Better Stack, de opslag bij OVH. De rest wordt geweigerd |
+| Databasegebruiker | `hanuman_app` voor de app en de back-up: geen superuser, eigenaar van de eigen tabellen (`deploy/db/app-gebruiker.sh`). Wachtwoord `APP_DB_WACHTWOORD` in `.env`, door de server aangemaakt op 9 december 2026. De superuser `hanuman` (`POSTGRES_PASSWORD`) krijgt alleen de container `db` |
 | Volume | `hanuman-test_pgdata` |
 | Extensies | `vector` 0.8.2 (pgvector, ADR 0027), aangezet door de migratie `kennis.0001` op 5 december 2026 (#58) |
 | Poorten | Geen enkele poort open op de server; Caddy bereikt de app via het netwerk |
