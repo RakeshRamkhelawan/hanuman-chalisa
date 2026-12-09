@@ -6,7 +6,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     DJANGO_SETTINGS_MODULE=config.settings.prod
 
 # Voor de back-up (P11, ADR 0031): pg_dump 17, age om te versleutelen, curl om te uploaden.
-RUN apt-get update     && apt-get install -y --no-install-recommends postgresql-client-17 age curl     && rm -rf /var/lib/apt/lists/*
+# Elke bouw haalt ook de beveiligingsupdates van Debian binnen (V15.2.1, #154): het basisimage loopt
+# daar weken op achter.
+RUN apt-get update     && apt-get upgrade -y --no-install-recommends     && apt-get install -y --no-install-recommends postgresql-client-17 age curl     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 COPY requirements.txt /tmp/requirements.txt
