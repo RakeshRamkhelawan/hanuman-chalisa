@@ -135,6 +135,7 @@ AUTH_PASSWORD_VALIDATORS = [
         "OPTIONS": {"min_length": 12},
     },
     {"NAME": "accounts.wachtwoord.LeraarMinimaleLengte"},  # SEC-AUT-09: leraar 16 tekens
+    {"NAME": "accounts.wachtwoord.Contextwoorden"},  # ASVS V6.2.11 (#152)
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
 ]
 # Het beheerscherm (SEC-TOE-04) staat op dit pad; leeg = geen beheerscherm. Alleen in .env (P08).
@@ -236,3 +237,5 @@ LOGGING = {
     },
     "loggers": {"django": {"handlers": []}},
 }
+# Voorbeeldpagina van het ontwerpsysteem (E8); op productie uit (ASVS V13.4.5, #152).
+VOORBEELD = True

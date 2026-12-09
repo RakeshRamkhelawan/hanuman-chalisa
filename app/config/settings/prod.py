@@ -31,3 +31,6 @@ CSRF_COOKIE_NAME = "__Host-csrftoken"
 WHITENOISE_ALLOW_ALL_ORIGINS = False
 # Geen HSTS-preload: dat is een blijvende aanmelding bij de browsers, en E7 vraagt het niet.
 SILENCED_SYSTEM_CHECKS = ["security.W021"]
+# Geen voorbeeldpagina op productie (ASVS V13.4.5, V15.2.3, #152). Test draait ook met deze
+# instellingen en is te herkennen aan het extra wachtwoord (ADR 0030); daar blijft hij open.
+VOORBEELD = bool(TESTOMGEVING_WACHTWOORD)  # noqa: F405

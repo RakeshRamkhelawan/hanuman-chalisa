@@ -105,6 +105,7 @@ class Beheer(AdminSite):
                 formulier.add_error("wachtwoord", _("Dit wachtwoord klopt niet."))
             else:
                 afremmen.gelukt(email)
+                request.session.cycle_key()  # nieuwe sessie-ID na herauthenticatie (V7.2.4)
                 request.session[BEVESTIGD] = time.time()
                 return redirect(self._verder(request))
         context = {"formulier": formulier, "next": self._verder(request)}

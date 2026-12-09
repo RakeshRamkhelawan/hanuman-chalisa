@@ -211,12 +211,13 @@ class Herstelcode(Tijdstempels):
     def maak(cls, gebruiker: Gebruiker) -> list[str]:
         """Vervangt alle codes van de gebruiker; geeft de nieuwe, die nergens bewaard worden."""
         cls.objects.filter(gebruiker=gebruiker).delete()
-        # 64 bits per code: ook met alleen de hash uit de database niet terug te rekenen.
-        codes = [secrets.token_hex(8) for _ in range(cls.AANTAL)]
+        # 112 bits per code: dan mag de hash zonder salt (ASVS V6.5.2, #152); uit de hash in een
+        # back-up valt de code niet terug te rekenen.
+        codes = [secrets.token_hex(14) for _ in range(cls.AANTAL)]
         Herstelcode.objects.bulk_create(
             [Herstelcode(gebruiker=gebruiker, code_hash=_hash(c)) for c in codes]
         )
-        return ["-".join(c[i : i + 4] for i in range(0, 16, 4)) for c in codes]
+        return ["-".join(c[i : i + 4] for i in range(0, len(c), 4)) for c in codes]
 
     @classmethod
     def gebruik(cls, gebruiker: Gebruiker, code: str) -> bool:

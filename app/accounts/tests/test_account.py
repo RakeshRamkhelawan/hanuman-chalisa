@@ -31,6 +31,17 @@ def link(mail: Uitgaand) -> str:
     return re.search(r"https?://[^/\s]+(/\S+)", mail.tekst).group(1)
 
 
+@pytest.mark.eis("SEC-SES-05")
+def test_uitloggen_op_elke_pagina_na_inloggen(client, client_a, client_leraar):
+    """ASVS V7.4.4 (#152): ook op de leraarsschermen, niet voor wie niet ingelogd is."""
+    knop = 'action="/uitloggen/"'
+    for adres in ("/pad/", "/reflecties/", "/reciteren/", "/account/", "/privacy/"):
+        assert knop in client_a.get(adres).content.decode(), adres
+    for adres in ("/leraar/", "/leraar/feedback/"):
+        assert knop in client_leraar.get(adres).content.decode(), adres
+    assert knop not in client.get("/privacy/").content.decode()
+
+
 def test_alleen_ingelogd(client):
     assert client.get("/account/")["Location"].startswith("/inloggen/?next=/account/")
 

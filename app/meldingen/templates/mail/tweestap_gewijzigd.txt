@@ -1,0 +1,7 @@
+{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% translate "De tweestapsverificatie van je account is zojuist aangezet of uitgezet." %}
+
+{% translate "Was jij dit? Dan hoef je niets te doen." %}
+
+{% translate "Was jij dit niet? Kies dan meteen een nieuw wachtwoord:" %}
+
+{{ link }}{% endblock %}

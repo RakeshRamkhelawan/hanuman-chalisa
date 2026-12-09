@@ -3,6 +3,7 @@ SEC-AUT, SEC-SES-01 t/m 05). Mijn pad staat in `leerpad.views`."""
 
 import time
 from base64 import b32encode
+from collections.abc import Callable
 from datetime import timedelta
 
 import qrcode
@@ -34,7 +35,7 @@ from accounts.forms import (
     InlogFormulier,
     NaamFormulier,
     NieuwWachtwoordFormulier,
-    WachtwoordFormulier,
+    TweestapFormulier,
     WachtwoordWijzigenFormulier,
 )
 from accounts.models import BekendApparaat, Gebruiker, Herstelcode, Token
@@ -69,12 +70,15 @@ def aanmelden(request: HttpRequest) -> HttpResponse:
     if request.method == "POST" and formulier.is_valid():
         gegevens = formulier.cleaned_data
         if not afremmen.aanmelden(klant_ip(request)):
+            log(Soort.AANMELDLIMIET)  # ASVS V16.3.3 (#152)
             formulier.add_error(
                 None, _("Er zijn vanaf dit adres te veel aanmeldingen. Probeer het over een uur.")
             )
             status = 429
         else:
-            if not gegevens["website"]:  # een ingevuld lokveld: een bot, geen account (FR-ACC-12)
+            if gegevens["website"]:  # een ingevuld lokveld: een bot, geen account (FR-ACC-12)
+                log(Soort.LOKVELD)  # ASVS V16.3.3 (#152)
+            else:
                 _maak_account(request, gegevens)
             # Altijd dezelfde vervolgpagina, ook bij een bestaand adres (FR-ACC-06).
             return redirect("aanmelden_verstuurd")
@@ -170,7 +174,7 @@ def inloggen(request: HttpRequest) -> HttpResponse:
     status, onbevestigd = 200, False
     if request.method == "POST" and formulier.is_valid():
         email, ip = formulier.cleaned_data["email"], klant_ip(request)
-        bekend = BekendApparaat.bekend(email, request.COOKIES.get(apparaat.COOKIE))
+        bekend = BekendApparaat.bekend(email, request.COOKIES.get(apparaat.cookienaam()))
         if wacht := afremmen.wachttijd(email, ip, bekend):
             formulier.add_error(
                 None, _("Te veel pogingen. Probeer het over %(n)s seconden opnieuw.") % {"n": wacht}
@@ -448,31 +452,58 @@ def _qr(apparaat: TOTPDevice) -> dict:
     return {"pad": beeld.path.get("d"), "maat": beeld.pixel_size // beeld.box_size}
 
 
-@sensitive_post_parameters("code")
+def _tweestap_bevestigd(
+    request: HttpRequest, formulier: TweestapFormulier, code_klopt: Callable[[str], bool]
+) -> int | None:
+    """None als wachtwoord én code kloppen (ASVS V7.5.1, #152); anders de status, met de fout in
+    het formulier. Foute pogingen tellen mee met het afremmen van inloggen (SEC-AUT-03)."""
+    gebruiker: Gebruiker = request.user  # type: ignore[assignment]  # ingelogd
+    email, ip = gebruiker.email, klant_ip(request)
+    if wacht := afremmen.wachttijd(email, ip):
+        melding = _("Te veel pogingen. Probeer het over %(n)s seconden opnieuw.")
+        formulier.add_error(None, melding % {"n": wacht})
+        return 429
+    if not formulier.is_valid():
+        return 200
+    if not gebruiker.check_password(formulier.cleaned_data["wachtwoord"]):
+        afremmen.fout(email, ip)
+        formulier.add_error("wachtwoord", ONJUIST_WACHTWOORD)
+        return 200
+    if not code_klopt(formulier.cleaned_data["code"].strip()):
+        afremmen.fout(email, ip, Soort.CODE_FOUT)
+        melding = _("Deze code klopt niet. Kijk of de tijd op je telefoon klopt.")
+        formulier.add_error("code", melding)
+        return 200
+    # Een mail naar het adres van het account: zo merkt de eigenaar een overgenomen sessie.
+    link = request.build_absolute_uri(reverse("wachtwoord_vergeten"))
+    zet_klaar(email, "tweestap_gewijzigd", link=link)
+    return None
+
+
+@sensitive_post_parameters("code", "wachtwoord")
 @ingelogd
 @csrf_protect
 @never_cache
 def tweestap(request: HttpRequest) -> HttpResponse:
-    """Tweestapsverificatie aanzetten (FR-ACC-08, SEC-AUT-04): pas na een goede code staat het
-    aan; dan volgen de herstelcodes, die alleen in dit antwoord staan."""
+    """Tweestapsverificatie aanzetten (FR-ACC-08, SEC-AUT-04): pas na een goede code en het
+    wachtwoord staat het aan; dan volgen de herstelcodes, die alleen in dit antwoord staan."""
     gebruiker: Gebruiker = request.user  # type: ignore[assignment]  # ingelogd
     if user_has_device(gebruiker, confirmed=True):
-        context = {"aan": True, "formulier": WachtwoordFormulier()}
+        context = {"aan": True, "formulier": TweestapFormulier()}
         return render(request, "accounts/tweestap.html", context)
     # Dezelfde sleutel bij opnieuw laden, zodat een al gescande QR-code blijft werken.
     apparaat = TOTPDevice.objects.filter(user=gebruiker, confirmed=False).first()
     apparaat = apparaat or TOTPDevice.objects.create(user=gebruiker, name="app", confirmed=False)
-    formulier = CodeFormulier(request.POST or None)
-    if request.method == "POST" and formulier.is_valid():
-        if apparaat.verify_token(formulier.cleaned_data["code"].strip()):
+    formulier = TweestapFormulier(request.POST or None)
+    status = 200
+    if request.method == "POST":
+        status = _tweestap_bevestigd(request, formulier, apparaat.verify_token) or 0
+        if not status:
             apparaat.confirmed = True
             apparaat.save(update_fields=["confirmed"])
             codes = Herstelcode.maak(gebruiker)
             log(Soort.TWEESTAP_AAN)
             return render(request, "accounts/tweestap.html", {"aan": True, "codes": codes})
-        formulier.add_error(
-            "code", _("Deze code klopt niet. Kijk of de tijd op je telefoon klopt.")
-        )
     context = {
         "formulier": formulier,
         "qr": _qr(apparaat),
@@ -480,32 +511,24 @@ def tweestap(request: HttpRequest) -> HttpResponse:
         "sleutel": b32encode(apparaat.bin_key).decode(),
         "uit": "uit" in request.GET,
     }
-    return render(request, "accounts/tweestap.html", context)
+    return render(request, "accounts/tweestap.html", context, status=status)
 
 
-@sensitive_post_parameters("wachtwoord")
+@sensitive_post_parameters("code", "wachtwoord")
 @ingelogd
 @require_POST
 @csrf_protect
 def tweestap_uit(request: HttpRequest) -> HttpResponse:
-    """Uitzetten kan alleen met het wachtwoord; apparaat en herstelcodes verdwijnen."""
+    """Uitzetten kan alleen met het wachtwoord én een code uit de app of een herstelcode;
+    apparaat en herstelcodes verdwijnen."""
     gebruiker: Gebruiker = request.user  # type: ignore[assignment]  # ingelogd
-    email, ip = gebruiker.email, klant_ip(request)
-    formulier = WachtwoordFormulier(request.POST)
-    status = 200
-    if wacht := afremmen.wachttijd(email, ip):
-        formulier.add_error(
-            None, _("Te veel pogingen. Probeer het over %(n)s seconden opnieuw.") % {"n": wacht}
-        )
-        status = 429
-    elif formulier.is_valid() and gebruiker.check_password(formulier.cleaned_data["wachtwoord"]):
+    formulier = TweestapFormulier(request.POST)
+    status = _tweestap_bevestigd(request, formulier, lambda code: _code_klopt(gebruiker, code))
+    if status is None:
         with transaction.atomic():
             TOTPDevice.objects.filter(user=gebruiker).delete()
             Herstelcode.objects.filter(gebruiker=gebruiker).delete()
         log(Soort.TWEESTAP_UIT)
         return redirect("/account/tweestap/?uit")
-    else:
-        afremmen.fout(email, ip)
-        formulier.add_error(None, ONJUIST_WACHTWOORD)
     context = {"aan": True, "formulier": formulier}
     return render(request, "accounts/tweestap.html", context, status=status)

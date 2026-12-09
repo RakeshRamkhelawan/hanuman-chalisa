@@ -7,3 +7,5 @@
 htmlcov
 app/staticfiles
 docs
+# Geen testcode in het image (ASVS V15.2.3, #152); de app importeert er niets uit.
+app/*/tests

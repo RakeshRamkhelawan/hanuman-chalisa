@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from accounts.models import Gebruiker, Token
 from accounts.tests.conftest import Klok
+from kern.models import Beveiligingslog
 from meldingen.models import Uitgaand
 
 pytestmark = pytest.mark.django_db
@@ -76,6 +77,9 @@ def test_te_kort_of_veelgebruikt_wachtwoord_geweigerd(client):
     kort = aanmelden(client, wachtwoord=secrets.token_hex(5)[:9]).content.decode()
     assert "te kort: gebruik minstens 12 tekens" in kort
     assert "te algemeen" in aanmelden(client, wachtwoord=_veelgebruikt()).content.decode()
+    # Woorden van deze site, ook met hoofdletters midden in een zin (ASVS V6.2.11, #152).
+    for zin in ("Ik zing de HANUMAN elke dag", f"chalisa-{secrets.token_hex(4)}"):
+        assert "woorden van deze site" in aanmelden(client, wachtwoord=zin).content.decode()
     assert not Gebruiker.objects.exists()
 
 
@@ -90,18 +94,22 @@ def test_bestaand_adres_geeft_hetzelfde_vervolg_en_een_andere_mail(client):
     assert Token.objects.count() == 1
 
 
-@pytest.mark.eis("FR-ACC-12")
+@pytest.mark.eis("FR-ACC-12", "SEC-LOG-01")
 def test_ingevuld_lokveld_geeft_geen_account_maar_wel_een_nette_pagina(client):
     assert aanmelden(client, website="https://spam.test")["Location"] == "/aanmelden/verstuurd/"
+    # ASVS V16.3.3 (#152): de poging staat in het beveiligingslog, zonder adres.
+    regel = Beveiligingslog.objects.get()
+    assert regel.gebeurtenis == "lokveld" and "spam" not in str(regel.extra)
     assert not Gebruiker.objects.exists() and not Uitgaand.objects.exists()
 
 
-@pytest.mark.eis("FR-ACC-12", "SEC-AUT-12")
+@pytest.mark.eis("FR-ACC-12", "SEC-AUT-12", "SEC-LOG-01")
 def test_zesde_aanmelding_per_ip_binnen_het_uur_geweigerd(client, klok: Klok):
     for n in range(5):
         assert aanmelden(client, ip=PUBLIEK, email=f"s{n}@voorbeeld.test").status_code == 302
     antwoord = aanmelden(client, ip=PUBLIEK, email="s5@voorbeeld.test")
     assert antwoord.status_code == 429 and "te veel aanmeldingen" in antwoord.content.decode()
+    assert Beveiligingslog.objects.filter(gebeurtenis="aanmeldlimiet").count() == 1  # V16.3.3
     assert aanmelden(client, ip="9.9.9.9", email="s6@voorbeeld.test").status_code == 302
     klok.verder(3601)
     assert aanmelden(client, ip=PUBLIEK, email="s7@voorbeeld.test").status_code == 302

@@ -48,7 +48,10 @@ class AanmeldFormulier(forms.Form):
         label=_("Wachtwoord"),
         strip=False,
         max_length=128,
-        help_text=_("Minstens 12 tekens. Een zin van een paar woorden werkt goed."),
+        help_text=_(
+            "Minstens 12 tekens, zonder “hanuman” of “chalisa”. "
+            "Een zin van een paar woorden werkt goed."
+        ),
         widget=forms.PasswordInput(
             attrs={"autocomplete": "new-password", "aria-describedby": "hulp_wachtwoord"}
         ),
@@ -97,7 +100,10 @@ class NieuwWachtwoordFormulier(forms.Form):
         label=_("Nieuw wachtwoord"),
         strip=False,
         max_length=128,
-        help_text=_("Minstens 12 tekens. Een zin van een paar woorden werkt goed."),
+        help_text=_(
+            "Minstens 12 tekens, zonder “hanuman” of “chalisa”. "
+            "Een zin van een paar woorden werkt goed."
+        ),
         widget=forms.PasswordInput(
             attrs={"autocomplete": "new-password", "aria-describedby": "hulp_wachtwoord"}
         ),
@@ -108,7 +114,8 @@ class NieuwWachtwoordFormulier(forms.Form):
         super().__init__(*args, **kwargs)
         if gebruiker.is_leraar:  # SEC-AUT-09
             self.fields["wachtwoord"].help_text = _(
-                "Minstens 16 tekens. Een zin van een paar woorden werkt goed."
+                "Minstens 16 tekens, zonder “hanuman” of “chalisa”. "
+                "Een zin van een paar woorden werkt goed."
             )
 
     def clean_wachtwoord(self) -> str:
@@ -122,7 +129,7 @@ class CodeFormulier(forms.Form):
 
     code = forms.CharField(
         label=_("Code"),
-        max_length=20,
+        max_length=40,  # herstelcode: 28 tekens plus streepjes (#152)
         widget=forms.TextInput(
             attrs={"autocomplete": "one-time-code", "aria-describedby": "hulp_code"}
         ),
@@ -136,6 +143,11 @@ class WachtwoordFormulier(forms.Form):
         max_length=128,  # zo lang mag een nieuw wachtwoord; Argon2 krijgt geen megabytes
         widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
     )
+
+
+class TweestapFormulier(CodeFormulier, WachtwoordFormulier):
+    """Tweestap aan- of uitzetten: een code én het wachtwoord, zodat wie een sessie overneemt de
+    eigenaar niet buitensluit (ASVS V7.5.1, #152)."""
 
 
 class NaamFormulier(forms.Form):

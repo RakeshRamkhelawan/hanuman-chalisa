@@ -90,7 +90,7 @@ def test_tweestap_aan_foute_code_en_uit(client, klok):
     client.post("/inloggen/code/", {"code": herstelcodes[0]})
     assert len(regels(Soort.INLOGGEN_GELUKT)) == 2
 
-    client.post("/account/tweestap/uit/", {"wachtwoord": WACHTWOORD})
+    client.post("/account/tweestap/uit/", {"wachtwoord": WACHTWOORD, "code": herstelcodes[1]})
     assert [r["gebruiker_id"] for r in regels(Soort.TWEESTAP_UIT)] == [sita.pk]
 
 
@@ -179,7 +179,7 @@ def test_geen_wachtwoord_e_mailadres_link_of_volledig_ip_in_het_log():
     inloggen(client, wachtwoord=nieuw, ip=PUBLIEK)
     client.get("/account/tweestap/")
     sleutel = TOTPDevice.objects.get().key
-    client.post("/account/tweestap/", {"code": code(TOTPDevice.objects.get())})
+    client.post("/account/tweestap/", {"code": code(TOTPDevice.objects.get()), "wachtwoord": nieuw})
     assert Beveiligingslog.objects.count() >= 5
 
     alles = json.dumps(list(Beveiligingslog.objects.values()), default=str)

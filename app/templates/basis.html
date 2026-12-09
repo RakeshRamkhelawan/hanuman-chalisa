@@ -48,6 +48,15 @@
                             <a href="{{ donatie_url }}" rel="noopener noreferrer">{% translate "Doneren" %}</a>
                         </li>
                     {% endif %}
+                    {% if user.is_authenticated %}
+                        {# Uitloggen op elke pagina na inloggen (ASVS V7.4.4, #152). #}
+                        <li>
+                            <form method="post" action="{% url 'uitloggen' %}">
+                                {% csrf_token %}
+                                <button class="voettekst__knop" type="submit">{% translate "Uitloggen" %}</button>
+                            </form>
+                        </li>
+                    {% endif %}
                 </ul>
             </footer>
         {% endblock %}
