@@ -2,7 +2,7 @@
 
 Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 
-**148 van 198 eisen hebben een test; 0 daarvan hebben een test die niet slaagt. Niet gedekt: 50.**
+**148 van 200 eisen hebben een test; 0 daarvan hebben een test die niet slaagt. Niet gedekt: 52.**
 
 ## 🔴 Niet gedekt
 
@@ -33,6 +33,7 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | NFR-KOS-02 |  |
 | NFR-KOS-03 |  |
 | SEC-AUT-05 |  |
+| SEC-SES-06 |  |
 | SEC-INV-03 |  |
 | SEC-INV-04 |  |
 | SEC-INV-05 |  |
@@ -47,6 +48,7 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | SEC-KET-02 |  |
 | SEC-KET-03 |  |
 | SEC-KET-04 |  |
+| SEC-KET-05 |  |
 | KWA-01 |  |
 | KWA-02 |  |
 | KWA-03 |  |
@@ -162,7 +164,7 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | NFR-PRV-02 |  | ✅ | `app/kern/tests/test_logboek.py::test_onbekende_pagina_logt_route_en_kort_ip_maar_geen_link` (passed)<br>`app/kern/tests/test_logboek.py::test_fout_toont_geen_details_en_logt_soort_zonder_invoer` (passed)<br>`app/meldingen/tests/test_mail.py::test_na_vijf_pogingen_opgegeven_met_fout_in_het_logboek` (passed) |
 | NFR-PRV-03 |  | ✅ | `app/kern/tests/test_ontwerp.py::test_geen_externe_bronnen_in_templates_en_statische_bestanden` (passed)<br>`app/kern/tests/test_browser.py::test_alles_komt_van_de_eigen_site[chromium]` (passed)<br>`app/kern/tests/test_browser.py::test_eigen_lettertypen_zijn_geladen[chromium]` (passed) |
 | NFR-PRV-05 |  | ✅ | `app/privacy/tests/test_privacy.py::test_verwijderen_laat_geen_rij_van_de_student_achter` (passed) |
-| SEC-AUT-01 |  | ✅ | `app/accounts/tests/test_aanmelden.py::test_te_kort_of_veelgebruikt_wachtwoord_geweigerd` (passed)<br>`app/accounts/tests/test_account.py::test_nieuw_wachtwoord_volgt_de_regels_met_nederlandse_melding` (passed)<br>`app/accounts/tests/test_herstel.py::test_nieuw_wachtwoord_volgt_de_regels_en_de_link_blijft_dan_geldig` (passed) |
+| SEC-AUT-01 |  | ✅ | `app/accounts/tests/test_aanmelden.py::test_te_kort_of_veelgebruikt_wachtwoord_geweigerd` (passed)<br>`app/accounts/tests/test_aanmelden.py::test_gelekt_wachtwoord_buiten_de_lijst_van_django_geweigerd` (passed)<br>`app/accounts/tests/test_account.py::test_nieuw_wachtwoord_volgt_de_regels_met_nederlandse_melding` (passed)<br>`app/accounts/tests/test_herstel.py::test_nieuw_wachtwoord_volgt_de_regels_en_de_link_blijft_dan_geldig` (passed) |
 | SEC-AUT-02 |  | ✅ | `app/accounts/tests/test_gebruiker.py::test_wachtwoord_met_argon2id` (passed) |
 | SEC-AUT-03 |  | ✅ | `app/accounts/tests/test_account.py::test_foute_huidige_wachtwoorden_worden_afgeremd` (passed)<br>`app/accounts/tests/test_inloggen.py::test_student_wacht_na_5_en_is_geblokkeerd_na_10_foute_pogingen` (passed)<br>`app/accounts/tests/test_inloggen.py::test_ip_adres_geblokkeerd_na_10_foute_pogingen_op_verschillende_adressen` (passed)<br>`app/accounts/tests/test_inloggen.py::test_geen_mailadres_in_de_cachetabel` (passed)<br>`app/accounts/tests/test_tweestap.py::test_foute_codes_worden_afgeremd` (passed)<br>`app/accounts/tests/test_tweestap.py::test_foute_wachtwoorden_bij_uitzetten_worden_afgeremd` (passed) |
 | SEC-AUT-04 |  | ✅ | `app/accounts/tests/test_tweestap.py::test_aanzetten_pas_na_een_goede_code_met_eenmalig_getoonde_herstelcodes` (passed)<br>`app/accounts/tests/test_tweestap.py::test_herstelcode_werkt_een_keer` (passed)<br>`app/kern/tests/test_beheer.py::test_beheerder_zonder_tweestap_ziet_geen_studentgegevens_en_geen_beheer` (passed) |
@@ -203,7 +205,7 @@ Gemaakt met `make eisen` (E6); niet met de hand bewerken.
 | SEC-EXT-03 |  | ✅ | `app/gids/tests/test_gids.py::test_geen_persoonsgegevens_naar_mistral` (passed) |
 | SEC-LOG-01 |  | ✅ | `app/accounts/tests/test_aanmelden.py::test_ingevuld_lokveld_geeft_geen_account_maar_wel_een_nette_pagina` (passed)<br>`app/accounts/tests/test_aanmelden.py::test_zesde_aanmelding_per_ip_binnen_het_uur_geweigerd` (passed)<br>`app/accounts/tests/test_account.py::test_wachtwoord_en_email_gewijzigd_staan_in_het_beveiligingslog` (passed)<br>`app/begeleiding/tests/test_begeleiding.py::test_blokkeren_eigen_student_kan_niet_meer_inloggen` (passed)<br>`app/gids/tests/test_moderatie.py::test_drie_weigeringen_in_24_uur_schorsen_en_melden_zonder_tekst` (passed)<br>`app/kern/tests/test_beveiligingslog.py::test_inloggen_gelukt_met_kort_ip` (passed)<br>`app/kern/tests/test_beveiligingslog.py::test_inloggen_mislukt_met_account_en_bij_onbekend_adres_zonder` (passed)<br>`app/kern/tests/test_beveiligingslog.py::test_blokkade_na_te_veel_foute_pogingen` (passed)<br>`app/kern/tests/test_beveiligingslog.py::test_tweestap_aan_foute_code_en_uit` (passed)<br>`app/kern/tests/test_beveiligingslog.py::test_wachtwoord_gewijzigd_via_wachtwoord_vergeten` (passed)<br>`app/kern/tests/test_beveiligingslog.py::test_toegang_geweigerd_op_een_leraarspagina_alleen_voor_wie_ingelogd_is` (passed)<br>`app/kern/tests/test_beveiligingslog.py::test_toegang_geweigerd_voor_het_object_van_een_ander` (passed)<br>`app/kern/tests/test_beveiligingslog.py::test_toegang_geweigerd_op_het_beheerscherm_voor_iedereen_behalve_de_leraar` (passed)<br>`app/kern/tests/test_beveiligingslog.py::test_rol_gewijzigd_via_zet_rol` (passed)<br>`app/kern/tests/test_beveiligingslog.py::test_beheerscherm_toont_het_log_alleen_lezen` (passed)<br>`app/kern/tests/test_snelheidslimiet.py::test_eerste_verzoek_boven_de_limiet_in_het_beveiligingslog` (passed) |
 | SEC-LOG-02 |  | ✅ | `app/accounts/tests/test_account.py::test_wachtwoord_en_email_gewijzigd_staan_in_het_beveiligingslog` (passed)<br>`app/kern/tests/test_beveiligingslog.py::test_inloggen_gelukt_met_kort_ip` (passed)<br>`app/kern/tests/test_beveiligingslog.py::test_geen_wachtwoord_e_mailadres_link_of_volledig_ip_in_het_log` (passed)<br>`app/kern/tests/test_logboek.py::test_onbekende_pagina_logt_route_en_kort_ip_maar_geen_link` (passed)<br>`app/kern/tests/test_logboek.py::test_fout_toont_geen_details_en_logt_soort_zonder_invoer` (passed)<br>`app/kern/tests/test_bewaking.py::test_klok_niet_gesynchroniseerd_of_onbekend_meldt_storing[no]` (passed)<br>`app/kern/tests/test_bewaking.py::test_klok_niet_gesynchroniseerd_of_onbekend_meldt_storing[None]` (passed) |
-| SEC-LOG-03 |  | ✅ | `app/accounts/tests/test_opruimen.py::test_beveiligingslog_ouder_dan_90_dagen_verdwijnt` (passed) |
+| SEC-LOG-03 |  | ✅ | `app/accounts/tests/test_opruimen.py::test_beveiligingslog_ouder_dan_90_dagen_verdwijnt` (passed)<br>`app/kern/tests/test_compose.py::test_docker_logs_van_elke_blijvende_dienst_begrensd` (passed) |
 | SEC-LOG-04 |  | ✅ | `app/kern/tests/test_logboek.py::test_fout_toont_geen_details_en_logt_soort_zonder_invoer` (passed)<br>`app/kern/tests/test_logboek.py::test_onbekende_pagina_toont_eigen_foutpagina` (passed) |
 | SEC-DAT-01 |  | ✅ | `app/kern/tests/test_compose.py::test_database_alleen_op_het_interne_netwerk` (passed)<br>`app/kern/tests/test_compose.py::test_alleen_de_proxy_komt_op_internet_en_alleen_naar_de_lijst` (passed) |
 | SEC-DAT-02 |  | ✅ | `app/kern/tests/test_backup.py::test_mislukte_dump_laat_geen_back_up_achter` (passed) |

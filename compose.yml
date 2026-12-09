@@ -15,6 +15,12 @@ x-uitgaand: &uitgaand
   - s3.de.io.cloud.ovh.net
   - smtp-relay.brevo.com
 
+x-logboek: &logboek
+  # Docker-logs begrensd (#154, SEC-LOG-03): zonder grens groeien ze tot de container opnieuw gemaakt
+  # wordt. Het logboek dat 90 dagen blijft, is app.jsonl; dit is alleen het venster voor `docker logs`.
+  driver: json-file
+  options: {max-size: 5m, max-file: "2"}
+
 services:
   app:
     build: .
@@ -62,6 +68,7 @@ services:
       # Logboek (E7 §9); eigenaar uid 10001, rechten 700; logrotate bewaart 90 dagen (SEC-LOG-03).
       - /srv/hanumanchalisa/logs/${OMGEVING}:/logs
     restart: unless-stopped
+    logging: *logboek
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -93,6 +100,7 @@ services:
     volumes:
       - ./deploy/uit/nginx.conf:/etc/nginx/nginx.conf:ro
     restart: unless-stopped
+    logging: *logboek
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -163,6 +171,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?zet POSTGRES_PASSWORD in .env}
       APP_DB_WACHTWOORD: ${APP_DB_WACHTWOORD}  # voor deploy/db/app-gebruiker.sh
     restart: unless-stopped
+    logging: *logboek
     security_opt: [no-new-privileges:true]
     mem_limit: 512m
     volumes:

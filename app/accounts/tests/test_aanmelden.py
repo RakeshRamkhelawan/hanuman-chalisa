@@ -7,6 +7,7 @@ from pathlib import Path
 
 import django.contrib.auth
 import pytest
+from django.conf import settings
 from django.utils import timezone
 
 from accounts.models import Gebruiker, Token
@@ -80,6 +81,18 @@ def test_te_kort_of_veelgebruikt_wachtwoord_geweigerd(client):
     # Woorden van deze site, ook met hoofdletters midden in een zin (ASVS V6.2.11, #152).
     for zin in ("Ik zing de HANUMAN elke dag", f"chalisa-{secrets.token_hex(4)}"):
         assert "woorden van deze site" in aanmelden(client, wachtwoord=zin).content.decode()
+
+
+@pytest.mark.eis("SEC-AUT-01")
+def test_gelekt_wachtwoord_buiten_de_lijst_van_django_geweigerd(client):
+    """ASVS V6.2.12 (#154): de eigen lijst van gelekte wachtwoorden, niet alleen die van Django."""
+    eigen = Path(settings.BASE_DIR) / "accounts" / "gelekte-wachtwoorden.txt.gz"
+    regels = gzip.decompress(eigen.read_bytes()).decode().splitlines()
+    django_lijst = Path(django.contrib.auth.__file__).parent / "common-passwords.txt.gz"
+    van_django = set(gzip.decompress(django_lijst.read_bytes()).decode().splitlines())
+    assert len(regels) > 40_000 and all(len(w) >= 12 for w in regels)
+    gelekt = next(w for w in regels if w not in van_django and "hanuman" not in w)
+    assert "te algemeen" in aanmelden(client, wachtwoord=gelekt.upper()).content.decode()
     assert not Gebruiker.objects.exists()
 
 

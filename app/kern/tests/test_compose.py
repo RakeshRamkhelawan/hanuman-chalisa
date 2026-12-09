@@ -35,6 +35,16 @@ def test_elke_dienst_herstart_heeft_geheugengrens_en_gezondheidscheck():
     assert "/gezond" in " ".join(DIENSTEN["app"]["healthcheck"]["test"])
 
 
+@pytest.mark.eis("SEC-LOG-03")
+def test_docker_logs_van_elke_blijvende_dienst_begrensd():
+    """#154: zonder grens groeit `docker logs` tot de container opnieuw gemaakt wordt."""
+    for naam, dienst in BLIJVEND.items():
+        opties = dienst["logging"]["options"]
+        assert dienst["logging"]["driver"] == "json-file", naam
+        assert opties["max-size"].endswith("m") and int(opties["max-size"][:-1]) <= 10, naam
+        assert int(opties["max-file"]) <= 3, naam
+
+
 @pytest.mark.eis("SEC-DAT-05")
 @pytest.mark.parametrize("naam", ["backup", "bewaking"])
 def test_beheertaken_alleen_op_afroep_niet_als_root_en_met_beperkt_geheugen(naam):

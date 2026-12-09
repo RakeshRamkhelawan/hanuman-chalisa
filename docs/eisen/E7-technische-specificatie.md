@@ -261,6 +261,21 @@ Via de wachtrij (`meldingen.Uitgaand`), verstuurd door cron elke minuut, max. 5 
 - Fouten van niveau ERROR: elk uur gecontroleerd; melding via een heartbeat in Better Stack, die Loes één keer per storing mailt (ADR 0032). Een e-mail per soort fout kan erbij zodra Brevo werkt (#21).
 - `/gezond` controleert: app draait, database bereikbaar. Externe uptime-dienst (P12) controleert elke 3 minuten.
 
+**Logging per laag (ASVS V16.1.1, #154).** Gemeten op de server op 9 december 2026. Lezen kan alleen wie via SSH als `ubuntu` binnenkomt (sudo), plus Loes als beheerder in het beheerscherm voor het beveiligingslog.
+
+| Laag | Wat | Formaat | Waar | Wie leest | Bewaard |
+| --- | --- | --- | --- | --- | --- |
+| App | Fouten, waarschuwingen, taken (`taak … klaar`); verkort IP, gebruiker-ID, geen inhoud (SEC-LOG-02) | JSON, één regel per gebeurtenis | `/srv/hanumanchalisa/logs/<omgeving>/app.jsonl` (map 700, `hanuman-app`) | root, `hanuman-app`; de bewaking alleen-lezen | 90 dagen, logrotate (SEC-LOG-03) |
+| App (venster) | Dezelfde regels via stdout | JSON | Docker-log van `app` | root, groep `docker` | Maximaal 2 × 5 MB, en weg zodra de container opnieuw gemaakt wordt (elke uitrol) |
+| Beveiligingslog | Gebeurtenissen van SEC-LOG-01, met verkort IP | Databasetabel `kern.Beveiligingslog` | PostgreSQL, en dus ook in de versleutelde back-up | De beheerder, alleen lezen in het beheerscherm | 90 dagen (`ruim_tokens_op`); in back-ups tot die verlopen (P11) |
+| PostgreSQL | Start, stop, checkpoints, fouten; bij een fout de SQL-opdracht. Geen verbindingen of gewone opdrachten (`log_statement=none`) | Tekst, standaard van PostgreSQL | Docker-log van `db` | root, groep `docker` | Maximaal 2 × 5 MB |
+| Proxy `uit` | Alleen waarschuwingen en fouten van nginx, geen verkeer | Tekst | Docker-log van `uit` | root, groep `docker` | Maximaal 2 × 5 MB |
+| Caddy (van Kindstem) | Start, certificaten, fouten. Geen toegangslog voor deze site: het site-blok heeft geen `log` | JSON | Docker-log van `forgejo-caddy-1` | root, groep `docker` | Geen grens (Docker-standaard); weg bij een nieuwe container. Hoort bij Kindstem, dus niet door ons begrensd |
+| Timers (systemd) | Start, einde en uitkomst van elke taak, met de uitvoer van de taak (`taak … klaar` met aantallen) | systemd-journaal | `/var/log/journal` | root, groepen `adm` en `systemd-journal` | Op grootte (standaard van journald, nu 761 MB); gedeeld met Kindstem, dus niet door ons ingekort |
+| Server | SSH-aanmeldingen en `sudo`-opdrachten (`auth.log`), systeemmeldingen (`syslog`), blokkades (`fail2ban.log`) | Tekst | `/var/log/` | root, groep `adm` | 4 weken (logrotate, wekelijks × 4) |
+
+Geen laag schrijft wachtwoorden, links of sleutels weg. Een `sudo`-opdracht komt met de hele opdrachtregel in `auth.log`; zet daarom geen e-mailadres of geheim in zo'n opdracht (P08).
+
 ## 10. Achtergrondtaken (timers)
 
 Elke taak is een systemd-timer op de server (ADR 0033). Django-taken draaien in de app-container die al loopt: `docker compose exec -T app python manage.py <taak>`.
@@ -279,7 +294,7 @@ Systemd legt per run start, einde en uitkomst vast (`journalctl -u <timer>`). Ee
 
 ## 11. Beveiligingsinstellingen Django (productie)
 
-`DEBUG=False`; `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS` (≥ 1 jaar, met subdomeinen), `SECURE_PROXY_SSL_HEADER` (achter Caddy), `SESSION_COOKIE_SECURE`, `SESSION_COOKIE_HTTPONLY`, `SESSION_COOKIE_SAMESITE="Lax"`, `CSRF_COOKIE_SECURE`, `X_FRAME_OPTIONS="DENY"`, `SECURE_REFERRER_POLICY="strict-origin-when-cross-origin"`, `SECURE_CROSS_ORIGIN_OPENER_POLICY="same-origin"`, `PASSWORD_HASHERS` met Argon2 eerst, wachtwoordvalidatie (min. 12, 16 voor leraar; lijst met veelgebruikte wachtwoorden, lokaal, geen externe dienst), sessieduur volgens SEC-SES. CSP volgens SEC-HDR-02. `manage.py check --deploy` schoon (KWA-11).
+`DEBUG=False`; `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS` (≥ 1 jaar, met subdomeinen), `SECURE_PROXY_SSL_HEADER` (achter Caddy), `SESSION_COOKIE_SECURE`, `SESSION_COOKIE_HTTPONLY`, `SESSION_COOKIE_SAMESITE="Lax"`, `CSRF_COOKIE_SECURE`, `X_FRAME_OPTIONS="DENY"`, `SECURE_REFERRER_POLICY="strict-origin-when-cross-origin"`, `SECURE_CROSS_ORIGIN_OPENER_POLICY="same-origin"`, `PASSWORD_HASHERS` met Argon2 eerst, wachtwoordvalidatie (min. 12, 16 voor leraar; lijst van 46.227 gelekte wachtwoorden van 12 tekens of meer, `accounts/gelekte-wachtwoorden.txt.gz`, lokaal, geen externe dienst; #154), sessieduur volgens SEC-SES. CSP volgens SEC-HDR-02. `manage.py check --deploy` schoon (KWA-11).
 
 ## 12. Testinfrastructuur
 

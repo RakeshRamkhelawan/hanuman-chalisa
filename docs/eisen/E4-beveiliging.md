@@ -28,6 +28,7 @@ De app voldoet aan OWASP ASVS 5.0.0 niveau 2 (ADR 0020). Hieronder staat wat dat
 | SEC-SES-03 | Studenten: sessie verloopt na 14 dagen, of na 2 uur zonder activiteit als "ingelogd blijven" uit staat |
 | SEC-SES-04 | Leraar: sessie verloopt na 30 minuten zonder activiteit en na 8 uur in totaal |
 | SEC-SES-05 | Uitloggen beëindigt de sessie op de server; wachtwoord wijzigen beëindigt alle andere sessies |
+| SEC-SES-06 | Geen maximum aan gelijktijdige sessies per account (ASVS V7.1.2, besluit Loes 9 december 2026, #154). Iemand mag op telefoon, tablet en computer tegelijk ingelogd zijn. Elke sessie vervalt los volgens SEC-SES-03/04; uitloggen beëindigt alleen die sessie, een nieuw wachtwoord of een andere rol beëindigt alle andere. Er is dus geen gedrag "bij het maximum". Wie een vreemde sessie vermoedt, wijzigt het wachtwoord |
 
 ## TOE — Toegangscontrole
 
@@ -122,6 +123,7 @@ De app voldoet aan OWASP ASVS 5.0.0 niveau 2 (ADR 0020). Hieronder staat wat dat
 | SEC-KET-02 | pip-audit bij elke push en maandelijks (P03, P13) |
 | SEC-KET-03 | Docker-images van officiële bronnen, vaste versie, maandelijks bijgewerkt |
 | SEC-KET-04 | Geen bibliotheken die niet onderhouden worden (laatste release > 2 jaar geleden) zonder reden |
+| SEC-KET-05 | Een bekend lek in een bibliotheek, image of Debian-pakket is binnen een vaste termijn naar ernst gedicht, op test en productie (ASVS V15.1.1, V15.2.1; termijnen in P13). Elke bouw van het image haalt de beveiligingsupdates van Debian binnen (#154) |
 
 ## VER — Verificatie vóór livegang
 
