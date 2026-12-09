@@ -161,6 +161,11 @@ CACHES = {
     }
 }
 SNELHEIDSLIMIET_PER_MINUUT = 300
+# Alleen van dit adres geloven we X-Forwarded-For (#153, H1): Caddy, met een vast adres op het eigen
+# netwerk (compose.yml). Lokaal en in de tests is dat de testclient.
+PROXY_ADRES = os.environ.get("PROXY_ADRES", "127.0.0.1")
+# Plafond tegen een mailbom via de Brevo-rekening (#153, H1); daarboven wacht de rest een uur.
+MAIL_PER_UUR = int(os.environ.get("MAIL_PER_UUR", "100"))
 # Extra wachtwoord voor de testomgeving (ADR 0030); leeg = uit, zoals op productie.
 TESTOMGEVING_WACHTWOORD = os.environ.get("TESTOMGEVING_WACHTWOORD", "")
 # NFR-BES-05: "1" = elke pagina toont de onderhoudsmelding (P10); /gezond blijft werken.

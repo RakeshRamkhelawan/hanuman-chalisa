@@ -12,6 +12,7 @@ import logging
 import traceback
 from datetime import UTC, datetime
 
+from django.conf import settings
 from django.http import HttpRequest
 
 # Het lopende verzoek, voor regels die Django of de app zonder verzoek erbij schrijft.
@@ -21,9 +22,13 @@ VERZOEK: contextvars.ContextVar[HttpRequest | None] = contextvars.ContextVar(
 
 
 def klant_ip(request: HttpRequest) -> str:
-    # Caddy zet de laatste waarde van X-Forwarded-For; de app is alleen via Caddy bereikbaar.
+    # Caddy zet de laatste waarde van X-Forwarded-For. Alleen van Caddy geloven we die: een andere
+    # container zou anders een adres kunnen verzinnen en de tellers per IP omzeilen (#153, H1).
+    afzender = request.META.get("REMOTE_ADDR", "")
+    if afzender != settings.PROXY_ADRES:
+        return afzender
     doorgestuurd = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[-1].strip()
-    return doorgestuurd or request.META.get("REMOTE_ADDR", "")
+    return doorgestuurd or afzender
 
 
 def kort_ip(ip: str) -> str:

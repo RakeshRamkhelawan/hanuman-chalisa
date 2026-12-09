@@ -1,17 +1,63 @@
 # Eén Compose-project per omgeving in /srv/hanumanchalisa/<omgeving>/ (E7 §2). Starten: docker compose up -d --build
-# OMGEVING (test of prod) en POSTGRES_PASSWORD (alleen letters en cijfers) staan in .env naast dit bestand (P08).
+# In .env naast dit bestand (P08): OMGEVING (test of prod), POSTGRES_PASSWORD (superuser, alleen voor
+# de database zelf) en APP_DB_WACHTWOORD (de app), beide alleen letters en cijfers.
+# Elke dienst krijgt alleen de variabelen uit .env die hij nodig heeft (#153, review #55 L6): een regel
+# zonder waarde neemt hem over uit .env, en ontbreekt hij daar, dan blijft hij weg.
+# Netwerken (#153, ADR 0038): app, back-up en bewaking komen niet zelf op internet. Caddy bereikt de
+# app via `hanumanchalisa-web`; uitgaand verkeer gaat via `uit`, alleen naar de diensten in
+# deploy/uit/nginx.conf.
 name: hanuman-${OMGEVING:?zet OMGEVING in .env}
+
+x-uitgaand: &uitgaand
+  # Op het netwerk intern dragen deze namen naar de proxy `uit` (deploy/uit/nginx.conf).
+  - api.eu.mistral.ai
+  - incidents.betterstack.com
+  - s3.de.io.cloud.ovh.net
+  - smtp-relay.brevo.com
 
 services:
   app:
     build: .
     image: hanumanchalisa-app:${OMGEVING}
-    env_file: .env
     environment:
-      DATABASE_URL: postgres://hanuman:${POSTGRES_PASSWORD:?zet POSTGRES_PASSWORD in .env}@db:5432/hanuman
+      DATABASE_URL: postgres://hanuman_app:${APP_DB_WACHTWOORD:?zet APP_DB_WACHTWOORD in .env}@db:5432/hanuman
       LOG_BESTAND: /logs/app.jsonl
       # Aan zonder .env te wijzigen: ONDERHOUDSMODUS=1 docker compose up -d app (P10)
       ONDERHOUDSMODUS: ${ONDERHOUDSMODUS:-0}
+      PROXY_ADRES: 172.30.53.2  # Caddy op hanumanchalisa-web; alleen hij mag X-Forwarded-For zetten
+      # Uit .env; kern/tests/test_compose.py controleert dat elke variabele van de app hier staat.
+      OMGEVING:
+      DJANGO_SECRET_KEY:
+      DJANGO_ALLOWED_HOSTS:
+      DJANGO_CSRF_TRUSTED_ORIGINS:
+      BEHEER_PAD:
+      TESTOMGEVING_WACHTWOORD:
+      VERANTWOORDELIJKE:
+      DONATIE_URL:
+      LOG_LEVEL:
+      EMAIL_HOST:
+      EMAIL_PORT:
+      EMAIL_USE_TLS:
+      EMAIL_HOST_USER:
+      EMAIL_HOST_PASSWORD:
+      EMAIL_FROM:
+      MAIL_PER_UUR:
+      MISTRAL_API_KEY:
+      MISTRAL_BASE_URL:
+      MISTRAL_MODEL:
+      MODERATIE_MODEL:
+      EMBED_MODEL:
+      GIDS_DAGLIMIET:
+      GIDS_TOTAAL_DAGLIMIET:
+      GIDS_NIEUW_DAGEN:
+      GIDS_NIEUW_DAGLIMIET:
+      GIDS_MAX_VRAAG_TEKENS:
+      GIDS_SCHORS_NA:
+      GIDS_SCHORS_UREN:
+      GIDS_TIMEOUT_SECONDEN:
+      KENNIS_BLOK_TOKENS:
+      KENNIS_OVERLAP_TOKENS:
+      KENNIS_TOP_N:
     volumes:
       # Logboek (E7 §9); eigenaar uid 10001, rechten 700; logrotate bewaart 90 dagen (SEC-LOG-03).
       - /srv/hanumanchalisa/logs/${OMGEVING}:/logs
@@ -40,17 +86,42 @@ services:
       start_period: 30s
       retries: 3
 
+  uit:
+    # De enige weg naar buiten (V13.2.5): TLS gaat er dicht doorheen, alleen naar de lijst in nginx.conf.
+    image: nginx:1.29.8-alpine
+    user: "101:101"  # nginx; Docker laat containers zonder rechten op poort 443 en 587 luisteren
+    volumes:
+      - ./deploy/uit/nginx.conf:/etc/nginx/nginx.conf:ro
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    healthcheck:
+      test: [CMD, nc, -z, 127.0.0.1, "443"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      intern:
+        aliases: *uitgaand
+      uitgaand: {}
+
   backup:
     # P11, ADR 0031: alleen op afroep, door de timer op de server: docker compose run --rm backup
     image: hanumanchalisa-app:${OMGEVING}
     profiles: [beheer]
     command: [python, /app/backup.py]
-    env_file: .env
     environment:
+      OMGEVING:
+      BACKUP_S3_SLEUTEL:
+      BACKUP_S3_GEHEIM:
+      BACKUP_HEARTBEAT_URL:
       PGHOST: db
-      PGUSER: hanuman
+      PGUSER: hanuman_app  # eigenaar van alle tabellen; geen superuser nodig
       PGDATABASE: hanuman
-      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGPASSWORD: ${APP_DB_WACHTWOORD}
       BACKUP_S3_URL: https://s3.de.io.cloud.ovh.net/hanumanchalisa-backups
       BACKUP_S3_REGIO: de
       # Openbare sleutel van age (niet geheim); de geheime sleutel staat alleen bij Loes (P08).
@@ -65,14 +136,16 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    networks: [intern, web]  # intern voor de database, web om de opslag bij OVH te bereiken
+    networks: [intern]  # de database, en via `uit` de opslag bij OVH en Better Stack
 
   bewaking:
     # P12, ADR 0032: elk uur door de timer op de server: docker compose run --rm bewaking
     image: hanumanchalisa-app:${OMGEVING}
     profiles: [beheer]
     command: [python, /app/bewaking.py]
-    env_file: .env
+    environment:
+      BEWAKING_HEARTBEAT_URL:
+      # De timer geeft KLOK_GESYNCHRONISEERD mee met `run -e` (deploy/systemd, V16.2.2).
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -80,19 +153,21 @@ services:
     mem_limit: 256m
     volumes:
       - /srv/hanumanchalisa/logs/${OMGEVING}:/logs:ro
-    networks: [web]  # alleen om Better Stack te bereiken; geen database nodig
+    networks: [intern]  # alleen om via `uit` Better Stack te bereiken
 
   db:
     image: pgvector/pgvector:0.8.2-pg17
     environment:
       POSTGRES_USER: hanuman
       POSTGRES_DB: hanuman
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?zet POSTGRES_PASSWORD in .env}
+      APP_DB_WACHTWOORD: ${APP_DB_WACHTWOORD}  # voor deploy/db/app-gebruiker.sh
     restart: unless-stopped
     security_opt: [no-new-privileges:true]
     mem_limit: 512m
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./deploy/db:/docker-entrypoint-initdb.d:ro  # maakt de gebruiker hanuman_app (V13.2.2)
     networks: [intern]
     healthcheck:
       test: [CMD, pg_isready, -U, hanuman, -d, hanuman]
@@ -103,9 +178,13 @@ services:
 networks:
   intern:
     internal: true  # SEC-DAT-01: geen verkeer naar of van buiten
+  uitgaand: {}  # alleen voor `uit`
   web:
+    # Afgesloten netwerk van alleen Caddy (172.30.53.2) en de app, voor test en productie samen.
+    # Eén keer aangemaakt op de server (docs/server.md):
+    #   docker network create --internal --subnet 172.30.53.0/24 hanumanchalisa-web
     external: true
-    name: ${WEB_NETWORK:-forgejo_default}  # het netwerk van de gedeelde Caddy (besluit #7)
+    name: ${WEB_NETWORK:-hanumanchalisa-web}
 
 volumes:
   pgdata:

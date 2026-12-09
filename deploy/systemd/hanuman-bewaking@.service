@@ -9,4 +9,5 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 WorkingDirectory=/srv/hanumanchalisa/%i
-ExecStart=/usr/bin/docker compose run --rm bewaking
+# De NTP-stand van de server gaat mee: de container ziet de klok van de server niet (V16.2.2, #153).
+ExecStart=/bin/sh -c 'exec /usr/bin/docker compose run --rm -e KLOK_GESYNCHRONISEERD="$$(/usr/bin/timedatectl show -p NTPSynchronized --value)" bewaking'

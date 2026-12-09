@@ -25,9 +25,10 @@ Per omgeving (`test`, `prod`) een eigen Compose-project in `/srv/hanumanchalisa/
 | --- | --- | --- | --- | --- |
 | `app` | eigen image (Python 3.13-slim, niet-root gebruiker) | Django + Gunicorn | `intern`, `web` | `static` (alleen-lezen voor Caddy) |
 | `db` | pgvector/pgvector op PostgreSQL 17 (vaste versie) | Database met vectorzoeken | `intern` | `pgdata` |
+| `uit` | nginx (vaste versie) | De enige weg naar buiten: alleen naar Mistral, Brevo, Better Stack en de opslag bij OVH (ADR 0038) | `intern`, `uitgaand` | — |
 | `cron` | zelfde image als `app` | Beheercommando's volgens schema (§10) | `intern` | — |
 
-- Caddy (één voor de hele server) praat via het netwerk `web` met `app`; `db` is nooit op `web`. Op de OVH-server is `web` het bestaande netwerk `forgejo_default` van de gedeelde Caddy (besluit #7, `docs/server.md`).
+- Caddy (één voor de hele server) praat via het netwerk `web` met `app`; `db` is nooit op `web`. Op de OVH-server is `web` het afgesloten netwerk `hanumanchalisa-web`, met alleen de gedeelde Caddy en de apps van deze site (ADR 0038, `docs/server.md`). `intern` is ook afgesloten: app, back-up en bewaking komen alleen via `uit` naar buiten. De app logt in de database in als `hanuman_app`, niet als superuser.
 - Containers draaien als niet-root, met alleen-lezen bestandssysteem waar mogelijk, en herstarten automatisch.
 - Gezondheidscheck in Compose op `/gezond`.
 - Image wordt op de server gebouwd vanaf een Git-tag (P10); geen images van derden behalve de officiële basisimages.

@@ -15,10 +15,10 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 
 | Status | Aantal |
 | --- | --- |
-| voldaan | 140 |
+| voldaan | 143 |
 | n.v.t. | 91 |
-| bewust afwijkend | 1 |
-| open | 21 |
+| bewust afwijkend | 3 |
+| open | 16 |
 | **Totaal** | **253** |
 
 ## V1 Codering en sanitisatie
@@ -271,9 +271,9 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 | V12.1.3 | mTLS-certificaten controleren vóór gebruik | n.v.t. | Geen mTLS |
 | V12.2.1 | TLS voor alle verkeer met de buitenwereld, zonder terugval | voldaan | Gemeten: http geeft 308 naar https; HSTS (V3.4.1) |
 | V12.2.2 | Publiek vertrouwde certificaten | voldaan | Let's Encrypt (gemeten; `docs/server.md`) |
-| V12.3.1 | Versleuteld protocol voor alle in- en uitgaande verbindingen | open | Naar buiten versleuteld: Mistral (https), Brevo (`EMAIL_USE_TLS`), Better Stack (`app/kern/tests/test_backup.py::test_heartbeat_alleen_over_https`), de opslag bij OVH (https) en SSH. Binnen de server niet: Caddy naar de app over http en de app naar de database zonder TLS (zie V12.3.3) |
+| V12.3.1 | Versleuteld protocol voor alle in- en uitgaande verbindingen | bewust afwijkend | Naar buiten versleuteld: Mistral (https), Brevo (STARTTLS), Better Stack (`app/kern/tests/test_backup.py::test_heartbeat_alleen_over_https`), de opslag bij OVH (https) en SSH; de proxy `uit` laat TLS dicht (ADR 0038). Binnen de server zonder TLS: Caddy naar de app en de app naar de database. Dat loopt over afgesloten netwerken met alleen eigen containers en Caddy (`hanumanchalisa-web`, `intern`), niet meer over het netwerk van Forgejo en zijn runner (ADR 0038, akkoord van Loes 9 december 2026): `app/kern/tests/test_compose.py::test_alleen_de_proxy_komt_op_internet_en_alleen_naar_de_lijst` |
 | V12.3.2 | TLS-clients controleren het certificaat van de server | voldaan | httpx controleert standaard (`gids/vraag.py`, `kennis/documenten.py`); de mail van Django gebruikt `ssl.create_default_context()`; curl in `app/backup.py` controleert standaard (SEC-EXT-01) |
-| V12.3.3 | TLS tussen interne HTTP-diensten, zonder terugval | open | Caddy praat over http met de app, via het Docker-netwerk `web` dat ook Kindstem en Forgejo gebruiken (`compose.yml`). Nodig: TLS of een eigen netwerk, of een ADR die het als bewuste afwijking vastlegt |
+| V12.3.3 | TLS tussen interne HTTP-diensten, zonder terugval | bewust afwijkend | Caddy praat over http met de app, op het afgesloten netwerk `hanumanchalisa-web` waar alleen Caddy en de apps van deze site op zitten (ADR 0038, akkoord van Loes 9 december 2026). TLS daarbinnen zou een certificaat in de gedeelde Caddy vragen. Rooktest op test 9 december 2026: de app zit alleen op `hanuman-test_intern` en `hanumanchalisa-web` |
 | V12.3.4 | Interne TLS met vertrouwde certificaten | n.v.t. | Er is nu geen interne TLS (zie V12.3.3) |
 
 ## V13 Configuratie
@@ -282,10 +282,10 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 | --- | --- | --- | --- |
 | V13.1.1 | Alle communicatie met andere diensten gedocumenteerd | voldaan | E7 §4, §7 en §8, `docs/privacy/verwerkers.md`, `docs/server.md`; gebruikers geven geen externe adressen op |
 | V13.2.1 | Verbindingen tussen backendonderdelen zijn geauthenticeerd | voldaan | Database met wachtwoord, Mistral met een sleutel, Brevo met een SMTP-login, de opslag bij OVH met een sleutel (P08) |
-| V13.2.2 | Backendonderdelen draaien met minimale rechten | open | De container draait zonder root, alleen-lezen en zonder capabilities: `app/kern/tests/test_compose.py::test_app_draait_niet_als_root_en_alleen_lezen`; de back-upsleutel mag alleen toevoegen (SEC-DAT-05). Maar de app gebruikt de databasegebruiker `hanuman`, die de PostgreSQL-image als superuser aanmaakt (`compose.yml`). Nodig: een eigen gebruiker met alleen rechten op de tabellen van de app |
+| V13.2.2 | Backendonderdelen draaien met minimale rechten | voldaan | De container draait zonder root, alleen-lezen en zonder capabilities: `app/kern/tests/test_compose.py::test_app_draait_niet_als_root_en_alleen_lezen`. App en back-up loggen in de database in als `hanuman_app`, eigenaar van de eigen tabellen en geen superuser (`deploy/db/app-gebruiker.sh`, ADR 0038): `app/kern/tests/test_compose.py::test_app_gebruikt_een_eigen_databasegebruiker`. Op test 9 december 2026: `usesuper` false, 0 van 38 tabellen van een ander, `COPY … PROGRAM` geweigerd. De back-upsleutel mag alleen toevoegen (SEC-DAT-05) |
 | V13.2.3 | Geen standaardwachtwoorden voor diensten | voldaan | `POSTGRES_PASSWORD` is verplicht uit `.env` (`compose.yml`); elke omgeving heeft eigen geheimen (P08) |
 | V13.2.4 | Allowlist van externe systemen waarmee de app praat | voldaan | Uitgaande adressen staan vast in de instellingen en `compose.yml` (Mistral, Brevo, OVH, Better Stack); invoer van gebruikers kiest nooit een bestemming |
-| V13.2.5 | De server zelf beperkt waarheen hij verzoeken stuurt | open | ufw laat uitgaand verkeer vrij (`docs/server.md`); er is geen uitgaande allowlist op server- of containerniveau |
+| V13.2.5 | De server zelf beperkt waarheen hij verzoeken stuurt | voldaan | App, back-up en bewaking zitten alleen op afgesloten netwerken; de enige weg naar buiten is de proxy `uit`, die alleen naar Mistral, Brevo, Better Stack en de opslag bij OVH doorstuurt (`deploy/uit/nginx.conf`, ADR 0038): `app/kern/tests/test_compose.py::test_alleen_de_proxy_komt_op_internet_en_alleen_naar_de_lijst`. Op test 9 december 2026: rechtstreeks naar 1.1.1.1 en naar example.com geweigerd; Mistral, Brevo, back-up naar OVH en heartbeat gelukt |
 | V13.3.1 | Geheimen beheerd met een kluis | open | Geheimen staan in `.env` op de server, met een kopie in Bitwarden (P08); de app haalt ze niet uit een kluis. Nodig: een kluis, of een ADR die `.env` met rechten 600 als bewuste afwijking vastlegt |
 | V13.3.2 | Toegang tot geheimen volgens minimale rechten | voldaan | `.env` met rechten 600 en eigenaar `hanuman`; mappen 750 (P08, `docs/server.md`) |
 | V13.4.1 | Geen versiebeheergegevens (`.git`) bereikbaar | voldaan | `.dockerignore` sluit `.git` uit; het image krijgt alleen `app/`, `skill/` en `kennis/` (`Dockerfile`) |
@@ -303,7 +303,7 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 | V14.2.1 | Geen gevoelige gegevens in URL of querystring | voldaan | De sessie alleen in een cookie (SEC-SES-01). De eenmalige links per mail dragen een token in het pad: 256 bits, kort geldig, alleen als hash bewaard, en het logboek schrijft alleen het routepatroon: `app/kern/tests/test_logboek.py::test_onbekende_pagina_logt_route_en_kort_ip_maar_geen_link` |
 | V14.2.2 | Geen gevoelige gegevens in caches van servercomponenten | voldaan | Caddy cachet niet; de cache van de app (een databasetabel) bevat alleen tellingen voor afremmen, met een vervaltijd van hooguit een uur (`accounts/afremmen.py`) |
 | V14.2.3 | Geen gevoelige gegevens naar trackers of andere derden | voldaan | Geen externe bronnen (SEC-HDR-05): `app/kern/tests/test_browser.py::test_alles_komt_van_de_eigen_site`; geen persoonsgegevens naar Mistral: `app/gids/tests/test_gids.py::test_geen_persoonsgegevens_naar_mistral` |
-| V14.2.4 | Maatregelen per beschermingsniveau ook ingevoerd | open | Grotendeels ingevoerd (toegang, bewaartermijnen, logregels, versleutelde back-ups). Versleuteling van de schijf (SEC-DAT-03) is nog niet aangetoond of als afwijking vastgelegd |
+| V14.2.4 | Maatregelen per beschermingsniveau ook ingevoerd | open | Grotendeels ingevoerd (toegang, bewaartermijnen, logregels, versleutelde back-ups). De schijf van de server is niet versleuteld (SEC-DAT-03). Loes koos op 9 december 2026 voor versleutelen; dat vraagt een nieuwe installatie van de hele server en is issue #158 |
 | V14.3.1 | Gegevens na het einde van de sessie uit de browser gewist | voldaan | Uitloggen stuurt `Clear-Site-Data: "cache", "storage"` (`app/accounts/tests/test_inloggen.py::test_inloggen_en_uitloggen`); niets in localStorage (HTMX-geschiedenis uit); ingelogde pagina's met `no-store` (V14.3.2) |
 | V14.3.2 | `Cache-Control: no-store` voor gevoelige gegevens | voldaan | Elke pagina voor een ingelogde gebruiker krijgt `no-store` (`accounts/middleware.py::sessieduur`): `app/accounts/tests/test_account.py::test_ingelogde_pagina_komt_niet_in_de_browsercache`; gemeten op test |
 | V14.3.3 | Geen gevoelige gegevens in browseropslag | voldaan | Geen eigen JavaScript en geen localStorage; cookies bevatten alleen willekeurige kenmerken (sessie, CSRF, apparaat) |
@@ -332,7 +332,7 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 | --- | --- | --- | --- |
 | V16.1.1 | Inventaris van de logging per laag (wat, formaat, plek, toegang, bewaartermijn) | open | E7 §9, ADR 0032 en `docs/server.md` beschrijven het applicatielog en het beveiligingslog. De logs van Caddy, PostgreSQL en het systemd-journaal ontbreken in die beschrijving |
 | V16.2.1 | Elke logregel zegt wanneer, waar, wie en wat | voldaan | `kern/logboek.py::JsonOpmaak` (tijd, module, verzoeknummer, gebruiker, kort IP-adres) en `kern.Beveiligingslog`: `app/kern/tests/test_beveiligingslog.py::test_inloggen_gelukt_met_kort_ip` |
-| V16.2.2 | Gesynchroniseerde klokken; tijden in UTC of met tijdzone | open | Logtijden in UTC (`kern/logboek.py`, `USE_TZ = True`). De tijdsynchronisatie van de server is niet vastgelegd of gecontroleerd |
+| V16.2.2 | Gesynchroniseerde klokken; tijden in UTC of met tijdzone | voldaan | Logtijden in UTC (`kern/logboek.py`, `USE_TZ = True`). De server synchroniseert met chrony (`docs/server.md`); de bewaking meldt elk uur een storing als de server niet gesynchroniseerd is (`deploy/systemd/hanuman-bewaking@.service`, #153): `app/kern/tests/test_bewaking.py::test_klok_niet_gesynchroniseerd_of_onbekend_meldt_storing` |
 | V16.2.3 | Logs alleen naar gedocumenteerde plekken | voldaan | stdout, `app.jsonl` en `kern.Beveiligingslog` (E7 §9, `config/settings/base.py`); geen toegangslog van Gunicorn (`Dockerfile`) |
 | V16.2.4 | Een gangbaar logformaat dat de verwerker kan lezen | voldaan | JSON, één regel per gebeurtenis (E7 §9, `kern/logboek.py`) |
 | V16.2.5 | Gevoelige gegevens alleen loggen zoals het beschermingsniveau toestaat | voldaan | `app/kern/tests/test_beveiligingslog.py::test_geen_wachtwoord_e_mailadres_link_of_volledig_ip_in_het_log`, `app/kern/tests/test_logboek.py::test_fout_toont_geen_details_en_logt_soort_zonder_invoer` (SEC-LOG-02) |
