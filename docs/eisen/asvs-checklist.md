@@ -15,10 +15,10 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 
 | Status | Aantal |
 | --- | --- |
-| voldaan | 143 |
+| voldaan | 151 |
 | n.v.t. | 91 |
-| bewust afwijkend | 3 |
-| open | 16 |
+| bewust afwijkend | 4 |
+| open | 7 |
 | **Totaal** | **253** |
 
 ## V1 Codering en sanitisatie
@@ -140,7 +140,7 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 | V6.2.9 | Wachtwoorden van minstens 64 tekens mogelijk | voldaan | `max_length=128` voor een nieuw wachtwoord (`accounts/forms.py`) |
 | V6.2.10 | Geen verplichte periodieke wijziging | voldaan | Wachtwoorden hebben geen verloopdatum (`accounts/models.py`) |
 | V6.2.11 | De lijst van contextwoorden wordt gebruikt | voldaan | `Contextwoorden` staat in `AUTH_PASSWORD_VALIDATORS` en werkt bij aanmelden, nieuw wachtwoord en wachtwoord wijzigen: `app/accounts/tests/test_aanmelden.py::test_te_kort_of_veelgebruikt_wachtwoord_geweigerd` |
-| V6.2.12 | Toetsen tegen gelekte wachtwoorden | open | Alleen de lijst van Django (20.000 veelgebruikte wachtwoorden); geen toets tegen een grote verzameling gelekte wachtwoorden. E7 §11 kiest "lokaal, geen externe dienst". Nodig: een grotere lokale lijst, of een ADR die de afwijking vastlegt |
+| V6.2.12 | Toetsen tegen gelekte wachtwoorden | voldaan | Een lokale lijst van 46.227 gelekte wachtwoorden van 12 tekens of meer (SecLists top 1 miljoen en Django's lijst; Django's lijst alleen had er 194), zonder externe dienst (E7 §11, #154): `app/accounts/tests/test_aanmelden.py::test_gelekt_wachtwoord_buiten_de_lijst_van_django_geweigerd` |
 | V6.3.1 | Afremmen van raden en credential stuffing volgens de documentatie | voldaan | `app/accounts/tests/test_inloggen.py::test_student_wacht_na_5_en_is_geblokkeerd_na_10_foute_pogingen`, `app/accounts/tests/test_inloggen.py::test_leraar_wacht_na_3_en_is_een_uur_geblokkeerd_na_5_met_mail`, `app/accounts/tests/test_inloggen.py::test_ip_adres_geblokkeerd_na_10_foute_pogingen_op_verschillende_adressen` |
 | V6.3.2 | Geen standaardaccounts zoals "admin" | voldaan | Geen vooraf aangemaakte accounts; een rol zet alleen `manage.py zet_rol`: `app/accounts/tests/test_gebruiker.py::test_alleen_het_beheercommando_zet_de_rol`; testaccounts niet op productie: `app/accounts/tests/test_inloggen.py::test_testaccount_niet_op_productie_en_niet_te_kort` |
 | V6.3.3 | Meerstapsverificatie verplicht om in te loggen | bewust afwijkend | Verplicht voor leraren (ADR 0035): `app/begeleiding/tests/test_begeleiding.py::test_een_leraar_zonder_tweestap_ziet_geen_studentgegevens`. Een keuze voor studenten en de beheerder (ADR 0023, SEC-AUT-05), met compenserende maatregelen (SEC-AUT-09 t/m 11, SEC-SES-04, SEC-TOE-04) |
@@ -148,7 +148,7 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 | V6.4.1 | Begincodes willekeurig, volgens het beleid en kort geldig | voldaan | Bevestigingslink van 256 bits (`secrets.token_urlsafe(32)`), 24 uur, eenmalig: `app/accounts/tests/test_bevestigen.py::test_link_na_24_uur_ongeldig`, `app/accounts/tests/test_gebruiker.py::test_token_alleen_als_hash_en_eenmalig_binnen_geldigheid`. De app maakt geen beginwachtwoorden |
 | V6.4.2 | Geen wachtwoordhints of geheime vragen | voldaan | Komen niet voor in het datamodel (`accounts/models.py`) |
 | V6.4.3 | Wachtwoordherstel omzeilt de tweestapsverificatie niet | voldaan | Na herstel volgt gewoon inloggen, met code (`accounts/views.py::wachtwoord_nieuw`); `app/accounts/tests/test_herstel.py::test_herstellink_werkt_een_keer_en_beeindigt_alle_sessies` |
-| V6.4.4 | Bij verlies van een factor de identiteit even sterk vaststellen als bij inschrijving | open | Herstelcodes vangen een verloren telefoon op. Voor telefoon én codes kwijt is er geen werkwijze; nodig: een procedure (wie zet tweestap uit, na welke controle) |
+| V6.4.4 | Bij verlies van een factor de identiteit even sterk vaststellen als bij inschrijving | voldaan | Telefoon kwijt: herstelcodes. Telefoon én codes kwijt: procedure in P08 "Tweestap kwijt": verzoek vanaf het adres van het account, bevestiging via een nieuwe mail naar dat adres, voor een leraar ook een gesprek, uitzetten na akkoord van Loes met een regel in het beveiligingslog (#154) |
 | V6.5.1 | Herstelcodes en TOTP-codes maar één keer bruikbaar | voldaan | Herstelcode: `app/accounts/tests/test_tweestap.py::test_herstelcode_werkt_een_keer`; TOTP: django-otp weigert een al gebruikte tijdstap (`last_t`) |
 | V6.5.2 | Opzoekgeheimen onder 112 bits opslaan met een wachtwoordhash en salt | voldaan | Herstelcodes hebben 112 bits (28 hexadecimale tekens, `accounts/models.py::Herstelcode.maak`, #152); dan is SHA-256 zonder salt toegestaan. Oudere codes van 64 bits blijven geldig tot ze gebruikt of vervangen zijn: `app/accounts/tests/test_tweestap.py::test_aanzetten_pas_na_een_goede_code_met_eenmalig_getoonde_herstelcodes` |
 | V6.5.3 | Codes en TOTP-sleutels uit een cryptografisch veilige bron | voldaan | `secrets.token_hex` voor herstelcodes (`accounts/models.py`); `os.urandom` via django-otp voor de TOTP-sleutel |
@@ -167,7 +167,7 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 | Eis | Wat het vraagt (kort, eigen woorden) | Status | Bewijs of reden |
 | --- | --- | --- | --- |
 | V7.1.1 | Duur bij inactiviteit en maximale sessieduur gedocumenteerd en onderbouwd | voldaan | SEC-SES-03 en SEC-SES-04; onderbouwing voor de leraar in ADR 0023 |
-| V7.1.2 | Gedocumenteerd hoeveel gelijktijdige sessies een account mag hebben | open | Niet vastgelegd, en de app beperkt het aantal niet. Vastleggen in E4 |
+| V7.1.2 | Gedocumenteerd hoeveel gelijktijdige sessies een account mag hebben | voldaan | SEC-SES-06 in E4: geen maximum, elke sessie vervalt los (SEC-SES-03/04/05); besluit Loes 9 december 2026 (#154) |
 | V7.1.3 | Federatieve sessiesystemen (SSO) gedocumenteerd | n.v.t. | Geen SSO |
 | V7.2.1 | Sessietokens op de server controleren | voldaan | Sessies in de database van Django (SEC-SES-01) |
 | V7.2.2 | Dynamische sessietokens, geen vaste sleutels | voldaan | Sessies in de database van Django, per inlog een nieuwe sleutel |
@@ -248,14 +248,14 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 | Eis | Wat het vraagt (kort, eigen woorden) | Status | Bewijs of reden |
 | --- | --- | --- | --- |
 | V11.1.1 | Gedocumenteerd beleid voor sleutelbeheer, met levenscyclus | voldaan | P08: overzicht van geheimen, bewaren, vervangen (jaarlijks en direct bij een lek) en intrekken |
-| V11.1.2 | Cryptografische inventaris: sleutels, algoritmen en certificaten, met waar ze gebruikt worden | open | P08 noemt de sleutels. Een overzicht van algoritmen (Argon2id, SHA-256, HMAC-SHA1 in TOTP, age, TLS van Caddy) en certificaten ontbreekt |
+| V11.1.2 | Cryptografische inventaris: sleutels, algoritmen en certificaten, met waar ze gebruikt worden | voldaan | Overzicht van algoritmen, sleutels en certificaten met waar ze gebruikt worden: P08 "Cryptografie" (#154) |
 | V11.2.1 | Bewezen implementaties van cryptografie | voldaan | argon2-cffi, `hashlib` en `secrets` van Python, Django, django-otp, age (ADR 0031) en TLS van Caddy |
 | V11.2.2 | Algoritmen en instellingen zijn te vervangen (crypto-agility) | voldaan | Algoritme en instellingen voor wachtwoorden via `PASSWORD_HASHERS` (`accounts/hashers.py`); Django rekent een oude hash bij inloggen om |
 | V11.2.3 | Minstens 128 bits veiligheid | voldaan | Links en apparaatcookie 256 bits, TOTP-sleutel 160 bits, SHA-256, TLS 1.2 en 1.3 |
 | V11.3.1 | Geen onveilige blokmodus (ECB) of zwakke padding | voldaan | De app versleutelt zelf niets; back-ups met age (ChaCha20-Poly1305, ADR 0031), verkeer met TLS van Caddy |
 | V11.3.2 | Alleen goedgekeurde versleuteling, zoals AES-GCM | voldaan | age gebruikt ChaCha20-Poly1305 (ADR 0031); TLS 1.2 en 1.3 (gemeten) |
 | V11.3.3 | Versleutelde gegevens beschermd tegen wijziging | voldaan | age versleutelt geauthenticeerd (AEAD), ADR 0031 |
-| V11.4.1 | Alleen goedgekeurde hashfuncties; geen MD5 voor beveiliging | open | De app gebruikt SHA-256; MD5 alleen als controlegetal voor de upload, met `usedforsecurity=False` (`app/backup.py`). Nagaan en vastleggen: TOTP gebruikt HMAC-SHA1, de standaard van authenticator-apps |
+| V11.4.1 | Alleen goedgekeurde hashfuncties; geen MD5 voor beveiliging | voldaan | Voor beveiliging alleen SHA-256, HMAC-SHA256 en Argon2id; MD5 alleen als controlegetal voor de upload (`usedforsecurity=False`, `app/backup.py`); HMAC-SHA1 alleen in TOTP volgens RFC 6238. Toelichting in P08 "Cryptografie" (#154) |
 | V11.4.2 | Wachtwoorden met een zware, goedgekeurde wachtwoordhash | voldaan | Argon2id met m=19 MiB, t=2, p=1 (minimum van OWASP, `accounts/hashers.py`): `app/accounts/tests/test_gebruiker.py::test_wachtwoord_met_argon2id` (SEC-AUT-02) |
 | V11.4.3 | Botsingsbestendige hashes voor integriteit | voldaan | SHA-256 (`accounts/models.py`, `Gebruiker.get_session_auth_hash`) |
 | V11.4.4 | Sleutels uit wachtwoorden afleiden met key stretching | n.v.t. | De app leidt geen sleutels af uit wachtwoorden |
@@ -286,7 +286,7 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 | V13.2.3 | Geen standaardwachtwoorden voor diensten | voldaan | `POSTGRES_PASSWORD` is verplicht uit `.env` (`compose.yml`); elke omgeving heeft eigen geheimen (P08) |
 | V13.2.4 | Allowlist van externe systemen waarmee de app praat | voldaan | Uitgaande adressen staan vast in de instellingen en `compose.yml` (Mistral, Brevo, OVH, Better Stack); invoer van gebruikers kiest nooit een bestemming |
 | V13.2.5 | De server zelf beperkt waarheen hij verzoeken stuurt | voldaan | App, back-up en bewaking zitten alleen op afgesloten netwerken; de enige weg naar buiten is de proxy `uit`, die alleen naar Mistral, Brevo, Better Stack en de opslag bij OVH doorstuurt (`deploy/uit/nginx.conf`, ADR 0038): `app/kern/tests/test_compose.py::test_alleen_de_proxy_komt_op_internet_en_alleen_naar_de_lijst`. Op test 9 december 2026: rechtstreeks naar 1.1.1.1 en naar example.com geweigerd; Mistral, Brevo, back-up naar OVH en heartbeat gelukt |
-| V13.3.1 | Geheimen beheerd met een kluis | open | Geheimen staan in `.env` op de server, met een kopie in Bitwarden (P08); de app haalt ze niet uit een kluis. Nodig: een kluis, of een ADR die `.env` met rechten 600 als bewuste afwijking vastlegt |
+| V13.3.1 | Geheimen beheerd met een kluis | bewust afwijkend | Geheimen in `.env` met rechten 600 (gemeten 9 december 2026), een kopie in Bitwarden, elke dienst alleen de eigen variabelen; geen kluisdienst: ADR 0039 (#154) |
 | V13.3.2 | Toegang tot geheimen volgens minimale rechten | voldaan | `.env` met rechten 600 en eigenaar `hanuman`; mappen 750 (P08, `docs/server.md`) |
 | V13.4.1 | Geen versiebeheergegevens (`.git`) bereikbaar | voldaan | `.dockerignore` sluit `.git` uit; het image krijgt alleen `app/`, `skill/` en `kennis/` (`Dockerfile`) |
 | V13.4.2 | Debugstanden uit in productie | voldaan | `DEBUG = False` (`config/settings/prod.py`): `app/kern/tests/test_beveiliging.py::test_productie_alleen_https_met_lange_hsts` |
@@ -312,10 +312,10 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 
 | Eis | Wat het vraagt (kort, eigen woorden) | Status | Bewijs of reden |
 | --- | --- | --- | --- |
-| V15.1.1 | Termijnen naar risico voor het bijwerken van kwetsbare bibliotheken | open | P13 werkt maandelijks ("beveiligingsupdates altijd") en pip-audit draait bij elke controle (SEC-KET-02, P03). Een termijn naar ernst (bijvoorbeeld kritiek binnen enkele dagen) ontbreekt |
+| V15.1.1 | Termijnen naar risico voor het bijwerken van kwetsbare bibliotheken | voldaan | Termijnen naar ernst (kritiek 3 dagen, hoog 14, middel 45, laag 90): P13 "Termijnen voor lekken", SEC-KET-05 (#154) |
 | V15.1.2 | Inventaris (SBOM) van bibliotheken uit vertrouwde bronnen | voldaan | `requirements.txt` met versies en hashes, geïnstalleerd met `--require-hashes` (`Dockerfile`); images met een vaste versie: `app/kern/tests/test_compose.py::test_basisimages_hebben_een_vaste_versie` (SEC-KET-01, SEC-KET-03) |
 | V15.1.3 | Documentatie noemt zware of tijdrovende functies en hoe overbelasting te voorkomen | voldaan | Gids en kennisbank (ADR 0025, E7 §8, SEC-GDS-01); geheugen van Argon2 (`accounts/hashers.py`, E7 §1) |
-| V15.2.1 | Geen onderdelen die hun hersteltermijn voorbij zijn | open | De termijnen ontbreken (V15.1.1). pip-audit in `make check` meldt alleen bekende lekken in Python-bibliotheken; de apt-pakketten in het image vallen erbuiten |
+| V15.2.1 | Geen onderdelen die hun hersteltermijn voorbij zijn | voldaan | Elke bouw haalt de beveiligingsupdates van Debian binnen (`Dockerfile`, #154); gemeten 9 december 2026: 0 openstaande updates in het image (vóór #154 waren het er 8, o.a. libc en openssl). pip-audit in `make check` voor de Python-bibliotheken; maandelijkse controle in P13 |
 | V15.2.2 | Verdediging tegen overbelasting van zware functies | voldaan | Daglimieten van de gids (V2.3.2); snelheidslimiet: `app/kern/tests/test_snelheidslimiet.py::test_boven_de_limiet_volgt_429`; geheugengrens per container: `app/kern/tests/test_compose.py::test_elke_dienst_herstart_heeft_geheugengrens_en_gezondheidscheck` |
 | V15.2.3 | Productie bevat alleen wat nodig is (geen testcode of voorbeelden) | voldaan | `.dockerignore` sluit `app/*/tests` uit van het image en `/voorbeeld` is uit op productie (#152): `app/kern/tests/test_productie.py::test_geen_voorbeeldpagina_op_productie`; image op test nagekeken in het testverslag van #152 |
 | V15.3.1 | Alleen de nodige velden teruggeven | voldaan | Geen API; templates tonen gekozen velden; de download bevat alleen eigen gegevens: `app/privacy/tests/test_privacy.py::test_download_bevat_alles_van_mij_en_niets_van_een_ander` |
@@ -330,7 +330,7 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 
 | Eis | Wat het vraagt (kort, eigen woorden) | Status | Bewijs of reden |
 | --- | --- | --- | --- |
-| V16.1.1 | Inventaris van de logging per laag (wat, formaat, plek, toegang, bewaartermijn) | open | E7 §9, ADR 0032 en `docs/server.md` beschrijven het applicatielog en het beveiligingslog. De logs van Caddy, PostgreSQL en het systemd-journaal ontbreken in die beschrijving |
+| V16.1.1 | Inventaris van de logging per laag (wat, formaat, plek, toegang, bewaartermijn) | voldaan | Logging per laag (app, beveiligingslog, PostgreSQL, proxy, Caddy, systemd-journaal, server): wat, formaat, plek, toegang en bewaartermijn in E7 §9, gemeten op de server (#154). Docker-logs begrensd in `compose.yml`: `app/kern/tests/test_compose.py::test_docker_logs_van_elke_blijvende_dienst_begrensd` |
 | V16.2.1 | Elke logregel zegt wanneer, waar, wie en wat | voldaan | `kern/logboek.py::JsonOpmaak` (tijd, module, verzoeknummer, gebruiker, kort IP-adres) en `kern.Beveiligingslog`: `app/kern/tests/test_beveiligingslog.py::test_inloggen_gelukt_met_kort_ip` |
 | V16.2.2 | Gesynchroniseerde klokken; tijden in UTC of met tijdzone | voldaan | Logtijden in UTC (`kern/logboek.py`, `USE_TZ = True`). De server synchroniseert met chrony (`docs/server.md`); de bewaking meldt elk uur een storing als de server niet gesynchroniseerd is (`deploy/systemd/hanuman-bewaking@.service`, #153): `app/kern/tests/test_bewaking.py::test_klok_niet_gesynchroniseerd_of_onbekend_meldt_storing` |
 | V16.2.3 | Logs alleen naar gedocumenteerde plekken | voldaan | stdout, `app.jsonl` en `kern.Beveiligingslog` (E7 §9, `config/settings/base.py`); geen toegangslog van Gunicorn (`Dockerfile`) |
