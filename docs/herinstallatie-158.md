@@ -31,7 +31,7 @@ Waarom en hoe: ADR 0040. Dit draaiboek is eenmalig. Wat erna blijft, komt in `do
 ### B. Kopie maken (begin van het venster: alles gaat uit)
 
 1. Nulmeting met `deploy/server/controle.sh` terwijl alles draait: `voor.txt`. Dan alle containers stoppen behalve de twee databases, en opnieuw meten: `voor-gestopt.txt`. Daaruit tellen alleen de regels van de databases, want er schrijft niets meer. Dan `pg_dumpall` van beide databases als extra kopie, en ook de databases stoppen.
-2. `docker save` van alle images; tar van `/home/ubuntu`, `/srv/hanumanchalisa`, `/var/lib/docker/volumes` (met Docker gestopt), `/etc` en `/root`.
+2. `STOP=1 deploy/server/kopie-maken.sh`: dumps, `docker save` van alle images, en tar van `/home/ubuntu`, `/srv/hanumanchalisa`, `/var/lib/docker/volumes` (met Docker gestopt), `/etc` en `/root`, met `SHA256SUMS`.
 3. Alles naar de computer van Loes kopiëren, met sha256-controlesommen, en de sommen daar nalopen. De kopie bevat geheimen (`.env`, mailwachtwoorden, DKIM). Ze blijft alleen staan tot de afronding (stap F).
 4. **Loes:** snapshot maken in de OVH-console.
 
@@ -42,12 +42,22 @@ Waarom en hoe: ADR 0040. Dit draaiboek is eenmalig. Wat erna blijft, komt in `do
 
 ### D. Versleutelen (in de reddingsmodus)
 
-1. **Claude:** bestandssysteem van de rootpartitie controleren en 32 MiB verkleinen (`e2fsck`, `resize2fs`).
+1. **Claude:** `deploy/server/redding-voorbereiden.sh`: bestandssysteem van de rootpartitie controleren en 64 MiB verkleinen (`e2fsck`, `resize2fs`). Het script toont de opdracht voor Loes.
 2. **Loes:** één opdracht plakken: `cryptsetup reencrypt --encrypt --type luks2 --reduce-device-size 32M` op de rootpartitie. Die vraagt tweemaal de wachtzin.
-3. **Claude:** de schijf openen voor de volgende stap. Dat vraagt de wachtzin nog eens, en Loes typt hem. Dan in chroot: `cryptsetup-initramfs` installeren, `crypttab` en `fstab` naar het nieuwe apparaat, `console=ttyS0 console=tty1` (tty1 als laatste, dus hoofdconsole), `update-initramfs -u -k all` en `update-grub`.
-4. Normaal herstarten. **Loes** ontgrendelt in de KVM-console. Claude controleert `lsblk -f` en `cryptsetup status`.
+3. **Claude:** `deploy/server/redding-inrichten.sh`, nadat de opdracht van Loes de schijf ook heeft geopend (derde keer de wachtzin). In chroot: `cryptsetup-initramfs` installeren, `crypttab` en `fstab` naar het nieuwe apparaat, `console=ttyS0 console=tty1` (tty1 als laatste, dus hoofdconsole), `update-initramfs -u -k all` en `update-grub`.
+4. Normaal herstarten. **Loes** ontgrendelt in de KVM-console, in haar eigen browser (in de ingebouwde browser van de app komt typen niet aan). Claude controleert `lsblk -f` en `cryptsetup status`.
+
+Lessen uit de proef op een tijdelijke VPS (10 december 2026):
+
+- Versleutelen, inrichten en ontgrendelen werken; 38 GiB versleutelen duurde 2 minuten.
+- Zet geen `rd.retry` op de opstartregel: daarmee gaf de vraag om de wachtzin het na een minuut op, en liep de VPS vast. Zonder wacht hij onbeperkt (5 minuten getest).
+- In de reddingsmodus heet de VPS-schijf `sdb` (de reddingsschijf is `sda`); de scripts zoeken daarom op label, niet op naam.
+- De KVM-console neemt cijfers alleen aan via het numerieke toetsenblok: de echte wachtzin bestaat daarom alleen uit kleine letters en koppeltekens, zonder cijfers.
+- Ubuntu 26.04 bouwt de initramfs met dracut; de controle in het script kijkt daarom met `lsinitrd`.
 
 ### E. Terugzetten
+
+Stappen 1 tot en met 5 doet `deploy/server/terugzetten.sh`. Met `PROEF=1` (proef-VPS) blokkeert het nieuwe uitgaande verbindingen van de containers, en blijven de timers uit. Zo kan een kopie van Kindstem of de mail op de proef-VPS niets naar echte mensen sturen.
 
 1. Pakketten zoals voorheen: `docker.io`, `docker-compose-v2`, `fail2ban`, `qemu-guest-agent`. Daarna gebruikers en groepen met dezelfde nummers, SSH-sleutels van de server en de SSH-instellingen.
 2. Docker stoppen, volumes terugzetten (`--numeric-owner`), Docker starten, images laden.

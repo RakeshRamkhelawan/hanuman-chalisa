@@ -8,7 +8,7 @@ M=/mnt/vps
 [ -e /dev/mapper/root_crypt ] || { echo "root_crypt is niet open; eerst de opdracht van Loes"; exit 1; }
 LUKS=$(cryptsetup status root_crypt | awk '/device:/{print $2}')
 LUKSUUID=$(blkid -s UUID -o value "$LUKS")
-SCHIJF=/dev/$(lsblk -no PKNAME "$LUKS")
+SCHIJF=/dev/$(lsblk -dno PKNAME "$LUKS")  # -d: anders telt root_crypt als tweede regel mee
 BOOT=$(lsblk -lpno NAME,LABEL "$SCHIJF" | awk '$2=="BOOT"{print $1}')
 UEFI=$(lsblk -lpno NAME,LABEL "$SCHIJF" | awk '$2=="UEFI"{print $1}')
 echo "luks=$LUKS ($LUKSUUID) schijf=$SCHIJF boot=$BOOT uefi=$UEFI"
@@ -30,6 +30,7 @@ cp /etc/resolv.conf "$M/etc/resolv.conf"
 
 echo "root_crypt UUID=$LUKSUUID none luks,discard" > "$M/etc/crypttab"
 # tty1 als laatste: dan is de KVM-console de hoofdconsole en komt de vraag om de wachtzin daar.
+# Geen rd.retry: daarmee gaf de vraag om de wachtzin het na een minuut op; zonder wacht hij onbeperkt (proef #158).
 echo 'GRUB_CMDLINE_LINUX_DEFAULT="console=ttyS0 console=tty1"' > "$M/etc/default/grub.d/90-luks-console.cfg"
 
 chroot "$M" apt-get update -qq
@@ -38,8 +39,10 @@ chroot "$M" update-initramfs -u -k all
 chroot "$M" update-grub
 
 echo "== controle"
-inhoud=$(chroot "$M" sh -c 'lsinitramfs "$(ls -t /boot/initrd.img-* | head -1)"')
-grep -q 'cryptroot/crypttab' <<< "$inhoud" && echo "initramfs: crypttab aanwezig" || { echo "FOUT: geen crypttab in de initramfs"; exit 1; }
-grep -q 'sbin/cryptsetup' <<< "$inhoud" && echo "initramfs: cryptsetup aanwezig" || { echo "FOUT: geen cryptsetup in de initramfs"; exit 1; }
+# Ubuntu 26.04 bouwt de initramfs met dracut (lsinitrd); oudere versies met initramfs-tools (lsinitramfs).
+inhoud=$(chroot "$M" sh -c 'i=$(ls -t /boot/initrd.img-* | head -1); if command -v lsinitrd >/dev/null; then lsinitrd "$i"; else lsinitramfs "$i"; fi')
+grep -qE 'etc/crypttab|cryptroot/crypttab' <<< "$inhoud" && echo "initramfs: crypttab aanwezig" || { echo "FOUT: geen crypttab in de initramfs"; exit 1; }
+grep -qE 'bin/systemd-cryptsetup|sbin/cryptsetup' <<< "$inhoud" && echo "initramfs: cryptsetup aanwezig" || { echo "FOUT: geen cryptsetup in de initramfs"; exit 1; }
 grep -q 'console=ttyS0 console=tty1' "$M/boot/grub/grub.cfg" && echo "grub: tty1 is hoofdconsole" || { echo "FOUT: consolevolgorde niet in grub.cfg"; exit 1; }
+! grep -q 'rd.retry' "$M/boot/grub/grub.cfg" || { echo "FOUT: rd.retry in grub.cfg"; exit 1; }
 cat "$M/etc/crypttab"
