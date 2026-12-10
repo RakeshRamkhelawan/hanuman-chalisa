@@ -24,7 +24,7 @@ Waarom en hoe: ADR 0040. Dit draaiboek is eenmalig. Wat erna blijft, komt in `do
 ### A. Vooraf (alles draait nog)
 
 1. **Loes:** de optie snapshot bestellen bij de VPS (OVH-console, tabblad Overzicht, Back-up).
-2. **Loes:** een wachtzin maken in Bitwarden, map "hanumanchalisa": gewone woorden en cijfers, geen leestekens. Kijk in de KVM-console van de VPS of tekens goed overkomen.
+2. **Loes:** een wachtzin maken in Bitwarden, map "hanumanchalisa": vijf of zes gewone woorden in kleine letters met koppeltekens ertussen, zonder cijfers of andere tekens (de generator van Bitwarden: "Wachtzin", scheidingsteken "-", geen hoofdletters, geen cijfer).
 3. **Claude:** een proefdraai op een tijdelijke tweede VPS, als Loes die bestelt: sjabloon, reddingsmodus, versleutelen, ontgrendelen in de KVM-console, en het terugzetten van de kopie tot alle containers gezond zijn. Daarna gaat die VPS weer weg.
 4. **Samen:** een onderhoudsvenster van een halve dag afspreken.
 

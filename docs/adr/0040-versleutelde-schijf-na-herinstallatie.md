@@ -20,7 +20,7 @@ Een nieuwe installatie, en daarna versleutelen:
 4. Alles wordt teruggezet: dezelfde images (via `docker save` en `docker load`, niet opnieuw opgehaald of gebouwd), dezelfde volumes, mappen, systeemdiensten, SSH-sleutels van de server en firewall.
 5. `deploy/server/controle.sh` meet voor en na. Elk verschil wordt verklaard of hersteld voordat de nieuwe installatie af is.
 
-**Ontgrendelen:** na elke herstart typt Loes de wachtzin in de KVM-console van OVH. De wachtzin bestaat uit gewone woorden en cijfers, zonder leestekens, vanwege de toetsenbordindeling van de console. Hij staat in Bitwarden. Claude kan niet ontgrendelen: de wachtzin komt niet in de chat. Automatisch herstarten na updates blijft uit. Een herstart gebeurt in een afgesproken venster.
+**Ontgrendelen:** na elke herstart typt Loes de wachtzin in de KVM-console van OVH. De wachtzin bestaat uit gewone woorden in kleine letters met koppeltekens, zonder cijfers of leestekens: de console neemt cijfers alleen via het numerieke toetsenblok aan (proef #158). Hij staat in Bitwarden. Claude kan niet ontgrendelen: de wachtzin komt niet in de chat. Automatisch herstarten na updates blijft uit. Een herstart gebeurt in een afgesproken venster.
 
 ## Overwogen alternatieven
 
