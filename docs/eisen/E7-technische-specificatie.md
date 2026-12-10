@@ -208,6 +208,7 @@ Indexen op alle verwijzingen en op (gebruiker, vers) waar opgevraagd. Database-b
 | `/leraar/reflectie/<id>/reactie/` | Reageren op gedeelde reflectie | leraar | deel |
 | `/leraar/feedback/`, `/leraar/feedback/<id>/`, `/leraar/aanmeldingen/` | Feedback (status en notitie), aanmeldingen | leraar; wijzigen met POST | deel |
 | `/leraar/student/<id>/blokkeren/` | Student blokkeren of deblokkeren | leraar, POST | — |
+| `/leraar/student/<id>/uitloggen/` en `/leraar/uitloggen/` | Eén student, of iedereen behalve zichzelf, uitloggen zonder te blokkeren (SEC-SES-07) | beheerder, POST | — |
 | `/leraar/kennis/` | Kennisbank: documenten, status, licentie, blokken, laatste import; alleen lezen (FR-KEN-07) | leraar | — |
 | `/leraar/student/<id>/begeleider/` | Student koppelen of verplaatsen | beheerder, POST | — |
 | `/<BEHEER_PAD>/` | Django-beheer (inhoud) | beheerder + wachtwoordbevestiging | — |

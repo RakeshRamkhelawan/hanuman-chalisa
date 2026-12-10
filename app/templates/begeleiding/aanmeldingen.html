@@ -71,4 +71,18 @@
     {% else %}
         <p class="kaart">{% translate "Nog geen aanmeldingen." %}</p>
     {% endif %}
+    {% if request.user.is_beheerder %}
+        <h2 id="iedereen">{% translate "Iedereen uitloggen" %}</h2>
+        {% if "uitgelogd" in request.GET %}
+            <p class="melding melding--goed"
+               role="status">{% translate "Iedereen is uitgelogd, behalve jij op dit apparaat." %}</p>
+        {% endif %}
+        <form class="kaart"
+              method="post"
+              action="{% url 'leraar_uitloggen_iedereen' %}">
+            {% csrf_token %}
+            <p class="hulptekst">{% translate "Voor als er iets mis is: alle studenten en leraren moeten opnieuw inloggen. Niemand wordt geblokkeerd." %}</p>
+            <button class="knop knop--secundair" type="submit">{% translate "Iedereen uitloggen" %}</button>
+        </form>
+    {% endif %}
 {% endblock leraar %}

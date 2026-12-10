@@ -141,6 +141,7 @@ services:
     mem_limit: 256m
     volumes:
       - /srv/hanumanchalisa/backups:/backups  # eigenaar uid 10001 (gebruiker app), rechten 700
+      - /srv/hanumanchalisa/logs/${OMGEVING}:/logs:ro  # kopie van gisteren naar de opslag (#155)
     depends_on:
       db:
         condition: service_healthy

@@ -14,6 +14,7 @@ from begeleiding.views import (
     overzicht,
     reactie,
     student,
+    uitloggen,
 )
 
 urlpatterns = [
@@ -24,6 +25,8 @@ urlpatterns = [
     path("leraar/reflectie/<uuid:pk>/reactie/", reactie, name="leraar_reactie"),
     path("leraar/student/<uuid:kenmerk>/begeleider/", begeleider, name="leraar_begeleider"),
     path("leraar/student/<uuid:kenmerk>/blokkeren/", blokkeren, name="leraar_blokkeren"),
+    path("leraar/student/<uuid:kenmerk>/uitloggen/", uitloggen, name="leraar_uitloggen"),
+    path("leraar/uitloggen/", uitloggen, name="leraar_uitloggen_iedereen"),
     path("leraar/feedback/", feedback, name="leraar_feedback"),
     path("leraar/feedback/<int:pk>/", feedback_wijzigen, name="leraar_feedback_wijzigen"),
     path("leraar/aanmeldingen/", aanmeldingen, name="leraar_aanmeldingen"),

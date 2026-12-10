@@ -173,6 +173,19 @@
         {% endif %}
     </form>
     {% if request.user.is_beheerder %}
+        {% if "uitgelogd" in request.GET %}
+            <p class="melding melding--goed"
+               role="status">{% translate "De student is op alle apparaten uitgelogd." %}</p>
+        {% endif %}
+        <form class="kaart"
+              method="post"
+              action="{% url 'leraar_uitloggen' student.kenmerk %}">
+            {% csrf_token %}
+            <p class="hulptekst">{% translate "Uitloggen zonder te blokkeren: de student kan daarna gewoon weer inloggen." %}</p>
+            <button class="knop knop--secundair" type="submit">{% translate "Uitloggen op alle apparaten" %}</button>
+        </form>
+    {% endif %}
+    {% if request.user.is_beheerder %}
         <h2 id="begeleider">{% translate "Begeleider" %}</h2>
         <form class="kaart"
               method="post"
