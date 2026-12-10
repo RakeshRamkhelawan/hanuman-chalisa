@@ -43,3 +43,4 @@ Elk technisch besluit voor hanumanchalisa.nl, met het waarom. Zie [0001](0001-we
 | 0037 | [Snelheidsteller in een eigen tabel, met één databasevraag](0037-snelheidsteller-in-eigen-tabel.md) | Geaccepteerd |
 | 0038 | [Eigen netwerk naar Caddy, uitgaand via een proxy, en een eigen databasegebruiker](0038-eigen-netwerk-proxy-en-databasegebruiker.md) | Voorgesteld |
 | 0039 | [Geheimen in `.env` met rechten 600, met een kopie in Bitwarden, zonder kluisdienst](0039-geheimen-in-env-zonder-kluisdienst.md) | Voorgesteld |
+| 0040 | [Versleutelde schijf (LUKS) door een nieuwe installatie, ontgrendelen in de KVM-console](0040-versleutelde-schijf-na-herinstallatie.md) | Voorgesteld |
