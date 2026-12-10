@@ -1,0 +1,16 @@
+{% extends "mail/basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Een nieuwe leraar uitgenodigd" %}
+{% endblock titel %}
+{% block inhoud %}
+    <p>
+        {% blocktranslate %}Er is een nieuwe leraar uitgenodigd: {{ naam }}. Zo hoor je het altijd als er een leraar bijkomt.{% endblocktranslate %}
+    </p>
+    <p>
+        {% translate "Was jij dit niet? Trek de uitnodiging dan meteen in op de beheerpagina en kies een nieuw wachtwoord." %}
+    </p>
+    <p>
+        <a href="{{ link }}">{% translate "Naar de beheerpagina" %}</a>
+    </p>
+{% endblock inhoud %}

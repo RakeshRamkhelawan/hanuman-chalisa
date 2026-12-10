@@ -1,0 +1,31 @@
+{% extends "basis.html" %}
+{% load i18n %}
+{# Uitnodiging afmaken (FR-LER-09, ADR 0041): eigen wachtwoord, 16+ en toestemming. #}
+{% block titel %}
+    {% translate "Account afmaken" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Account afmaken" %}
+{% endblock kop %}
+{% block inhoud %}
+    {% if geldig %}
+        <form class="kaart" method="post" novalidate>
+            {% csrf_token %}
+            <p>
+                {% blocktranslate with naam=uitnodiging.naam email=uitnodiging.email %}Welkom, {{ naam }}. Je account komt op {{ email }}. Kies een wachtwoord en geef toestemming; daarna log je in.{% endblocktranslate %}
+            </p>
+            {% include "accounts/velden.html" %}
+            <p class="hulptekst">
+                {% translate "Lees hoe we met je gegevens omgaan in de" %} <a href="{% url 'privacy' %}">{% translate "privacyverklaring" %}</a>.
+            </p>
+            <button class="knop knop--primair" type="submit">{% translate "Account afmaken" %}</button>
+        </form>
+    {% else %}
+        <section class="kaart">
+            <p class="melding melding--fout" role="alert">
+                {% translate "Deze link werkt niet meer. Hij is verlopen of al gebruikt. Vraag degene die je uitnodigde om een nieuwe." %}
+            </p>
+            <a class="knop knop--secundair" href="{% url 'inloggen' %}">{% translate "Naar inloggen" %}</a>
+        </section>
+    {% endif %}
+{% endblock inhoud %}

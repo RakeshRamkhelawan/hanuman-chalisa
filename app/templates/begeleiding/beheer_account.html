@@ -1,0 +1,56 @@
+{% extends "begeleiding/basis.html" %}
+{% load i18n %}
+{# Eén account regelen (#166, FR-LER-10/11/12): gegevens, leraar laten stoppen, verwijderen. #}
+{% block titel %}
+    {{ gekozen.naam }}
+{% endblock titel %}
+{% block terug %}
+    <a class="kopbalk__terug" href="{% url 'leraar_beheer' %}">
+        {% include "kern/icoon.html" with naam="pijl-terug" %}
+    {% translate "Beheer" %}</a>
+{% endblock terug %}
+{% block kop %}
+    {{ gekozen.naam }}
+{% endblock kop %}
+{% block leraar %}
+    <p>{{ gekozen.email }} · {{ gekozen.get_rol_display }}</p>
+    {% if gekozen.rol == "student" %}
+        <p>
+            <a href="{% url 'leraar_student' gekozen.kenmerk %}">{% translate "Voortgang, leraar en blokkeren" %}</a>
+        </p>
+    {% endif %}
+    <h2 id="gegevens">{% translate "Naam en e-mailadres" %}</h2>
+    {% if "opgeslagen" in request.GET %}
+        <p class="melding melding--goed" role="status">
+            {% translate "Opgeslagen. Een nieuw e-mailadres geldt pas als de link in de mail aan dat adres is gebruikt." %}
+        </p>
+    {% endif %}
+    <form class="kaart" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="actie" value="gegevens">
+        {% include "accounts/velden.html" with formulier=gegevens %}
+        <button class="knop knop--primair" type="submit">{% translate "Gegevens opslaan" %}</button>
+    </form>
+    {% if gekozen.rol == "leraar" %}
+        <h2 id="stoppen">{% translate "Leraar laten stoppen" %}</h2>
+        <form class="kaart" method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="actie" value="stoppen">
+            <p class="hulptekst">
+                {% translate "Het account blijft bestaan als gewone gebruiker. De studenten van deze leraar gaan naar de leraar die je hier kiest, of naar jou." %}
+            </p>
+            {% include "accounts/velden.html" with formulier=stoppen %}
+            <button class="knop knop--secundair" type="submit">{% translate "Laten stoppen" %}</button>
+        </form>
+    {% elif "gestopt" in request.GET %}
+        <p class="melding melding--goed" role="status">
+            {% translate "Deze leraar is gestopt en is nu een gewone gebruiker." %}
+        </p>
+    {% endif %}
+    <h2 id="verwijderen">{% translate "Account verwijderen" %}</h2>
+    <section class="kaart">
+        <p class="hulptekst">{% translate "Alles van dit account verdwijnt. Dat kan niet ongedaan worden." %}</p>
+        <a class="knop knop--secundair"
+           href="{% url 'leraar_beheer_verwijderen' gekozen.kenmerk %}">{% translate "Account verwijderen" %}</a>
+    </section>
+{% endblock leraar %}

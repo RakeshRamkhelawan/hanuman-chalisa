@@ -35,6 +35,10 @@ class Beveiligingslog(Tijdstempels):
         STUDENT_GEBLOKKEERD = "student_geblokkeerd", _("Student geblokkeerd door de leraar")
         STUDENT_GEDEBLOKKEERD = "student_gedeblokkeerd", _("Student gedeblokkeerd door de leraar")
         SESSIES_BEEINDIGD = "sessies_beeindigd", _("Sessies beëindigd")  # #155
+        # ADR 0041 (#166): de beheerder geeft accounts via een uitnodiging.
+        UITNODIGING_VERSTUURD = "uitnodiging_verstuurd", _("Uitnodiging verstuurd")
+        UITNODIGING_INGETROKKEN = "uitnodiging_ingetrokken", _("Uitnodiging ingetrokken")
+        UITNODIGING_AANVAARD = "uitnodiging_aanvaard", _("Account gemaakt via uitnodiging")
         # ASVS V16.3.3 (#152): een bot of een overbelasting, niet een account.
         LOKVELD = "lokveld", _("Lokveld ingevuld bij aanmelden")
         AANMELDLIMIET = "aanmeldlimiet", _("Aanmeldlimiet bereikt")

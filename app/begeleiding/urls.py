@@ -1,5 +1,6 @@
 from django.urls import path
 
+from begeleiding import beheer
 from begeleiding.views import (
     aanmeldingen,
     afgerond,
@@ -31,6 +32,23 @@ urlpatterns = [
     path("leraar/feedback/<int:pk>/", feedback_wijzigen, name="leraar_feedback_wijzigen"),
     path("leraar/aanmeldingen/", aanmeldingen, name="leraar_aanmeldingen"),
     path("leraar/kennis/", kennis, name="leraar_kennis"),
+    path("leraar/beheer/", beheer.beheer, name="leraar_beheer"),
+    path("leraar/beheer/<uuid:kenmerk>/", beheer.account, name="leraar_beheer_account"),
+    path(
+        "leraar/beheer/<uuid:kenmerk>/verwijderen/",
+        beheer.verwijderen,
+        name="leraar_beheer_verwijderen",
+    ),
+    path(
+        "leraar/beheer/uitnodiging/<int:pk>/opnieuw/",
+        beheer.uitnodiging_opnieuw,
+        name="leraar_uitnodiging_opnieuw",
+    ),
+    path(
+        "leraar/beheer/uitnodiging/<int:pk>/intrekken/",
+        beheer.uitnodiging_intrekken,
+        name="leraar_uitnodiging_intrekken",
+    ),
     path("berichten/", berichten, name="berichten"),
     path("berichten/<uuid:pk>/afgerond/", afgerond, name="opdracht_afgerond"),
 ]

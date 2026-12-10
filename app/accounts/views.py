@@ -36,9 +36,10 @@ from accounts.forms import (
     NaamFormulier,
     NieuwWachtwoordFormulier,
     TweestapFormulier,
+    UitnodigingFormulier,
     WachtwoordWijzigenFormulier,
 )
-from accounts.models import BekendApparaat, Gebruiker, Herstelcode, Token
+from accounts.models import BekendApparaat, Gebruiker, Herstelcode, Token, Uitnodiging
 from kern.beveiliging import Soort, log
 from kern.logboek import klant_ip
 from kern.rechten import ingelogd, openbaar
@@ -317,6 +318,46 @@ def wachtwoord_nieuw(request: HttpRequest, token: str) -> HttpResponse:
         return redirect("/inloggen/?gewijzigd")
     context = {"geldig": True, "formulier": formulier}
     return render(request, "accounts/wachtwoord_nieuw.html", context)
+
+
+@openbaar
+@sensitive_post_parameters("wachtwoord")
+@csrf_protect
+@never_cache
+def uitnodiging(request: HttpRequest, token: str) -> HttpResponse:
+    """FR-LER-09, ADR 0041: het account ontstaat pas hier, met het eigen wachtwoord en de eigen
+    toestemming. De link kwam aan op dit adres, dus dat is bevestigd. Openen gebruikt de link niet
+    op; pas versturen (SEC-AUT-06)."""
+    gevonden = Uitnodiging.geldig(token)
+    if gevonden is None:
+        return render(request, "accounts/uitnodiging.html", {"geldig": False})
+    voorlopig = Gebruiker(email=gevonden.email, naam=gevonden.naam, rol=gevonden.rol)
+    formulier = UitnodigingFormulier(voorlopig, request.POST or None)
+    if request.method == "POST" and formulier.is_valid():
+        gegevens, nu = formulier.cleaned_data, timezone.now()
+        try:
+            with transaction.atomic():
+                gebruiker = Gebruiker.objects.create_user(
+                    email=gevonden.email,
+                    wachtwoord=gegevens["wachtwoord"],
+                    naam=gevonden.naam,
+                    herkomst=gegevens["herkomst"],
+                    leeftijd_bevestigd=True,
+                    toestemming_op=nu,
+                    toestemming_versie=settings.PRIVACY_VERSIE,
+                    email_bevestigd=nu,
+                )
+                Gebruiker.objects.filter(pk=gebruiker.pk).update(
+                    rol=gevonden.rol, begeleider=gevonden.begeleider
+                )
+                gevonden.delete()
+        except IntegrityError:  # intussen zelf aangemeld met dit adres: dat account blijft
+            gevonden.delete()
+            return redirect("inloggen")
+        log(Soort.UITNODIGING_AANVAARD, gebruiker, rol=gevonden.rol)
+        return redirect("/inloggen/?bevestigd")
+    context = {"geldig": True, "formulier": formulier, "uitnodiging": gevonden}
+    return render(request, "accounts/uitnodiging.html", context)
 
 
 @openbaar
