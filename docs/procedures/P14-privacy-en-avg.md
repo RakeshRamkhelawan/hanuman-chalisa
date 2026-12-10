@@ -9,7 +9,7 @@
 
 | Document | Waar | Toelichting |
 | --- | --- | --- |
-| Privacyverklaring | In de app (openbaar) | Concept door Claude in stap 10; Loes vult volledige naam en contactadres in |
+| Privacyverklaring | In de app (openbaar) | Geschreven door Claude in stap 10; volledige naam van Loes uit `.env`, contactadres `info@hanumanchalisa.nl`. Goedgekeurd door Loes op 2026-12-10, samen met de voorwaarden en de toegankelijkheidsverklaring (#52). Bij een belangrijke wijziging krijgt `PRIVACY_VERSIE` een nieuwe datum |
 | Verwerkingsregister | `docs/privacy/verwerkingsregister.md` | Verplicht omdat er bijzondere persoonsgegevens (geloofsovertuiging) verwerkt kunnen worden |
 | DPIA-toets | `docs/privacy/dpia-toets.md` | Beoordeling of een volledige DPIA nodig is; zo ja, die uitvoeren |
 | Verwerkersovereenkomsten | `docs/privacy/verwerkers.md` (lijst + datum, geen contracten in de repo) | OVH, Brevo, Mistral, de uptime-dienst, de back-upopslag |

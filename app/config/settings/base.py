@@ -148,8 +148,9 @@ BEHEER_PAD = os.environ.get("BEHEER_PAD", "").strip("/")
 # wachtwoorden; de eigen afremming van django-otp staat daarom uit.
 OTP_TOTP_ISSUER = "hanumanchalisa.nl"
 OTP_TOTP_THROTTLE_FACTOR = 0
-# Versie van de privacyverklaring waarmee een student instemt (FR-ACC-02); "concept" tot #52.
-PRIVACY_VERSIE = "concept"  # een datum zodra Loes de teksten goedkeurt (#52)
+# Versie van de privacyverklaring en voorwaarden waarmee een student instemt (FR-ACC-02):
+# de datum waarop Loes de teksten goedkeurde (#52). Nieuwe datum bij elke belangrijke wijziging.
+PRIVACY_VERSIE = "2026-12-10"
 # Volledige naam van de verwerkingsverantwoordelijke in de privacyverklaring; Loes zet hem in .env.
 VERANTWOORDELIJKE = os.environ.get("VERANTWOORDELIJKE", "").strip() or "Loes"
 
