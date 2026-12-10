@@ -1,0 +1,33 @@
+{% extends "begeleiding/basis.html" %}
+{% load i18n %}
+{# Account verwijderen door de beheerder (#166, FR-LER-12): eerst bevestigen. #}
+{% block titel %}
+    {% translate "Account verwijderen" %}
+{% endblock titel %}
+{% block terug %}
+    <a class="kopbalk__terug"
+       href="{% url 'leraar_beheer_account' gekozen.kenmerk %}">
+        {% include "kern/icoon.html" with naam="pijl-terug" %}
+    {{ gekozen.naam }}</a>
+{% endblock terug %}
+{% block kop %}
+    {% translate "Account verwijderen" %}
+{% endblock kop %}
+{% block leraar %}
+    <form class="kaart" method="post">
+        {% csrf_token %}
+        <p>
+            {% blocktranslate with naam=gekozen.naam %}Wil je het account van {{ naam }} verwijderen? Alles van dit account is dan echt weg; dat kan niet ongedaan worden.{% endblocktranslate %}
+        </p>
+        {% if aantal %}
+            <p>
+                {% blocktranslate count aantal=aantal %}De {{ aantal }} student van deze leraar gaat naar jou.{% plural %}De {{ aantal }} studenten van deze leraar gaan naar jou.{% endblocktranslate %}
+            </p>
+        {% endif %}
+        <div class="knoppen">
+            <button class="knop knop--primair" type="submit">{% translate "Ja, verwijderen" %}</button>
+            <a class="knop knop--secundair"
+               href="{% url 'leraar_beheer_account' gekozen.kenmerk %}">{% translate "Nee, bewaren" %}</a>
+        </div>
+    </form>
+{% endblock leraar %}

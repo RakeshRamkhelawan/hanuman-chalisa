@@ -1,0 +1,5 @@
+{% extends "mail/basis.txt" %}{% load i18n %}{% block inhoud %}{% blocktranslate %}Er is een nieuwe leraar uitgenodigd: {{ naam }}. Zo hoor je het altijd als er een leraar bijkomt.{% endblocktranslate %}
+
+{% translate "Was jij dit niet? Trek de uitnodiging dan meteen in op de beheerpagina en kies een nieuw wachtwoord:" %}
+
+{{ link }}{% endblock %}

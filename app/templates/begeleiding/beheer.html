@@ -1,0 +1,132 @@
+{% extends "begeleiding/basis.html" %}
+{% load i18n %}
+{# Beheerpagina (#166, ADR 0041): uitnodigen, leraren, studenten en openstaande uitnodigingen. #}
+{% block titel %}
+    {% translate "Beheer" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Beheer" %}
+{% endblock kop %}
+{% block leraar %}
+    {% if "verwijderd" in request.GET %}
+        <p class="melding melding--goed" role="status">{% translate "Het account is verwijderd." %}</p>
+    {% endif %}
+    <h2 id="uitnodigen">{% translate "Iemand uitnodigen" %}</h2>
+    <form class="kaart" method="post" novalidate>
+        {% csrf_token %}
+        <p class="hulptekst">
+            {% translate "Diegene krijgt een mail met een link en kiest zelf een wachtwoord. Bij een nieuwe leraar krijg jij ook een mail." %}
+        </p>
+        {% include "accounts/velden.html" %}
+        <button class="knop knop--primair" type="submit">{% translate "Uitnodiging versturen" %}</button>
+    </form>
+    <h2 id="uitnodigingen">{% translate "Openstaande uitnodigingen" %}</h2>
+    {% if "uitgenodigd" in request.GET %}
+        <p class="melding melding--goed" role="status">{% translate "De uitnodiging is verstuurd." %}</p>
+    {% elif "opnieuw" in request.GET %}
+        <p class="melding melding--goed" role="status">
+            {% translate "Er is een nieuwe link verstuurd; de vorige werkt niet meer." %}
+        </p>
+    {% elif "ingetrokken" in request.GET %}
+        <p class="melding melding--goed" role="status">{% translate "De uitnodiging is ingetrokken." %}</p>
+    {% endif %}
+    {% for item in uitnodigingen %}
+        <article class="kaart" id="uitnodiging-{{ item.pk }}">
+            <h3>{{ item.naam }}</h3>
+            <p>
+                {{ item.email }} · {{ item.get_rol_display }}
+                {% if item.begeleider %}· {% blocktranslate with naam=item.begeleider.naam %}leraar {{ naam }}{% endblocktranslate %}{% endif %}
+            </p>
+            {% if item.verloopt_op < nu %}
+                <p class="badge badge--stil">{% translate "Link verlopen" %}</p>
+            {% else %}
+                <p class="hulptekst">
+                    {% blocktranslate with datum=item.verloopt_op|date:"j F" %}Link werkt tot {{ datum }}{% endblocktranslate %}
+                </p>
+            {% endif %}
+            <div class="knoppen">
+                <form method="post" action="{% url 'leraar_uitnodiging_opnieuw' item.pk %}">
+                    {% csrf_token %}
+                    <button class="knop knop--secundair" type="submit">
+                        {% translate "Opnieuw sturen" %}<span class="verborgen"> {{ item.naam }}</span>
+                    </button>
+                </form>
+                <form method="post"
+                      action="{% url 'leraar_uitnodiging_intrekken' item.pk %}">
+                    {% csrf_token %}
+                    <button class="knop knop--secundair" type="submit">
+                        {% translate "Intrekken" %}<span class="verborgen"> {{ item.naam }}</span>
+                    </button>
+                </form>
+            </div>
+        </article>
+    {% empty %}
+        <p class="kaart">{% translate "Geen openstaande uitnodigingen." %}</p>
+    {% endfor %}
+    <h2 id="kop-leraren">{% translate "Leraren" %}</h2>
+    {% if leraren %}
+        <div class="kaart tabel"
+             role="region"
+             aria-labelledby="kop-leraren"
+             tabindex="0">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">{% translate "Naam" %}</th>
+                        <th scope="col">{% translate "E-mailadres" %}</th>
+                        <th scope="col">{% translate "Studenten" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in leraren %}
+                        <tr>
+                            <th scope="row">
+                                <a href="{% url 'leraar_beheer_account' item.kenmerk %}">{{ item.naam }}</a>
+                            </th>
+                            <td>{{ item.email }}</td>
+                            <td>{{ item.aantal }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="kaart">{% translate "Nog geen leraren." %}</p>
+    {% endif %}
+    <h2 id="kop-studenten">{% translate "Studenten" %}</h2>
+    {% if studenten %}
+        <div class="kaart tabel"
+             role="region"
+             aria-labelledby="kop-studenten"
+             tabindex="0">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">{% translate "Naam" %}</th>
+                        <th scope="col">{% translate "E-mailadres" %}</th>
+                        <th scope="col">{% translate "Leraar" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in studenten %}
+                        <tr>
+                            <th scope="row">
+                                <a href="{% url 'leraar_beheer_account' item.kenmerk %}">{{ item.naam }}</a>
+                            </th>
+                            <td>{{ item.email }}</td>
+                            <td>
+                                {% if item.begeleider %}
+                                    {{ item.begeleider.naam }}
+                                {% else %}
+                                    {% translate "Jij" %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="kaart">{% translate "Nog geen studenten." %}</p>
+    {% endif %}
+{% endblock leraar %}

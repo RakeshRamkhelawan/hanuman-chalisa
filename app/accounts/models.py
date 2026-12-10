@@ -1,4 +1,5 @@
-"""Gebruikers en links (E7 §5). De rol verandert alleen met `manage.py zet_rol` (FR-ACC-10)."""
+"""Gebruikers en links (E7 §5). Beheerder wordt iemand alleen met `manage.py zet_rol`; leraar ook
+via de beheerpagina (FR-ACC-10, ADR 0041)."""
 
 import hashlib
 import secrets
@@ -191,6 +192,45 @@ class Token(Tijdstempels):
             gebruikt_op__isnull=True,
             verloopt_op__gt=timezone.now(),
         ).first()
+
+
+class Uitnodiging(Tijdstempels):
+    """Een account dat de beheerder klaarzet (FR-LER-09, ADR 0041). Het account zelf ontstaat pas
+    als de uitgenodigde de link opent en zelf wachtwoord, 16+ en toestemming geeft; zo heeft elk
+    account die toestemming. Van de link staat alleen de hash hier (SEC-AUT-06)."""
+
+    GELDIG = timedelta(days=7)
+
+    class Rol(models.TextChoices):  # nooit beheerder: die rol blijft op de server (FR-ACC-10)
+        STUDENT = "student", _("Student")
+        LERAAR = "leraar", _("Leraar")
+
+    naam = models.CharField(_("naam"), max_length=80)
+    email = models.EmailField(_("e-mailadres"), max_length=254, unique=True)
+    rol = models.CharField(_("rol"), max_length=10, choices=Rol.choices)
+    begeleider = models.ForeignKey(
+        Gebruiker, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    door = models.ForeignKey(
+        Gebruiker, on_delete=models.SET_NULL, null=True, related_name="uitnodigingen"
+    )
+    token_hash = models.CharField(max_length=64, unique=True)
+    verloopt_op = models.DateTimeField()
+
+    def __str__(self) -> str:
+        return f"Uitnodiging {self.pk}"
+
+    def nieuwe_link(self) -> str:
+        """Een nieuwe link van 7 dagen; de vorige werkt dan niet meer. Geeft het token."""
+        ruw = secrets.token_urlsafe(32)
+        self.token_hash, self.verloopt_op = _hash(ruw), timezone.now() + self.GELDIG
+        self.email = self.email.lower()
+        self.save()
+        return ruw
+
+    @classmethod
+    def geldig(cls, ruw: str) -> "Uitnodiging | None":
+        return cls.objects.filter(token_hash=_hash(ruw), verloopt_op__gt=timezone.now()).first()
 
 
 class Herstelcode(Tijdstempels):

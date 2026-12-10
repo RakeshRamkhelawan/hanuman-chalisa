@@ -30,6 +30,14 @@
                             {% include "kern/icoon.html" with naam="gids" %}
                         {% translate "Kennisbank" %}</a>
                     </li>
+                    {% if request.user.is_beheerder %}
+                        <li>
+                            <a href="{% url 'leraar_beheer' %}"
+                               {% if pagina|slice:":13" == "leraar_beheer" %}class="zijmenu__actief" aria-current="page"{% endif %}>
+                                {% include "kern/icoon.html" with naam="account" %}
+                            {% translate "Beheer" %}</a>
+                        </li>
+                    {% endif %}
                 </ul>
             </nav>
             <div class="leraar__inhoud">

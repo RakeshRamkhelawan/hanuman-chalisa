@@ -13,6 +13,7 @@ from accounts.views import (
     tweestap,
     tweestap_uit,
     uitloggen,
+    uitnodiging,
     wachtwoord_nieuw,
     wachtwoord_vergeten,
 )
@@ -36,6 +37,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("bevestig/<str:token>/", bevestig, name="bevestig"),
     path("wachtwoord/vergeten/", wachtwoord_vergeten, name="wachtwoord_vergeten"),
     path("wachtwoord/nieuw/<str:token>/", wachtwoord_nieuw, name="wachtwoord_nieuw"),
+    path("uitnodiging/<str:token>/", uitnodiging, name="uitnodiging"),
     path("inloggen/", inloggen, name="inloggen"),
     path("inloggen/code/", inloggen_code, name="inloggen_code"),
     path("uitloggen/", uitloggen, name="uitloggen"),

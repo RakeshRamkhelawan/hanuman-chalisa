@@ -1,0 +1,15 @@
+{% extends "mail/basis.html" %}
+{% load i18n %}
+{% block titel %}
+    {% translate "Je bent uitgenodigd" %}
+{% endblock titel %}
+{% block inhoud %}
+    <p>{% blocktranslate %}Beste {{ naam }},{% endblocktranslate %}</p>
+    <p>
+        {% translate "Je bent uitgenodigd voor hanumanchalisa.nl. Met de link hieronder kies je zelf een wachtwoord en maak je je account af. De link werkt 7 dagen." %}
+    </p>
+    <p>
+        <a href="{{ link }}">{% translate "Account afmaken" %}</a>
+    </p>
+    <p>{% translate "Verwachtte je deze mail niet? Dan kun je hem negeren; er gebeurt dan niets." %}</p>
+{% endblock inhoud %}

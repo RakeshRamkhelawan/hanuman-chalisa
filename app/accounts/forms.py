@@ -124,6 +124,19 @@ class NieuwWachtwoordFormulier(forms.Form):
         return wachtwoord
 
 
+class UitnodigingFormulier(NieuwWachtwoordFormulier):
+    """FR-LER-09: wie is uitgenodigd, kiest zelf het wachtwoord en geeft zelf 16+ en toestemming
+    (FR-ACC-02). Het wachtwoord toetst op de rol uit de uitnodiging (SEC-AUT-09)."""
+
+    herkomst = AanmeldFormulier.base_fields["herkomst"]
+    leeftijd = AanmeldFormulier.base_fields["leeftijd"]
+    toestemming = AanmeldFormulier.base_fields["toestemming"]
+
+    def __init__(self, gebruiker: Gebruiker, *args: Any, **kwargs: Any) -> None:
+        super().__init__(gebruiker, *args, **kwargs)
+        self.fields["wachtwoord"].label = _("Kies een wachtwoord")
+
+
 class CodeFormulier(forms.Form):
     """Tweestapsverificatie: een code uit de app of een herstelcode (FR-ACC-08)."""
 

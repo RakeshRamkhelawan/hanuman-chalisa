@@ -33,6 +33,8 @@ ONDERWERPEN = {
     "nieuwe_opdracht": _("Je hebt een opdracht van je leraar"),
     "reactie_leraar": _("Je leraar heeft gereageerd op je reflectie"),
     "inactief_waarschuwing": _("Je account wordt over een maand verwijderd"),
+    "uitnodiging": _("Je bent uitgenodigd voor hanumanchalisa.nl"),
+    "leraar_uitgenodigd": _("Er is een nieuwe leraar uitgenodigd"),
 }
 # FR-MAIL-03: alleen deze velden mogen in een mail, nooit de tekst van een reflectie, gesprek of
 # feedback. Een nieuw veld hier is een bewuste keuze, met een test.
