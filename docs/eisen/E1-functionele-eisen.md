@@ -155,6 +155,8 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 | FR-LER-10 | De beheerder stuurt een uitnodiging opnieuw (de oude link vervalt) of trekt haar in, en wijzigt naam en e-mailadres van een student of leraar; een nieuw adres geldt pas na de link in de mail (zoals FR-ACC-07) | M | Oude link werkt niet meer; e-mail pas na bevestiging gewijzigd |
 | FR-LER-11 | Een leraar laten stoppen: de rol wordt student, de studenten gaan naar een gekozen leraar of naar de beheerder, en elke sessie van de leraar vervalt (ADR 0041) | M | Studenten verplaatst; oude sessie geeft geen toegang meer |
 | FR-LER-12 | De beheerder verwijdert een account van een student of leraar na bevestiging, zoals FR-PRV-02; studenten van een verwijderde leraar vallen onder de beheerder; de beheerder zelf is hier niet te wijzigen of te verwijderen | M | Account weg; studenten bij de beheerder |
+| FR-LER-13 | Een dashboard voor de beheerder: studenten in cijfers, voortgang per station, wat wacht (feedback, reflecties zonder reactie, uitnodigingen, leraren met hun studenten) en hoe gids en site het doen (vragen en geschatte kosten deze maand, laatste back-up, niet verstuurde mail, mislukte inlogpogingen); alleen aantallen (#171) | S | Alleen de beheerder; geen tekst van studenten; waarschuwing bij een mislukte of te oude back-up |
+| FR-LER-14 | Een leraar of beheerder heeft in de onderste navigatie een knop naar de leraarsomgeving (#171) | M | Vanaf het leerpad met één klik in de leraarsomgeving |
 
 ## INH — Inhoudsbeheer
 

@@ -203,6 +203,10 @@ GIDS_DAGLIMIET = int(os.environ.get("GIDS_DAGLIMIET") or 20)
 GIDS_NIEUW_DAGLIMIET = int(os.environ.get("GIDS_NIEUW_DAGLIMIET") or 5)
 GIDS_NIEUW_DAGEN = int(os.environ.get("GIDS_NIEUW_DAGEN") or 3)
 GIDS_TOTAAL_DAGLIMIET = int(os.environ.get("GIDS_TOTAAL_DAGLIMIET") or 500)
+# Dashboard (#171): geschatte kosten van de gids, in euro per miljoen tokens (vraag, antwoord).
+# shortcut: prijslijst van Mistral voor Small 4 in december 2026, zonder moderatie en embeddings;
+# bijwerken als de prijs of het model verandert.
+GIDS_PRIJS_PER_MILJOEN = (0.12, 0.50)
 KENNIS_TOP_N = int(os.environ.get("KENNIS_TOP_N") or 8)  # 8: ruimte naast 4 versblokken (#47)
 MODERATIE_MODEL = os.environ.get("MODERATIE_MODEL") or "mistral-moderation-2603"
 GIDS_SCHORS_NA = int(os.environ.get("GIDS_SCHORS_NA") or 3)  # geweigerde vragen binnen 24 uur

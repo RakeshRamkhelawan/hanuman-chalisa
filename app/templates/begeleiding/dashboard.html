@@ -1,0 +1,149 @@
+{% extends "begeleiding/basis.html" %}
+{% load i18n %}
+{# Dashboard voor de beheerder (#171, FR-LER-13): alleen aantallen, nooit tekst van studenten. #}
+{% block titel %}
+    {% translate "Dashboard" %}
+{% endblock titel %}
+{% block kop %}
+    {% translate "Dashboard" %}
+{% endblock kop %}
+{% block ondertitel %}
+    <p class="kopbalk__ondertitel">{% translate "Hoe het gaat met de site, de studenten en de gids" %}</p>
+{% endblock ondertitel %}
+{% block leraar %}
+    <h2 id="kop-studenten">{% translate "Studenten" %}</h2>
+    <ul class="kerncijfers" aria-labelledby="kop-studenten">
+        <li class="kaart kerncijfer">
+            <span class="kerncijfer__label">{% translate "Studenten" %}</span>
+            <span class="kerncijfer__getal">{{ studenten.totaal }}</span>
+        </li>
+        <li class="kaart kerncijfer">
+            <span class="kerncijfer__label">{% translate "Actief deze week" %}</span>
+            <span class="kerncijfer__getal">{{ studenten.actief }}</span>
+        </li>
+        <li class="kaart kerncijfer">
+            <span class="kerncijfer__label">{% translate "Nieuw deze week" %}</span>
+            <span class="kerncijfer__getal">{{ studenten.nieuw }}</span>
+        </li>
+        <li class="kaart kerncijfer">
+            <span class="kerncijfer__label">{% translate "Staat twee weken stil" %}</span>
+            <span class="kerncijfer__getal">{{ studenten.stil }}</span>
+        </li>
+    </ul>
+    <p>
+        <a href="{% url 'leraar' %}">{% translate "Naar alle studenten" %}</a>
+    </p>
+    <h2 id="kop-stations">{% translate "Voortgang per station" %}</h2>
+    <div class="kaart tabel"
+         role="region"
+         aria-labelledby="kop-stations"
+         tabindex="0">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">{% translate "Station" %}</th>
+                    <th scope="col">{% translate "Studenten" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for nummer, naam, aantal in stations %}
+                    <tr>
+                        <td>{{ nummer }}. {{ naam }}</td>
+                        <td>
+                            <meter class="dashboard__meter"
+                                   min="0"
+                                   max="{{ studenten.totaal|default:1 }}"
+                                   value="{{ aantal }}"
+                                   aria-hidden="true"></meter>
+                            {{ aantal }}
+                        </td>
+                    </tr>
+                {% endfor %}
+                <tr>
+                    <td>{% translate "Nog niet begonnen" %}</td>
+                    <td>{{ niet_begonnen }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="hulptekst">
+        {% blocktranslate count aantal=afgerond %}Deze maand is {{ aantal }} vers afgerond.{% plural %}Deze maand zijn {{ aantal }} verzen afgerond.{% endblocktranslate %}
+    </p>
+    <h2 id="kop-wacht">{% translate "Wat op jou wacht" %}</h2>
+    <ul class="kerncijfers" aria-labelledby="kop-wacht">
+        <li class="kaart kerncijfer">
+            <a class="kerncijfer__label" href="{% url 'leraar_feedback' %}">{% translate "Nieuwe feedback" %}</a>
+            <span class="kerncijfer__getal">{{ feedback }}</span>
+        </li>
+        <li class="kaart kerncijfer">
+            <a class="kerncijfer__label" href="{% url 'leraar' %}">{% translate "Reflecties zonder reactie" %}</a>
+            <span class="kerncijfer__getal">{{ reflecties }}</span>
+        </li>
+        <li class="kaart kerncijfer">
+            <a class="kerncijfer__label"
+               href="{% url 'leraar_beheer' %}#uitnodigingen">{% translate "Openstaande uitnodigingen" %}</a>
+            <span class="kerncijfer__getal">{{ uitnodigingen }}</span>
+        </li>
+    </ul>
+    <div class="kaart tabel"
+         role="region"
+         aria-labelledby="kop-leraren"
+         tabindex="0">
+        <table>
+            <caption id="kop-leraren">{% translate "Leraren en hun studenten" %}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{% translate "Leraar" %}</th>
+                    <th scope="col">{% translate "Studenten" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in leraren %}
+                    <tr>
+                        <td>{{ item.naam }}</td>
+                        <td>{{ item.aantal }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <h2 id="kop-site">{% translate "Gids en site" %}</h2>
+    <ul class="kerncijfers" aria-labelledby="kop-site">
+        <li class="kaart kerncijfer">
+            <span class="kerncijfer__label">{% translate "Vragen aan de gids deze maand" %}</span>
+            <span class="kerncijfer__getal">{{ vragen }}</span>
+        </li>
+        <li class="kaart kerncijfer">
+            <span class="kerncijfer__label">{% translate "Kosten van de gids deze maand (schatting)" %}</span>
+            <span class="kerncijfer__getal">€ {{ kosten|floatformat:2 }}</span>
+        </li>
+        <li class="kaart kerncijfer">
+            <span class="kerncijfer__label">{% translate "Mails niet verstuurd (30 dagen)" %}</span>
+            <span class="kerncijfer__getal">{{ mail_mislukt }}</span>
+        </li>
+        <li class="kaart kerncijfer">
+            <span class="kerncijfer__label">{% translate "Mislukte inlogpogingen (7 dagen)" %}</span>
+            <span class="kerncijfer__getal">{{ inloggen_mislukt }}</span>
+        </li>
+    </ul>
+    {% if backup_oud or not backup.gelukt %}
+        <p class="melding melding--fout" role="status">
+            {% include "kern/icoon.html" with naam="waarschuwing" %}
+            {% if backup %}
+                {% blocktranslate with moment=backup.aangemaakt|date:"j F H:i" %}De laatste back-up ({{ moment }}) is mislukt of te oud. Kijk in Better Stack of vraag Claude om hulp.{% endblocktranslate %}
+            {% else %}
+                {% translate "Er is nog geen back-up vastgelegd." %}
+            {% endif %}
+        </p>
+    {% else %}
+        <p class="melding melding--goed" role="status">
+            {% include "kern/icoon.html" with naam="vinkje" %}
+            {% blocktranslate with moment=backup.aangemaakt|date:"j F H:i" grootte=backup.grootte|filesizeformat %}Laatste back-up gelukt: {{ moment }}, {{ grootte }}.{% endblocktranslate %}
+        </p>
+    {% endif %}
+    {% if mail_wacht %}
+        <p class="melding melding--fout" role="status">
+            {% blocktranslate count aantal=mail_wacht %}{{ aantal }} mail wacht op een nieuwe poging.{% plural %}{{ aantal }} mails wachten op een nieuwe poging.{% endblocktranslate %}
+        </p>
+    {% endif %}
+{% endblock leraar %}

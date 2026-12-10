@@ -115,6 +115,21 @@ def meld(achtervoegsel: str = "", naam: str = "BACKUP_HEARTBEAT_URL") -> None:
     urllib.request.urlopen(adres, timeout=10).close()  # noqa: S310  # nosec B310
 
 
+def leg_vast(gelukt: bool, grootte: int = 0) -> None:
+    """Eén regel in `kern_backupronde` voor het dashboard (#171). Waarden komen uit deze code,
+    niet van buiten; psql leest ze als variabelen. Een fout hier laat de back-up zelf heel."""
+    sql = (
+        "INSERT INTO kern_backupronde (aangemaakt, gewijzigd, gelukt, grootte) "
+        "VALUES (now(), now(), :gelukt, :grootte);"
+    )
+    opdracht = ["/usr/bin/psql", "--no-psqlrc", "--quiet", "-v", "ON_ERROR_STOP=1"]
+    opdracht += ["-v", f"gelukt={'true' if gelukt else 'false'}", "-v", f"grootte={int(grootte)}"]
+    with contextlib.suppress(OSError, subprocess.SubprocessError):
+        subprocess.run(  # noqa: S603
+            opdracht, input=sql.encode(), check=True, timeout=30, capture_output=True
+        )
+
+
 def main() -> int:
     map_ = Path(os.environ.get("BACKUP_MAP", "/backups"))
     minimum = int(os.environ.get("BACKUP_MINIMUM_BYTES", "1000"))
@@ -130,9 +145,11 @@ def main() -> int:
         )
     except Exception as fout:
         print(f"Back-up mislukt: {fout}", file=sys.stderr)
+        leg_vast(gelukt=False)
         with contextlib.suppress(OSError, ValueError, KeyError):
             meld("/fail")
         return 1
+    leg_vast(gelukt=True, grootte=grootte)
     meld()
     print(f"Back-up gelukt: {pad.name} ({grootte} bytes)")
     print(f"Logkopie: {logkopie.name if logkopie else 'geen (gisteren niets gelogd)'}")

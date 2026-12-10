@@ -32,6 +32,7 @@ urlpatterns = [
     path("leraar/feedback/<int:pk>/", feedback_wijzigen, name="leraar_feedback_wijzigen"),
     path("leraar/aanmeldingen/", aanmeldingen, name="leraar_aanmeldingen"),
     path("leraar/kennis/", kennis, name="leraar_kennis"),
+    path("leraar/dashboard/", beheer.dashboard, name="leraar_dashboard"),
     path("leraar/beheer/", beheer.beheer, name="leraar_beheer"),
     path("leraar/beheer/<uuid:kenmerk>/", beheer.account, name="leraar_beheer_account"),
     path(

@@ -63,6 +63,9 @@ def stappen(monkeypatch):
     monkeypatch.setattr(
         backup, "meld", lambda achtervoegsel="": gedaan.append(f"meld{achtervoegsel}")
     )
+    monkeypatch.setattr(
+        backup, "leg_vast", lambda gelukt, grootte=0: gedaan.append(f"vast {gelukt} {grootte}")
+    )
     return gedaan
 
 
@@ -71,7 +74,7 @@ def test_geslaagde_back_up_uploadt_ruimt_op_en_meldt_zich(monkeypatch, tmp_path,
     oud = bestand(tmp_path, "test-20261120T023000Z.dump.age", 8)
     monkeypatch.setattr(backup, "maak_dump", nep_dump(5000))
     assert backup.main() == 0
-    assert stappen == ["upload", "meld"]
+    assert stappen == ["upload", "vast True 5000", "meld"]
     assert not oud.exists()
 
 
@@ -81,7 +84,7 @@ def test_verdacht_kleine_dump_meldt_fout_en_gaat_niet_naar_de_opslag(
     oud = bestand(tmp_path, "test-20261120T023000Z.dump.age", 8)
     monkeypatch.setattr(backup, "maak_dump", nep_dump(10))
     assert backup.main() == 1
-    assert stappen == ["meld/fail"]
+    assert stappen == ["vast False 0", "meld/fail"]
     assert oud.exists()  # bij een fout wordt niets lokaal weggegooid
 
 
@@ -94,7 +97,7 @@ def test_mislukte_upload_meldt_fout_en_bewaart_oude_kopieen(monkeypatch, tmp_pat
 
     monkeypatch.setattr(backup, "upload", kapot)
     assert backup.main() == 1
-    assert stappen == ["meld/fail"]
+    assert stappen == ["vast False 0", "meld/fail"]
     assert oud.exists()
 
 
@@ -116,6 +119,20 @@ def test_upload_met_content_md5_en_sleutel_niet_als_argument(monkeypatch, tmp_pa
     assert not any("verzonnen-geheim" in a for a in args)
     assert b"verzonnen-sleutel:verzonnen-geheim" in aanroep["input"]
     assert aanroep["check"] is True
+
+
+@pytest.mark.eis("FR-LER-13")
+def test_backupronde_via_psql_variabelen_en_fout_blijft_binnen(monkeypatch):
+    aanroep = {}
+
+    def run(args, **kw):
+        aanroep.update(args=args, **kw)
+        raise backup.subprocess.CalledProcessError(1, args)
+
+    monkeypatch.setattr(backup.subprocess, "run", run)
+    backup.leg_vast(gelukt=True, grootte=982563)  # geen uitzondering: de back-up gaat door
+    assert aanroep["args"][-4:] == ["-v", "gelukt=true", "-v", "grootte=982563"]
+    assert b":gelukt, :grootte" in aanroep["input"]
 
 
 class KapotteDump:
@@ -182,4 +199,4 @@ def test_mislukte_logkopie_meldt_een_fout(monkeypatch, tmp_path, stappen):
 
     monkeypatch.setattr(backup.subprocess, "run", kapot)
     assert backup.main() == 1
-    assert stappen == ["upload", "meld/fail"]
+    assert stappen == ["upload", "vast False 0", "meld/fail"]

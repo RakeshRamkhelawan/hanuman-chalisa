@@ -6,6 +6,14 @@
         <div class="leraar">
             <nav class="zijmenu" aria-label="{% translate 'Leraarsmenu' %}">
                 <ul>
+                    {% if request.user.is_beheerder %}
+                        <li>
+                            <a href="{% url 'leraar_dashboard' %}"
+                               {% if pagina == "leraar_dashboard" %}class="zijmenu__actief" aria-current="page"{% endif %}>
+                                {% include "kern/icoon.html" with naam="lotus" %}
+                            {% translate "Dashboard" %}</a>
+                        </li>
+                    {% endif %}
                     <li>
                         <a href="{% url 'leraar' %}"
                            {% if pagina == "leraar" or pagina == "leraar_student" %}class="zijmenu__actief" aria-current="page"{% endif %}>
