@@ -32,7 +32,8 @@ def test_ingelogd_door_naar_pad(client):
 
 @pytest.mark.eis("FR-OPN-02")
 @pytest.mark.parametrize("adres", OPENBAAR[1:])
-def test_openbare_pagina_zonder_inloggen_en_als_concept(client, adres):
+def test_openbare_pagina_zonder_inloggen_en_als_concept(client, settings, adres):
+    settings.PRIVACY_VERSIE = "concept"
     antwoord = client.get(adres)
     assert antwoord.status_code == 200
     assert "Concept." in antwoord.content.decode()
@@ -47,6 +48,12 @@ def test_goedgekeurde_tekst_zonder_concept_met_versie_en_naam(client, settings, 
     assert "Concept." not in html and "Versie: 2026-12-20" in html
     if adres != "/toegankelijkheid/":
         assert "Loes Voorbeeld" in html
+
+
+@pytest.mark.eis("FR-OPN-02")
+def test_teksten_zijn_goedgekeurd(client):
+    """#52: Loes keurde de teksten goed; de app draait niet meer met de conceptversie."""
+    assert "Concept." not in client.get("/privacy/").content.decode()
 
 
 @pytest.mark.eis("FR-OPN-02")

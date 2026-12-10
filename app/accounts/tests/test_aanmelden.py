@@ -48,7 +48,7 @@ def test_aanmelden_maakt_een_onbevestigd_account_en_een_bevestigingsmail(client)
         "tempel",
     )
     assert gebruiker.check_password(WACHTWOORD) and gebruiker.email_bevestigd is None
-    assert gebruiker.toestemming_versie == "concept"
+    assert gebruiker.toestemming_versie == settings.PRIVACY_VERSIE != "concept"
     assert timezone.now() - gebruiker.toestemming_op < timedelta(minutes=1)
     mail = Uitgaand.objects.get()
     assert (mail.aan, mail.sjabloon) == ("sita@voorbeeld.test", "bevestigen")
