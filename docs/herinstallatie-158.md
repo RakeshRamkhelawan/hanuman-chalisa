@@ -1,0 +1,69 @@
+# Draaiboek: nieuwe installatie met versleutelde schijf (#158)
+
+Waarom en hoe: ADR 0040. Dit draaiboek is eenmalig. Wat erna blijft, komt in `docs/server.md`, P07 en P13.
+
+**Regel:** niets wordt gewist voordat de kopie buiten de server compleet is en klopt met de controlesommen, en de snapshot bij OVH er staat. Elke stap die iets wist, vraagt vooraf een akkoord van Loes in de chat.
+
+## Wat er terug moet komen (inventaris van 10 december 2026)
+
+| Onderdeel | Waar | Hoe terug |
+| --- | --- | --- |
+| Forgejo (SQLite, 1 repository, 1 gebruiker, SSH op 2222), runner, Caddy met certificaten | `/home/ubuntu/forgejo/` | tar terugzetten, `docker compose up -d` |
+| Kindstem: werkkopie met 31 wijzigingen buiten git, `node_modules`, gebouwde sites | `/home/ubuntu/kindstem/` | tar terugzetten (niet opnieuw bouwen) |
+| Mail: docker-mailserver, Roundcube, 2 accounts, DKIM-sleutel, wachtwoordbestanden | `/home/ubuntu/mail/` | tar terugzetten |
+| hanumanchalisa test: werkkopie, `.env`, back-ups, logs | `/srv/hanumanchalisa/` | tar terugzetten |
+| Docker-volumes: database Kindstem (PostgreSQL 17.11), database test, controle, evaluatie, runner | `/var/lib/docker/volumes/` | tar met `--numeric-owner`, met Docker gestopt |
+| Images (12 containers, deels `latest` en lokaal gebouwd) | Docker | `docker save` en `docker load`: exact dezelfde versies |
+| Gebruikers `hanuman` (104/110) en `hanuman-app` (10001); `ubuntu` in groep `docker` | `/etc/passwd` | eerst aanmaken, dan pas de tar terugzetten |
+| SSH: sleutels van de server, `10-hanumanchalisa.conf`, de sleutel van `ubuntu` | `/etc/ssh/`, `~ubuntu/.ssh` | terugzetten; zelfde vingerafdrukken |
+| Firewall (ufw, 8 poorten), fail2ban (sshd), automatische updates (zonder herstart) | `/etc/` | opnieuw instellen zoals in de nulmeting |
+| Timers `hanuman-*@test`, logrotate | `/etc/systemd/system/`, `/etc/logrotate.d/` | uit `deploy/` van de repository, `enable --now` |
+
+## Stappen
+
+### A. Vooraf (alles draait nog)
+
+1. **Loes:** de optie snapshot bestellen bij de VPS (OVH-console, tabblad Overzicht, Back-up).
+2. **Loes:** een wachtzin maken in Bitwarden, map "hanumanchalisa": gewone woorden en cijfers, geen leestekens. Kijk in de KVM-console van de VPS of tekens goed overkomen.
+3. **Claude:** een proefdraai op een tijdelijke tweede VPS, als Loes die bestelt: sjabloon, reddingsmodus, versleutelen, ontgrendelen in de KVM-console, en het terugzetten van de kopie tot alle containers gezond zijn. Daarna gaat die VPS weer weg.
+4. **Samen:** een onderhoudsvenster van een halve dag afspreken.
+
+### B. Kopie maken (begin van het venster: alles gaat uit)
+
+1. Nulmeting met `deploy/server/controle.sh` terwijl alles draait: `voor.txt`. Dan alle containers stoppen behalve de twee databases, en opnieuw meten: `voor-gestopt.txt`. Daaruit tellen alleen de regels van de databases, want er schrijft niets meer. Dan `pg_dumpall` van beide databases als extra kopie, en ook de databases stoppen.
+2. `docker save` van alle images; tar van `/home/ubuntu`, `/srv/hanumanchalisa`, `/var/lib/docker/volumes` (met Docker gestopt), `/etc` en `/root`.
+3. Alles naar de computer van Loes kopiëren, met sha256-controlesommen, en de sommen daar nalopen. De kopie bevat geheimen (`.env`, mailwachtwoorden, DKIM). Ze blijft alleen staan tot de afronding (stap F).
+4. **Loes:** snapshot maken in de OVH-console.
+
+### C. Nieuwe installatie (akkoord van Loes vooraf, in een eigen vraag)
+
+1. **Loes:** VPS opnieuw installeren met Ubuntu 26.04, met de publieke SSH-sleutel van deze computer.
+2. **Loes:** opstarten in de reddingsmodus. Inloggen met het wachtwoord uit de mail van OVH, en één opdracht plakken die de publieke sleutel van Claude toevoegt.
+
+### D. Versleutelen (in de reddingsmodus)
+
+1. **Claude:** bestandssysteem van de rootpartitie controleren en 32 MiB verkleinen (`e2fsck`, `resize2fs`).
+2. **Loes:** één opdracht plakken: `cryptsetup reencrypt --encrypt --type luks2 --reduce-device-size 32M` op de rootpartitie. Die vraagt tweemaal de wachtzin.
+3. **Claude:** de schijf openen voor de volgende stap. Dat vraagt de wachtzin nog eens, en Loes typt hem. Dan in chroot: `cryptsetup-initramfs` installeren, `crypttab` en `fstab` naar het nieuwe apparaat, `console=ttyS0 console=tty1` (tty1 als laatste, dus hoofdconsole), `update-initramfs -u -k all` en `update-grub`.
+4. Normaal herstarten. **Loes** ontgrendelt in de KVM-console. Claude controleert `lsblk -f` en `cryptsetup status`.
+
+### E. Terugzetten
+
+1. Pakketten zoals voorheen: `docker.io`, `docker-compose-v2`, `fail2ban`, `qemu-guest-agent`. Daarna gebruikers en groepen met dezelfde nummers, SSH-sleutels van de server en de SSH-instellingen.
+2. Docker stoppen, volumes terugzetten (`--numeric-owner`), Docker starten, images laden.
+3. Mappen terugzetten, eigenaars en rechten controleren.
+4. Compose-projecten starten: eerst `hanuman-test`, want dat maakt het netwerk `hanumanchalisa-web`. Daarna `forgejo`, `kindstem` en `mail`.
+5. ufw, fail2ban, automatische updates (zonder herstart), timers en logrotate.
+6. Nameting met `controle.sh` als `na.txt`, en `diff voor.txt na.txt`. Alleen `schijf` en `luks` mogen verschillen: die tonen nu de versleuteling. De regels van de databases moeten gelijk zijn aan `voor-gestopt.txt`, en wel direct na het starten, voordat timers of bezoekers iets schrijven. Elk ander verschil wordt hersteld.
+7. Werkende proef: inloggen op test met een tijdelijke student en de rooktest, de hersteltest van de database, Forgejo `git ls-remote` over HTTPS en over SSH op 2222, een mail tussen de twee mailaccounts, de sites van Kindstem.
+
+### F. Afronden
+
+1. Loes kijkt zelf of Kindstem, de mail en Forgejo werken zoals ze gewend is.
+2. **Akkoord van Loes:** snapshot verwijderen, en de kopie op haar computer verwijderen.
+3. `docs/server.md`, P07 en P13 bijwerken. V14.2.4 op voldaan in de ASVS-checklist. ADR 0040 op Aanvaard.
+
+## Terugweg
+
+- **Iets misgegaan vóór stap D4:** snapshot terugzetten in de OVH-console. Dan is de server terug zoals in de nulmeting.
+- **Iets misgegaan na stap D4:** ook dan de snapshot terugzetten. Of verder herstellen vanuit de kopie, als de oorzaak duidelijk en klein is. Loes kiest.
