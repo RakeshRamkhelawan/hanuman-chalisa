@@ -31,7 +31,7 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 | FR-ACC-07 | Mijn account: naam en wachtwoord wijzigen; e-mail wijzigen met bevestiging op het nieuwe adres | M | Wijzigingen werken; nieuw adres pas actief na bevestiging |
 | FR-ACC-08 | Tweestapsverificatie (app-code) is een keuze voor student en beheerder en verplicht voor een leraar (ADR 0023, 0035); aan- en uitzetten in Mijn account, met eenmalige herstelcodes | M | Aanzetten, inloggen met code en uitzetten werken voor student, leraar en beheerder |
 | FR-ACC-09 | Beheerder zonder tweestapsverificatie ziet bij elke keer inloggen een herinnering om het aan te zetten; een leraar zonder tweestapsverificatie ziet geen studentgegevens, alleen de vraag om het aan te zetten (ADR 0035) | S | Herinnering zichtbaar zolang het uit staat; leraar zonder tweestap krijgt geen studentgegevens |
-| FR-ACC-10 | De rollen leraar en beheerder kunnen alleen op de server worden toegekend, nooit via de app | M | Geen enkel formulier of verzoek kan de rol wijzigen |
+| FR-ACC-10 | De rol beheerder kan alleen op de server worden toegekend, nooit via de app. Een leraar ontstaat alleen via een uitnodiging van de beheerder op de beheerpagina; de beheerder krijgt bij elke nieuwe leraar een mail (ADR 0041) | M | Geen formulier of verzoek kan de rol wijzigen, behalve uitnodigen en laten stoppen door de beheerder; geen enkel verzoek maakt een beheerder |
 | FR-ACC-11 | E-mail aan de leraar of beheerder bij inloggen op diens account vanaf een nieuw apparaat of nieuwe browser (ADR 0023) | M | Mail komt aan bij eerste login op nieuw apparaat |
 | FR-ACC-12 | Bescherming tegen nepaccounts: max. 5 aanmeldingen per IP-adres per uur, en een onzichtbaar lokveld voor bots; geen externe captcha (ADR 0025) | M | 6e aanmelding binnen het uur geweigerd; ingevuld lokveld → geen account, nette melding |
 
@@ -151,6 +151,10 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 | FR-LER-06 | Lagen of verzen voor een student als aandachtspunt markeren | C | — |
 | FR-LER-07 | Elke student heeft één begeleider (leeg = de beheerder); de beheerder koppelt en verplaatst studenten, ook bij overdracht als een leraar stopt; elke koppeling in het beveiligingslog; de student ziet wie de begeleider is (ADR 0035) | M | Na verplaatsen ziet de nieuwe leraar alles (gedeelde reflecties, reacties, opdrachten, oefenresultaten, notities) en de vorige niets meer |
 | FR-LER-08 | Een leraar ziet alleen de eigen studenten; elk adres van een andere student geeft 404 (ADR 0035) | M | Toegangstest met twee leraren |
+| FR-LER-09 | Beheerpagina: de beheerder nodigt een student of leraar uit met naam, e-mailadres en (bij een student) leraar; de uitgenodigde kiest via de link (7 dagen, eenmalig) zelf een wachtwoord en geeft zelf toestemming; pas dan ontstaat het account (ADR 0041) | M | Account pas na de link; geen uitnodiging voor een bestaand adres; alleen de beheerder komt op de pagina, anderen krijgen 404 |
+| FR-LER-10 | De beheerder stuurt een uitnodiging opnieuw (de oude link vervalt) of trekt haar in, en wijzigt naam en e-mailadres van een student of leraar; een nieuw adres geldt pas na de link in de mail (zoals FR-ACC-07) | M | Oude link werkt niet meer; e-mail pas na bevestiging gewijzigd |
+| FR-LER-11 | Een leraar laten stoppen: de rol wordt student, de studenten gaan naar een gekozen leraar of naar de beheerder, en elke sessie van de leraar vervalt (ADR 0041) | M | Studenten verplaatst; oude sessie geeft geen toegang meer |
+| FR-LER-12 | De beheerder verwijdert een account van een student of leraar na bevestiging, zoals FR-PRV-02; studenten van een verwijderde leraar vallen onder de beheerder; de beheerder zelf is hier niet te wijzigen of te verwijderen | M | Account weg; studenten bij de beheerder |
 
 ## INH — Inhoudsbeheer
 

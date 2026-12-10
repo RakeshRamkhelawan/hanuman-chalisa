@@ -127,7 +127,7 @@ Alle tabellen: `id` (automatisch), `aangemaakt` en `gewijzigd` (tijdstempel, UTC
 | --- | --- | --- |
 | `email` | e-mail, uniek, max. 254 | Kleine letters opgeslagen |
 | `naam` | tekst, max. 80 | Verplicht |
-| `rol` | keuze: student, leraar, beheerder | Standaard student; alleen via beheercommando op de server te wijzigen (FR-ACC-10, ADR 0035) |
+| `rol` | keuze: student, leraar, beheerder | Standaard student; beheerder alleen via beheercommando op de server; leraar via een uitnodiging op de beheerpagina, terug naar student via laten stoppen (FR-ACC-10, ADR 0035, ADR 0041) |
 | `begeleider` | → Gebruiker met rol leraar of beheerder, leeg = de beheerder (SET_NULL) | Alleen bij studenten; alleen de beheerder wijzigt het (FR-LER-07) |
 | `kenmerk` | UUID, uniek | In de URL van het studentdetail (§6), geen oplopend nummer |
 | `email_bevestigd` | datum/tijd, leeg = nee | — |
@@ -142,6 +142,8 @@ Alle tabellen: `id` (automatisch), `aangemaakt` en `gewijzigd` (tijdstempel, UTC
 | `wachtwoord` | hash (Argon2id, m=19 MiB, t=2, p=1: OWASP; `accounts/hashers.py`) | Django |
 
 **accounts.Token** (bevestigen, herstellen, e-mail wijzigen): gebruiker (CASCADE), soort, hash van token, verloopt_op, gebruikt_op. Alleen de hash wordt opgeslagen (SEC-AUT-06).
+
+**accounts.Uitnodiging** (FR-LER-09, ADR 0041): `naam`, `email` (uniek, kleine letters), `rol` (student of leraar), `begeleider` (→ Gebruiker, leeg = de beheerder; alleen bij een student), `door` (→ Gebruiker, de beheerder), hash van token (uniek), `verloopt_op` (7 dagen). Wordt verwijderd zodra het account is aangemaakt of de uitnodiging is ingetrokken.
 
 **accounts.BekendApparaat** (leraar, FR-ACC-11): gebruiker (CASCADE), hash van apparaatkenmerk, eerst_gezien.
 
@@ -187,6 +189,7 @@ Indexen op alle verwijzingen en op (gebruiker, vers) waar opgevraagd. Database-b
 | `/aanmelden/`, `/bevestig/<token>/` | Aanmelden, e-mail bevestigen | niet ingelogd | — |
 | `/inloggen/`, `/uitloggen/`, `/inloggen/code/` | In-/uitloggen, tweede stap | — | — |
 | `/wachtwoord/vergeten/`, `/wachtwoord/nieuw/<token>/` | Herstel | niet ingelogd | — |
+| `/uitnodiging/<token>/` | Account afmaken vanuit een uitnodiging (FR-LER-09) | openbaar | — |
 | `/pad/` | Mijn pad | student, bevestigd | — |
 | `/pad/station/<1–6>/` | Station | student | — |
 | `/vers/<code>/` | Versscherm | student | — |
@@ -211,6 +214,10 @@ Indexen op alle verwijzingen en op (gebruiker, vers) waar opgevraagd. Database-b
 | `/leraar/student/<id>/uitloggen/` en `/leraar/uitloggen/` | Eén student, of iedereen behalve zichzelf, uitloggen zonder te blokkeren (SEC-SES-07) | beheerder, POST | — |
 | `/leraar/kennis/` | Kennisbank: documenten, status, licentie, blokken, laatste import; alleen lezen (FR-KEN-07) | leraar | — |
 | `/leraar/student/<id>/begeleider/` | Student koppelen of verplaatsen | beheerder, POST | — |
+| `/leraar/beheer/` | Beheerpagina: uitnodigen, leraren, studenten, openstaande uitnodigingen (FR-LER-09) | beheerder; uitnodigen met POST | — |
+| `/leraar/beheer/uitnodiging/<id>/opnieuw/`, `/intrekken/` | Uitnodiging opnieuw sturen of intrekken (FR-LER-10) | beheerder, POST | — |
+| `/leraar/beheer/<id>/` | Eén account: naam en e-mail, leraar laten stoppen (FR-LER-10, FR-LER-11) | beheerder; wijzigen met POST | — |
+| `/leraar/beheer/<id>/verwijderen/` | Account verwijderen na bevestiging (FR-LER-12) | beheerder; verwijderen met POST | — |
 | `/<BEHEER_PAD>/` | Django-beheer (inhoud) | beheerder + wachtwoordbevestiging | — |
 | `/privacy/`, `/voorwaarden/`, `/toegankelijkheid/` | Openbare teksten | iedereen | — |
 | `/gezond` | Gezondheidscheck | iedereen | — |
@@ -231,6 +238,8 @@ Indexen op alle verwijzingen en op (gebruiker, vers) waar opgevraagd. Database-b
 | `reflectie_gedeeld` | Eigen leraar (geen leraar: beheerder) | Naam student + link |
 | `nieuwe_feedback` | Eigen leraar en beheerder | Naam student + link |
 | `nieuw_apparaat` | Leraar of beheerder zelf | Tijd en soort browser/apparaat, link om wachtwoord te wijzigen (geen locatiebepaling) |
+| `uitnodiging` | Uitgenodigde student of leraar | Naam, link (7 dagen) |
+| `leraar_uitgenodigd` | Beheerder | Naam van de nieuwe leraar, link naar de beheerpagina |
 | `inactief_waarschuwing` | Student | Na 12 maanden; nog 1 maand |
 | `account_verwijderd` | Student | Bevestiging |
 | `gids_signalering` | Loes | Account (naam), soort(en) en aantal geweigerde vragen, schorsing tot; nooit de vraagtekst (FR-GDS-14) |

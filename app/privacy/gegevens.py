@@ -70,6 +70,7 @@ NIET_IN_DOWNLOAD = {
     "otp_totp.TOTPDevice": "de sleutel van tweestapsverificatie: een geheim",
     "admin.LogEntry": "alleen voor de beheerder",
     "gids.Gesprek": "staat erin via 'gesprekken met de gids': elk bericht noemt zijn vers",
+    "accounts.Uitnodiging": "gegevens van iemand zonder account; weg zodra het account bestaat",
 }
 
 

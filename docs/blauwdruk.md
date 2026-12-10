@@ -36,7 +36,7 @@ Er zijn drie rollen (ADR 0035). Elke student heeft één leraar; Loes is beheerd
 | Leraar | Wie Loes daarvoor aanwijst | Eigen studenten zien, opdrachten geven, feedback geven, notities per student, eigen studenten blokkeren |
 | Beheerder | Loes | Alles van een leraar voor alle studenten, plus studenten koppelen en verplaatsen, beheerscherm, inhoud en kennisbank |
 
-Een leraars- of beheerdersaccount kan niet via de aanmeldpagina ontstaan; die rol wordt op de server toegekend. Wordt een student verplaatst, dan gaan gedeelde reflecties, opdrachten en notities mee naar de nieuwe leraar en ziet de vorige niets meer. Feedback gaat naar de eigen leraar en naar Loes.
+Een leraars- of beheerdersaccount kan niet via de aanmeldpagina ontstaan. Loes nodigt studenten en leraren uit op haar beheerpagina; de uitgenodigde kiest zelf een wachtwoord en geeft zelf toestemming, en bij elke nieuwe leraar krijgt Loes een mail. De beheerdersrol wordt alleen op de server toegekend. Wordt een student verplaatst, dan gaan gedeelde reflecties, opdrachten en notities mee naar de nieuwe leraar en ziet de vorige niets meer. Feedback gaat naar de eigen leraar en naar Loes.
 
 ## Gebruikersreizen
 
@@ -313,3 +313,4 @@ Alle open vragen zijn op 4 december 2026 beantwoord en hierboven verwerkt.
 | Architectuurbesluiten | Per onderwerp een ADR in de repository, map docs/adr |
 | Stations en lagen (5 december 2026) | Stations naar thema; elke laag spreekt een vaste kant van de mens aan (lichaam, gevoel, verstand, ziel) en eindigt met iets kleins om te doen; wetenschap eerlijk benoemd (ADR 0034) |
 | Meerdere leraren (6 december 2026) | Elke student heeft één leraar, Loes is beheerder; bij verplaatsen gaat alles mee, ook notities; feedback naar de eigen leraar en naar Loes (ADR 0035) |
+| Beheerpagina (10 december 2026) | Loes nodigt studenten en leraren uit per mail, wijzigt naam en e-mail, laat een leraar stoppen en verwijdert accounts; de beheerdersrol blijft op de server (ADR 0041) |

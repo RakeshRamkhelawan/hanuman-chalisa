@@ -113,7 +113,7 @@ class UitnodigenFormulier(forms.ModelForm):
         return email
 
     def clean(self) -> dict[str, Any]:
-        gegevens = super().clean()
+        gegevens = super().clean() or self.cleaned_data
         if gegevens.get("rol") == Uitnodiging.Rol.LERAAR:
             gegevens["begeleider"] = None  # een leraar heeft geen begeleider
         return gegevens
