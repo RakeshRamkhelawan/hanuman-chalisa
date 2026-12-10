@@ -26,7 +26,7 @@ from django_otp import user_has_device
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from qrcode.image.svg import SvgPathImage
 
-from accounts import afremmen, apparaat
+from accounts import afremmen, apparaat, sessies
 from accounts.forms import (
     AanmeldFormulier,
     AdresFormulier,
@@ -220,6 +220,8 @@ def _log_in(request: HttpRequest, gebruiker: Gebruiker, blijven: bool, verder: s
     login(request, gebruiker)  # nieuwe sessie-ID (SEC-SES-02)
     log(Soort.INLOGGEN_GELUKT, gebruiker)
     request.session.update({"ingelogd": time.time(), "actief": time.time(), "blijven": blijven})
+    # Voor het overzicht in Mijn account (V7.5.2): alleen browser en systeem.
+    request.session["apparaat"] = sessies.apparaat(request.headers.get("User-Agent", ""))
     # Met "ingelogd blijven" een cookie van 14 dagen, anders tot de browser sluit.
     request.session.set_expiry(None if blijven else 0)
     return redirect(verder)
@@ -348,6 +350,16 @@ def account(request: HttpRequest) -> HttpResponse:
         gebruiker.naam = naam.cleaned_data["naam"]
         gebruiker.save(update_fields=["naam", "gewijzigd"])
         return redirect("/account/?naam")
+    if onderdeel == "sessie":
+        # V7.5.2 (#155): één ander apparaat, of alle andere; dit apparaat blijft ingelogd.
+        gekozen = request.POST.get("sessie", "")
+        aantal = sessies.beeindig(
+            gebruiker.pk,
+            behalve=request.session.session_key,
+            alleen="" if gekozen == "andere" else gekozen,
+        )
+        log(Soort.SESSIES_BEEINDIGD, aantal=aantal, via="mijn_account")
+        return redirect("/account/?sessie#sessies")
     if onderdeel in ("wachtwoord", "email"):
         formulier = wachtwoord if onderdeel == "wachtwoord" else email
         if formulier.is_valid() or "huidig" in formulier.cleaned_data:
@@ -366,7 +378,10 @@ def account(request: HttpRequest) -> HttpResponse:
         "naam": naam,
         "wachtwoord": wachtwoord,
         "email": email,
-        "gelukt": next((o for o in ("naam", "wachtwoord", "email") if o in request.GET), None),
+        "gelukt": next(
+            (o for o in ("naam", "wachtwoord", "email", "sessie") if o in request.GET), None
+        ),
+        "sessies": sessies.overzicht(gebruiker.pk, request.session.session_key),
         # FR-LER-07: de student ziet wie de begeleider is; zonder eigen leraar de beheerder.
         "begeleider": gebruiker.begeleider
         or Gebruiker.objects.filter(rol=Gebruiker.Rol.BEHEERDER).order_by("pk").first(),
@@ -477,6 +492,9 @@ def _tweestap_bevestigd(
     # Een mail naar het adres van het account: zo merkt de eigenaar een overgenomen sessie.
     link = request.build_absolute_uri(reverse("wachtwoord_vergeten"))
     zet_klaar(email, "tweestap_gewijzigd", link=link)
+    if formulier.cleaned_data["andere_uitloggen"]:  # V7.4.3 (#155)
+        aantal = sessies.beeindig(gebruiker.pk, behalve=request.session.session_key)
+        log(Soort.SESSIES_BEEINDIGD, aantal=aantal, via="tweestap")
     return None
 
 

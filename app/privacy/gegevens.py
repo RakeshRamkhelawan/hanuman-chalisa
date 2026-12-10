@@ -3,11 +3,10 @@ alles erop verwijderen (FR-PRV-02/03/05)."""
 
 from typing import Any
 
-from django.contrib.sessions.models import Session
 from django.db import transaction
 from django.db.models import QuerySet
-from django.utils import timezone
 
+from accounts import sessies
 from accounts.models import BekendApparaat, Gebruiker
 from begeleiding.models import Notitie, Opdracht, Reactie
 from feedback.models import Feedback
@@ -88,14 +87,11 @@ def verwijder(gebruiker: Gebruiker, reden: str) -> None:
     gaat mee; mails in de wachtrij en sessies niet, die gaan hier apart. Het beveiligingslog houdt
     de gebeurtenissen, zonder koppeling aan wie. Het kenmerk komt op de lijst (FR-PRV-05).
     Log de student eerst uit: anders schrijft `log` het nummer van het verzoek alsnog op."""
-    pk, sleutel = gebruiker.pk, str(gebruiker.pk)
+    pk = gebruiker.pk
     with transaction.atomic():
         Verwijderd.objects.get_or_create(kenmerk=gebruiker.kenmerk)
         Uitgaand.objects.filter(aan__iexact=gebruiker.email).delete()
         Beveiligingslog.objects.filter(gebruiker_id=pk).update(gebruiker_id=None)
-        # shortcut: elke sessie wordt gelezen; prima bij honderden, een index bij veel meer.
-        for sessie in Session.objects.filter(expire_date__gt=timezone.now()):
-            if sessie.get_decoded().get("_auth_user_id") == sleutel:
-                sessie.delete()
+        sessies.beeindig(pk)
         gebruiker.delete()
     log(Soort.ACCOUNT_VERWIJDERD, reden=reden)

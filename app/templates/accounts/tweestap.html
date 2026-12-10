@@ -46,6 +46,10 @@
                     <p class="melding melding--fout" role="alert">{{ fout }}</p>
                 {% endfor %}
             </div>
+            <div class="veld veld--vink">
+                {{ formulier.andere_uitloggen }}
+                <label for="id_andere_uitloggen">{{ formulier.andere_uitloggen.label }}</label>
+            </div>
             <button class="knop knop--secundair" type="submit">{% translate "Uitzetten" %}</button>
         </form>
     {% else %}
@@ -95,6 +99,10 @@
                 {% for fout in formulier.wachtwoord.errors %}
                     <p class="melding melding--fout" role="alert">{{ fout }}</p>
                 {% endfor %}
+            </div>
+            <div class="veld veld--vink">
+                {{ formulier.andere_uitloggen }}
+                <label for="id_andere_uitloggen">{{ formulier.andere_uitloggen.label }}</label>
             </div>
             <button class="knop knop--primair" type="submit">{% translate "Aanzetten" %}</button>
         </form>

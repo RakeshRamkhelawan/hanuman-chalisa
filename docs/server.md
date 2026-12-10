@@ -73,6 +73,7 @@ Bij de inventarisatie (#6) waren op de server geen back-ups van databases te zie
 | --- | --- |
 | Timer | `hanuman-backup@test.timer`, elke nacht 03:30 (Amsterdam), start `docker compose run --rm backup` in `/srv/hanumanchalisa/test`. Bestanden uit `deploy/systemd/`, geïnstalleerd in `/etc/systemd/system/` op 5 december 2026 |
 | Lokale kopieën | `/srv/hanumanchalisa/backups`, eigenaar uid 10001, rechten 700; 7 dagen |
+| Logboek | Dezelfde run zet `app.jsonl.1` (het logboek van gisteren) versleuteld met age in de opslag, als `<omgeving>-log-JJJJMMDD.jsonl.age` (SEC-LOG-05, #155). De dienst `backup` leest de logmap alleen |
 | Opslag | OVH, bucket `hanumanchalisa-backups` in Frankfurt, versiebeheer en Object Lock (Compliance, 30 dagen); eigenaar `beheer` (sleutels alleen in Bitwarden) |
 | Sleutel van de server | Gebruiker `backup`, beleid `deploy/ovh/backup-beleid.json`: alleen toevoegen |
 | Geheimen | `BACKUP_S3_SLEUTEL`, `BACKUP_S3_GEHEIM`, `BACKUP_HEARTBEAT_URL` in `.env` van test (door Loes, 5 december 2026) |

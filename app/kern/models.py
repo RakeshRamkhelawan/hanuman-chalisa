@@ -34,6 +34,7 @@ class Beveiligingslog(Tijdstempels):
         BEGELEIDER_GEWIJZIGD = "begeleider_gewijzigd", _("Begeleider gewijzigd")
         STUDENT_GEBLOKKEERD = "student_geblokkeerd", _("Student geblokkeerd door de leraar")
         STUDENT_GEDEBLOKKEERD = "student_gedeblokkeerd", _("Student gedeblokkeerd door de leraar")
+        SESSIES_BEEINDIGD = "sessies_beeindigd", _("Sessies beëindigd")  # #155
         # ASVS V16.3.3 (#152): een bot of een overbelasting, niet een account.
         LOKVELD = "lokveld", _("Lokveld ingevuld bij aanmelden")
         AANMELDLIMIET = "aanmeldlimiet", _("Aanmeldlimiet bereikt")

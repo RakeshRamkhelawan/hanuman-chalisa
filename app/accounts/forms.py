@@ -147,7 +147,12 @@ class WachtwoordFormulier(forms.Form):
 
 class TweestapFormulier(CodeFormulier, WachtwoordFormulier):
     """Tweestap aan- of uitzetten: een code én het wachtwoord, zodat wie een sessie overneemt de
-    eigenaar niet buitensluit (ASVS V7.5.1, #152)."""
+    eigenaar niet buitensluit (ASVS V7.5.1, #152). Daarna naar keuze andere apparaten uit (V7.4.3).
+    """
+
+    andere_uitloggen = forms.BooleanField(
+        label=_("Log ook uit op mijn andere apparaten"), required=False, initial=True
+    )
 
 
 class NaamFormulier(forms.Form):

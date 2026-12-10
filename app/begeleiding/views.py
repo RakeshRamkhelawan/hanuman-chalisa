@@ -15,6 +15,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from accounts import sessies
 from accounts.models import Gebruiker
 from begeleiding.forms import (
     BegeleiderFormulier,
@@ -239,6 +240,24 @@ def blokkeren(request: HttpRequest, kenmerk: UUID) -> HttpResponse:
     if request.POST.get("terug") == "student":
         return redirect(reverse("leraar_student", args=[kenmerk]))
     return redirect(reverse("leraar_aanmeldingen") + f"#student-{kenmerk}")
+
+
+@leraar
+@require_POST
+def uitloggen(request: HttpRequest, kenmerk: UUID | None = None) -> HttpResponse:
+    """ASVS V7.4.5 (#155): de beheerder logt één student, of iedereen behalve zichzelf, uit op
+    alle apparaten, zonder te blokkeren. Een leraar krijgt 404, zoals bij `begeleider`."""
+    if not request.user.is_beheerder:  # type: ignore[union-attr]  # leraar
+        log(Soort.TOEGANG_GEWEIGERD)
+        raise Http404
+    if kenmerk is None:
+        aantal = sessies.beeindig(behalve=request.session.session_key)
+        log(Soort.SESSIES_BEEINDIGD, aantal=aantal, via="iedereen")
+        return redirect(reverse("leraar_aanmeldingen") + "?uitgelogd")
+    gekozen = _student(request, kenmerk)
+    aantal = sessies.beeindig(gekozen.pk)
+    log(Soort.SESSIES_BEEINDIGD, gekozen, aantal=aantal, door=request.user.pk)
+    return redirect(reverse("leraar_student", args=[kenmerk]) + "?uitgelogd#account")
 
 
 @leraar
