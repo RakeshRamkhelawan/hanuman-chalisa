@@ -6,6 +6,10 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 
 - Nog niets.
 
+## v1.1.0 — 10 december 2026
+
+- Dashboard voor de beheerder: studenten in cijfers, voortgang per station, wat op Loes wacht, en hoe gids en site het doen, met de laatste back-up. Een leraar of beheerder heeft in de onderste navigatie een knop naar de leraarsomgeving (#171).
+
 ## v1.0.0 — 10 december 2026
 
 - Livegang: `https://hanumanchalisa.nl` op de eigen server achter de gedeelde Caddy, `www` stuurt door; back-up, bewaking en mail op productie; eigen opslaggebruiker `backup-prod`; hulpmiddel `hanuman-geheim` waarmee Loes een geheim op de server zet zonder het te tonen (#56).
