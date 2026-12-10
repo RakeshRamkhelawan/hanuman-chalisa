@@ -258,6 +258,7 @@ def test_blokkeren_eigen_student_kan_niet_meer_inloggen(klas, client_a):
     assert rama.post(adres, {"terug": "student"})["Location"] == _detail(klas["a"])
     klas["a"].refresh_from_db()
     assert not klas["a"].geblokkeerd
+    assert client_a.get("/pad/").status_code == 302  # de oude sessie komt niet terug (#164)
     assert inloggen(Client(), klas["a"].email).status_code == 302
     # Een student van een andere leraar blokkeren kan niet.
     andere = f"/leraar/student/{klas['b'].kenmerk}/blokkeren/"
