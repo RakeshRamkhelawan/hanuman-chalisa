@@ -23,6 +23,7 @@ def instellingen(monkeypatch, tmp_path):
         "BACKUP_S3_SLEUTEL": "verzonnen-sleutel",
         "BACKUP_S3_GEHEIM": "verzonnen-geheim",
         "BACKUP_HEARTBEAT_URL": "https://heartbeat.example.test/abc",
+        "LOG_MAP": str(tmp_path / "geen-logs"),
     }.items():
         monkeypatch.setenv(naam, waarde)
 
@@ -140,3 +141,45 @@ def test_heartbeat_alleen_over_https(monkeypatch):
     monkeypatch.setenv("BACKUP_HEARTBEAT_URL", "http://heartbeat.example.test/abc")
     with pytest.raises(ValueError):
         backup.meld()
+
+
+def nep_age(aanroepen: list):
+    def run(args, **kwargs):
+        aanroepen.append(args)
+        Path(args[args.index("--output") + 1]).write_bytes(b"versleuteld")
+
+    return run
+
+
+@pytest.mark.eis("SEC-LOG-05")
+def test_logboek_van_gisteren_gaat_versleuteld_naar_de_opslag(monkeypatch, tmp_path):
+    logmap, werk = tmp_path / "logs", tmp_path / "werk"
+    logmap.mkdir()
+    werk.mkdir()
+    bron = bestand(logmap, "app.jsonl.1", 1, b'{"bericht": "x"}\n')
+    aanroepen: list = []
+    geupload: list = []
+    monkeypatch.setattr(backup.subprocess, "run", nep_age(aanroepen))
+    monkeypatch.setattr(backup, "upload", lambda pad: geupload.append((pad.name, pad.read_bytes())))
+
+    backup.kopieer_log(logmap, werk)
+    dag = datetime.fromtimestamp(bron.stat().st_mtime, UTC)
+    assert geupload == [(f"test-log-{dag:%Y%m%d}.jsonl.age", b"versleuteld")]
+    assert aanroepen[0][:3] == ["/usr/bin/age", "--recipient", "age1verzonnenopenbaresleutel"]
+    assert aanroepen[0][-1] == str(bron)
+    assert list(werk.iterdir()) == []  # de versleutelde kopie blijft niet achter
+    assert backup.kopieer_log(tmp_path / "leeg", werk) is None  # gisteren niets gelogd
+
+
+def test_mislukte_logkopie_meldt_een_fout(monkeypatch, tmp_path, stappen):
+    logmap = tmp_path / "geen-logs"
+    logmap.mkdir()
+    bestand(logmap, "app.jsonl.1", 1)
+    monkeypatch.setattr(backup, "maak_dump", nep_dump(5000))
+
+    def kapot(args, **kwargs):
+        raise OSError("age ontbreekt")
+
+    monkeypatch.setattr(backup.subprocess, "run", kapot)
+    assert backup.main() == 1
+    assert stappen == ["upload", "meld/fail"]

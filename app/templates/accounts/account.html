@@ -17,6 +17,8 @@
         <p class="melding melding--goed" role="status">
             {% translate "We hebben een link gestuurd naar het nieuwe adres. Pas na een klik op die link log je met dat adres in; tot dan blijft je huidige adres gelden." %}
         </p>
+    {% elif gelukt == "sessie" %}
+        <p class="melding melding--goed" role="status">{% translate "De gekozen apparaten zijn uitgelogd." %}</p>
     {% endif %}
     <form class="kaart" method="post" novalidate>
         {% csrf_token %}
@@ -50,6 +52,41 @@
         <h2>{% translate "Tweestapsverificatie" %}</h2>
         <p>{% translate "Log in met je wachtwoord en een code uit een app op je telefoon." %}</p>
         <a class="knop knop--secundair" href="{% url 'tweestap' %}">{% translate "Tweestapsverificatie instellen" %}</a>
+    </section>
+    <section class="kaart" id="sessies" aria-labelledby="sessies-kop">
+        <h2 id="sessies-kop">{% translate "Ingelogde apparaten" %}</h2>
+        <p>{% translate "Hier ben je nu ingelogd. Ken je een apparaat niet? Log het uit en wijzig je wachtwoord." %}</p>
+        <ul>
+            {% for sessie in sessies %}
+                <li>
+                    <strong>{{ sessie.apparaat }}</strong>
+                    {% if sessie.dit %}({% translate "dit apparaat" %}){% endif %}
+                    {% if sessie.actief %}
+                        <br>
+                        {% translate "Laatst actief:" %} {{ sessie.actief|date:"j F Y, H:i" }}
+                    {% endif %}
+                    {% if not sessie.dit %}
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="onderdeel" value="sessie">
+                            <input type="hidden" name="sessie" value="{{ sessie.kenmerk }}">
+                            <button class="knop knop--secundair" type="submit">
+                                {% translate "Uitloggen" %}<span class="verborgen"> {{ sessie.apparaat }}</span>
+                            </button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+        {% if sessies|length > 1 %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="onderdeel" value="sessie">
+                <input type="hidden" name="sessie" value="andere">
+                <button class="knop knop--secundair"
+                        type="submit">{% translate "Uitloggen op alle andere apparaten" %}</button>
+            </form>
+        {% endif %}
     </section>
     {% include "gids/_account.html" %}
     <section class="kaart" aria-labelledby="gegevens-kop">

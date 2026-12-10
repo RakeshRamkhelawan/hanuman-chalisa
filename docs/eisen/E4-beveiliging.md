@@ -29,6 +29,7 @@ De app voldoet aan OWASP ASVS 5.0.0 niveau 2 (ADR 0020). Hieronder staat wat dat
 | SEC-SES-04 | Leraar: sessie verloopt na 30 minuten zonder activiteit en na 8 uur in totaal |
 | SEC-SES-05 | Uitloggen beëindigt de sessie op de server; wachtwoord wijzigen beëindigt alle andere sessies |
 | SEC-SES-06 | Geen maximum aan gelijktijdige sessies per account (ASVS V7.1.2, besluit Loes 9 december 2026, #154). Iemand mag op telefoon, tablet en computer tegelijk ingelogd zijn. Elke sessie vervalt los volgens SEC-SES-03/04; uitloggen beëindigt alleen die sessie, een nieuw wachtwoord of een andere rol beëindigt alle andere. Er is dus geen gedrag "bij het maximum". Wie een vreemde sessie vermoedt, wijzigt het wachtwoord |
+| SEC-SES-07 | Uitloggen op afstand (ASVS V7.4.3, V7.4.5, V7.5.2, #155): in Mijn account ziet iemand op welke apparaten hij is ingelogd en logt hij er een of alle andere uit; bij het aan- of uitzetten van tweestapsverificatie kiest hij of andere apparaten uitloggen; de beheerder logt één student, of iedereen behalve zichzelf, uit zonder te blokkeren |
 
 ## TOE — Toegangscontrole
 
@@ -104,6 +105,7 @@ De app voldoet aan OWASP ASVS 5.0.0 niveau 2 (ADR 0020). Hieronder staat wat dat
 | SEC-LOG-02 | Logregels met tijd, gebeurtenis, intern gebruikerskenmerk en IP-adres (ingekort); geen wachtwoorden, links, sleutels of inhoud |
 | SEC-LOG-03 | Logs 90 dagen bewaard, daarna automatisch verwijderd |
 | SEC-LOG-04 | Foutpagina's tonen geen technische details; details alleen in het logboek |
+| SEC-LOG-05 | Elke nacht gaat het logboek van de vorige dag versleuteld naar de back-upopslag, waar Object Lock het 30 dagen onwijzigbaar houdt; wie de server overneemt, kan die kopie niet wijzigen (ASVS V16.4.2, #155) |
 
 ## DAT — Gegevensbescherming
 

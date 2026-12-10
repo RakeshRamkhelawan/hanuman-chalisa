@@ -10,6 +10,7 @@ import hashlib
 import os
 import subprocess  # noqa: S404 (vaste opdrachten zonder shell)
 import sys
+import tempfile
 import time
 import urllib.request
 from datetime import UTC, datetime
@@ -72,6 +73,27 @@ def upload(pad: Path) -> None:
     )
 
 
+def kopieer_log(logmap: Path, werkmap: Path) -> Path | None:
+    """Het logboek van gisteren (app.jsonl.1, na de rotatie van vannacht) versleuteld naar de
+    opslag, waar Object Lock het onwijzigbaar houdt (ASVS V16.4.2/V16.4.3, #155). Wie de server
+    overneemt, kan de lokale logs wijzigen, deze kopie niet. Geen bestand: gisteren niets gelogd."""
+    # shortcut: valt de back-up een hele dag uit, dan krijgt die dag geen kopie (hij is dan .2.gz).
+    bron = logmap / "app.jsonl.1"
+    if not bron.exists():
+        return None
+    dag = datetime.fromtimestamp(bron.stat().st_mtime, UTC)
+    pad = werkmap / f"{omgeving('OMGEVING')}-log-{dag:%Y%m%d}.jsonl.age"
+    ontvanger = omgeving("BACKUP_AGE_ONTVANGER")
+    subprocess.run(  # noqa: S603
+        ["/usr/bin/age", "--recipient", ontvanger, "--output", str(pad), str(bron)], check=True
+    )
+    try:
+        upload(pad)
+    finally:
+        pad.unlink(missing_ok=True)
+    return pad
+
+
 def ruim_op(map_: Path, nu: float) -> list[Path]:
     """Lokale kopieën ouder dan 7 dagen weg; alleen van deze omgeving, met het vaste patroon."""
     weg = [
@@ -103,6 +125,7 @@ def main() -> int:
             raise RuntimeError(f"verdacht klein: {grootte} bytes (minimum {minimum})")
         upload(pad)
         ruim_op(map_, time.time())  # pas na een geslaagde upload
+        kopieer_log(Path(os.environ.get("LOG_MAP", "/logs")), Path(tempfile.gettempdir()))
     except Exception as fout:
         print(f"Back-up mislukt: {fout}", file=sys.stderr)
         with contextlib.suppress(OSError, ValueError, KeyError):
