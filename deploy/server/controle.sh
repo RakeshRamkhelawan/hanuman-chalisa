@@ -48,9 +48,9 @@ regel "mail accounts" "$(docker exec kindstem-mail setup email list 2>/dev/null 
 regel "mail berichten" "$(find /home/ubuntu/mail/docker-data/dms/mail-data -type f \( -path '*/cur/*' -o -path '*/new/*' \) 2>/dev/null | wc -l)"
 regel "mail wachtrij" "$(docker exec kindstem-mail postqueue -p 2>/dev/null | tail -1)"
 for poort in 465 993; do
-  regel "mail tls $poort" "$(echo | timeout 15 openssl s_client -connect kindstem.nl:$poort -servername kindstem.nl -verify_return_error 2>/dev/null | awk '/Verify return code/{print $4,$5}')"
+  regel "mail tls $poort" "$(echo | timeout 15 openssl s_client -connect kindstem.nl:$poort -servername kindstem.nl -verify_return_error 2>/dev/null | awk '/Verify return code/{print $4,$5; exit}')"
 done
-regel "mail smtp 25" "$(echo QUIT | timeout 15 openssl s_client -connect kindstem.nl:25 -starttls smtp -verify_return_error 2>/dev/null | awk '/Verify return code/{print $4,$5}')"
+regel "mail smtp 25" "$(echo QUIT | timeout 15 openssl s_client -connect kindstem.nl:25 -starttls smtp -verify_return_error 2>/dev/null | awk '/Verify return code/{print $4,$5; exit}')"
 regel "mail dkim" "$(find /home/ubuntu/mail/docker-data/dms/config/rspamd -type f -name '*.private' 2>/dev/null | sort | xargs -r sha256sum | awk '{print substr($1,1,12)}' | tr '\n' ' ')"
 
 # Databases: aantal rijen per tabel, als één vingerafdruk plus het totaal. De SQL gaat via stdin.
