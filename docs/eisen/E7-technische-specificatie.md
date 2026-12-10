@@ -177,6 +177,8 @@ Alle vier de inhoudstabellen hebben ook `bron_hash`: de inhoud zoals de laatste 
 
 **kern.Beveiligingslog**: tijd, gebeurtenis, gebruiker-ID (leeg), IP (ingekort), extra (zonder geheimen of inhoud); 90 dagen (SEC-LOG).
 
+**kern.Backupronde**: tijd, gelukt, grootte in bytes; één regel per back-up, geschreven door `backup.py` met psql (#171). Voor het dashboard; geen persoonsgegevens.
+
 **kern.Snelheidsteller**: IP-adres of IPv6-blok (sleutel), minuut, aantal; alleen de lopende minuut, oudere regels gaan bij de volgende telling weg (SEC-SRV-02, ADR 0037).
 
 Indexen op alle verwijzingen en op (gebruiker, vers) waar opgevraagd. Database-beperkingen (`CHECK`, `UNIQUE`) waar hierboven "uniek" of een bereik staat.
@@ -214,6 +216,7 @@ Indexen op alle verwijzingen en op (gebruiker, vers) waar opgevraagd. Database-b
 | `/leraar/student/<id>/uitloggen/` en `/leraar/uitloggen/` | Eén student, of iedereen behalve zichzelf, uitloggen zonder te blokkeren (SEC-SES-07) | beheerder, POST | — |
 | `/leraar/kennis/` | Kennisbank: documenten, status, licentie, blokken, laatste import; alleen lezen (FR-KEN-07) | leraar | — |
 | `/leraar/student/<id>/begeleider/` | Student koppelen of verplaatsen | beheerder, POST | — |
+| `/leraar/dashboard/` | Dashboard voor de beheerder (FR-LER-13) | beheerder | — |
 | `/leraar/beheer/` | Beheerpagina: uitnodigen, leraren, studenten, openstaande uitnodigingen (FR-LER-09) | beheerder; uitnodigen met POST | — |
 | `/leraar/beheer/uitnodiging/<id>/opnieuw/`, `/intrekken/` | Uitnodiging opnieuw sturen of intrekken (FR-LER-10) | beheerder, POST | — |
 | `/leraar/beheer/<id>/` | Eén account: naam en e-mail, leraar laten stoppen (FR-LER-10, FR-LER-11) | beheerder; wijzigen met POST | — |

@@ -75,3 +75,19 @@ class Snelheidsteller(Tijdstempels):
 
     def __str__(self) -> str:
         return f"{self.sleutel}: {self.aantal}"
+
+
+class Backupronde(Tijdstempels):
+    """Uitkomst van elke back-up (#171), geschreven door `backup.py` met psql; het dashboard
+    toont de laatste. Geen persoonsgegevens."""
+
+    gelukt = models.BooleanField(_("gelukt"))
+    grootte = models.PositiveBigIntegerField(_("grootte in bytes"), default=0)
+
+    class Meta:
+        verbose_name = _("back-upronde")
+        verbose_name_plural = _("back-uprondes")
+        ordering = ["-aangemaakt"]
+
+    def __str__(self) -> str:
+        return f"{'gelukt' if self.gelukt else 'mislukt'} ({self.aangemaakt:%Y-%m-%d %H:%M})"

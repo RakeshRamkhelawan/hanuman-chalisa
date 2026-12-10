@@ -501,6 +501,7 @@ body:has(.leraar) .kopbalk__binnen { max-width: var(--breedte-leraar); }
 .kerncijfers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--ruimte-3); margin: 0 0 var(--ruimte-5); padding: 0; list-style: none; }
 .kerncijfer { display: flex; flex-direction: column; gap: var(--ruimte-1); margin: 0; }
 .kerncijfer__label { font-size: 15px; color: var(--kleur-tekst-zacht); }
+.dashboard__meter { width: 6em; margin-right: var(--ruimte-2); vertical-align: middle; }
 .kerncijfer__getal { font-family: var(--letter-kop); font-variant-numeric: lining-nums; font-size: 40px; font-weight: 600; line-height: 1; color: var(--kleur-indigo); }
 /* relative: anders valt verborgen schermlezertekst in een knop buiten de scrollende tabel */
 .tabel { position: relative; padding: 0; overflow-x: auto; }

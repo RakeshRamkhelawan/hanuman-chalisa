@@ -26,5 +26,13 @@
                 {% include "kern/icoon.html" with naam="account" %}
             {% translate "Account" %}</a>
         </li>
+        {% if request.user.is_leraar %}
+            {# FR-LER-14 (#171): zonder deze knop vond een leraar de leraarsomgeving niet. #}
+            <li>
+                <a href="{% if request.user.is_beheerder %}{% url 'leraar_dashboard' %}{% else %}{% url 'leraar' %}{% endif %}">
+                    {% include "kern/icoon.html" with naam="lotus" %}
+                {% translate "Leraar" %}</a>
+            </li>
+        {% endif %}
     </ul>
 </nav>

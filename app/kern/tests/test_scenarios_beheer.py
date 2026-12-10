@@ -161,3 +161,20 @@ def test_b03_naam_wijzigen_leraar_laten_stoppen_en_verwijderen(
     page.wait_for_selector("text=Het account is verwijderd.")
     assert not Gebruiker.objects.filter(pk=rama.pk).exists()
     assert fouten == [] and browserfouten == []
+
+
+@pytest.mark.eis("FR-LER-13", "FR-LER-14", "NFR-GBR-03")
+def test_b04_vanaf_het_leerpad_naar_het_dashboard(page, live_server, loes, browserfouten):
+    maak("sita@voorbeeld.test")
+    log_in_met_code(page, live_server.url, loes)
+    page.wait_for_url(f"{live_server.url}/pad/")
+    page.click(".navigatie >> text=Leraar")
+    page.wait_for_url(f"{live_server.url}/leraar/dashboard/")
+    fouten = _ernstig(page)
+    assert "Voortgang per station" in page.inner_text("main")
+    assert "Er is nog geen back-up vastgelegd." in page.inner_text("main")
+    page.click(".zijmenu >> text=Studenten")
+    page.wait_for_url(f"{live_server.url}/leraar/")
+    page.click(".zijmenu >> text=Dashboard")
+    page.wait_for_url(f"{live_server.url}/leraar/dashboard/")
+    assert fouten == [] and browserfouten == []
