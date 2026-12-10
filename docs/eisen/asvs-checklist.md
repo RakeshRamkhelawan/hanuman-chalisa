@@ -15,10 +15,10 @@ De eisen staan in eigen woorden, kort samengevat; de volledige tekst staat in de
 
 | Status | Aantal |
 | --- | --- |
-| voldaan | 151 |
+| voldaan | 155 |
 | n.v.t. | 91 |
-| bewust afwijkend | 4 |
-| open | 7 |
+| bewust afwijkend | 5 |
+| open | 2 |
 | **Totaal** | **253** |
 
 ## V1 Codering en sanitisatie

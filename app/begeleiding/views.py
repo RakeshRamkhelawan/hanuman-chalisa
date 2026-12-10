@@ -231,10 +231,13 @@ def aanmeldingen(request: HttpRequest) -> HttpResponse:
 @require_POST
 def blokkeren(request: HttpRequest, kenmerk: UUID) -> HttpResponse:
     """FR-LER-04: de leraar de eigen studenten, de beheerder iedereen; elke keer in het log. Een
-    geblokkeerde student kan niet inloggen en raakt een lopende sessie kwijt (is_active)."""
+    geblokkeerde student kan niet inloggen en raakt elke lopende sessie kwijt: alleen is_active
+    zette haar stil, en na deblokkeren was de student dan weer ingelogd (#164)."""
     gekozen = _student(request, kenmerk)
     gekozen.geblokkeerd = not gekozen.geblokkeerd
     gekozen.save(update_fields=["geblokkeerd", "gewijzigd"])
+    if gekozen.geblokkeerd:
+        sessies.beeindig(gekozen.pk)
     soort = Soort.STUDENT_GEBLOKKEERD if gekozen.geblokkeerd else Soort.STUDENT_GEDEBLOKKEERD
     log(soort, gekozen, door=request.user.pk)
     if request.POST.get("terug") == "student":
