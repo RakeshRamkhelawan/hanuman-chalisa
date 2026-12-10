@@ -132,7 +132,7 @@ Controleren: `systemctl list-timers 'hanuman-opruimen@*'` en `journalctl -u hanu
 
 De timer `hanuman-inactief@<omgeving>.timer` start elke nacht om 02:30 `docker compose exec -T app python manage.py inactieve_accounts`. Een student die 12 maanden niet heeft ingelogd krijgt een mail; logt die een maand daarna nog steeds niet in, dan verdwijnt het account met alles erop. Leraars en de beheerder blijven buiten schot. Een run met werk schrijft één regel `taak inactieve_accounts klaar …` met de aantallen (gewaarschuwd, verwijderd, terug).
 
-De timer verwijdert gegevens: installeren mag, aanzetten pas na akkoord van Loes in een eigen vraag (CLAUDE.md, harde grenzen). Op test staat hij aan sinds 8 december 2026, na haar akkoord en een back-up; op productie nog niet.
+De timer verwijdert gegevens: installeren mag, aanzetten pas na akkoord van Loes in een eigen vraag (CLAUDE.md, harde grenzen). Op test staat hij aan sinds 8 december 2026, op productie sinds 10 december 2026, beide na haar akkoord en een back-up.
 
 ```bash
 sudo install -m 644 deploy/systemd/hanuman-inactief@.service deploy/systemd/hanuman-inactief@.timer /etc/systemd/system/
@@ -267,7 +267,7 @@ Live sinds 10 december 2026 op `https://hanumanchalisa.nl`; `www` stuurt door na
 | Inhoud | `importeer_inhoud` (43 verzen, 258 lagen, 47 woorden, 46 oefenvragen) en `importeer_kennis` (138 documenten, 141 blokken) op 10 december 2026 |
 | Back-up | `hanuman-backup@prod.timer`; opslaggebruiker `backup-prod` bij OVH met hetzelfde beleid (`deploy/ovh/backup-beleid.json`), zodat test en productie elk een eigen sleutel hebben. Heartbeat "Back-up hanumanchalisa (prod)" |
 | Bewaking en mail | `hanuman-bewaking@prod.timer` en `hanuman-mail@prod.timer` aan |
-| Opruimen en inactief | `hanuman-opruimen@prod.timer` en `hanuman-inactief@prod.timer` geïnstalleerd, nog niet aan: dat vraagt een eigen akkoord van Loes |
+| Opruimen en inactief | `hanuman-opruimen@prod.timer` en `hanuman-inactief@prod.timer` aan sinds 10 december 2026, na akkoord van Loes in een eigen vraag en een back-up vooraf (`prod-20261210T212448Z.dump.age`) |
 | Beheerder | Het account van Loes, rol `beheerder` gezet met `zet_rol` op 10 december 2026 |
 
 Gecontroleerd op 10 december 2026: eerste back-up gelukt (`prod-20261210T204010Z.dump.age`); bewakingsrun en mailtimer `Result=success`; `/gezond` en `/` 200 over IPv4 en IPv6; beveiligingsheaders (CSP, HSTS, X-Frame-Options, nosniff, Referrer- en Permissions-Policy) aanwezig; rooktest (teruggedraaid): leerpad en vers D1 200, vraag aan de gids 302 met een antwoord van 1093 tekens; bevestigingsmail aan Loes verstuurd en bevestigd; Kindstem en test vooraf en achteraf 200.
