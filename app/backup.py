@@ -125,7 +125,9 @@ def main() -> int:
             raise RuntimeError(f"verdacht klein: {grootte} bytes (minimum {minimum})")
         upload(pad)
         ruim_op(map_, time.time())  # pas na een geslaagde upload
-        kopieer_log(Path(os.environ.get("LOG_MAP", "/logs")), Path(tempfile.gettempdir()))
+        logkopie = kopieer_log(
+            Path(os.environ.get("LOG_MAP", "/logs")), Path(tempfile.gettempdir())
+        )
     except Exception as fout:
         print(f"Back-up mislukt: {fout}", file=sys.stderr)
         with contextlib.suppress(OSError, ValueError, KeyError):
@@ -133,6 +135,7 @@ def main() -> int:
         return 1
     meld()
     print(f"Back-up gelukt: {pad.name} ({grootte} bytes)")
+    print(f"Logkopie: {logkopie.name if logkopie else 'geen (gisteren niets gelogd)'}")
     return 0
 
 
