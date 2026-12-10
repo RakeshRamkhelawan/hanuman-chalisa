@@ -1,0 +1,11 @@
+# Site-blokken voor productie in de gedeelde Caddyfile (/home/ubuntu/forgejo/Caddyfile, besluit #7).
+# Toevoegen volgens docs/server.md: melding aan Loes, kopie met datum, caddy validate, caddy reload, Kindstem controleren.
+# Pas toevoegen als hanumanchalisa.nl en www naar deze server wijzen, anders lukt het certificaat niet (#56).
+# www stuurt blijvend door naar het kale domein; de app kent alleen hanumanchalisa.nl (DJANGO_ALLOWED_HOSTS).
+hanumanchalisa.nl {
+	reverse_proxy hanuman-prod-app:8000
+}
+
+www.hanumanchalisa.nl {
+	redir https://hanumanchalisa.nl{uri} permanent
+}
