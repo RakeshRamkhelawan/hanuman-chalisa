@@ -54,6 +54,9 @@ Lessen uit de proef op een tijdelijke VPS (10 december 2026):
 - In de reddingsmodus heet de VPS-schijf `sdb` (de reddingsschijf is `sda`); de scripts zoeken daarom op label, niet op naam.
 - De KVM-console neemt cijfers alleen aan via het numerieke toetsenblok: de echte wachtzin bestaat daarom alleen uit kleine letters en koppeltekens, zonder cijfers.
 - Ubuntu 26.04 bouwt de initramfs met dracut; de controle in het script kijkt daarom met `lsinitrd`.
+- Terugzetten duurde 4 minuten; de meting daarna was gelijk aan de echte server, op de timers (uit in proefstand) en tijdelijke snelheidstellers na. Inloggen, leerpad, vers D1 en `git ls-remote` over SSH 2222 werkten.
+- De blokkade van uitgaand verkeer stond eerst open: iptables weigerde de regel, en het script slikte die fout. Nu blokkeert het op de netwerkkaart naar buiten en stopt het als een testcontainer toch naar buiten komt. In die tijd ging er niets naar buiten: geen mail afgeleverd, geen taak van Kindstem uitgevoerd.
+- De Forgejo-runner meldt zich bij `git.kindstem.nl`, de echte Forgejo; in proefstand stopt het script hem.
 
 ### E. Terugzetten
 
@@ -62,7 +65,7 @@ Stappen 1 tot en met 5 doet `deploy/server/terugzetten.sh`. Met `PROEF=1` (proef
 1. Pakketten zoals voorheen: `docker.io`, `docker-compose-v2`, `fail2ban`, `qemu-guest-agent`. Daarna gebruikers en groepen met dezelfde nummers, SSH-sleutels van de server en de SSH-instellingen.
 2. Docker stoppen, volumes terugzetten (`--numeric-owner`), Docker starten, images laden.
 3. Mappen terugzetten, eigenaars en rechten controleren.
-4. Compose-projecten starten: eerst `hanuman-test`, want dat maakt het netwerk `hanumanchalisa-web`. Daarna `forgejo`, `kindstem` en `mail`.
+4. Compose-projecten starten: eerst `forgejo`, want Caddy heeft het vaste adres 172.30.53.2 in `hanumanchalisa-web` (ADR 0038). Start de app eerder, dan pakt die dat adres en start Caddy niet (gezien in de proef). Daarna `hanuman-test`, `kindstem` en `mail`. De netwerken maakt het script vooraf uit `netwerken.txt`.
 5. ufw, fail2ban, automatische updates (zonder herstart), timers en logrotate.
 6. Nameting met `controle.sh` als `na.txt`, en `diff voor.txt na.txt`. Alleen `schijf` en `luks` mogen verschillen: die tonen nu de versleuteling. De regels van de databases moeten gelijk zijn aan `voor-gestopt.txt`, en wel direct na het starten, voordat timers of bezoekers iets schrijven. Elk ander verschil wordt hersteld.
 7. Werkende proef: inloggen op test met een tijdelijke student en de rooktest, de hersteltest van de database, Forgejo `git ls-remote` over HTTPS en over SSH op 2222, een mail tussen de twee mailaccounts, de sites van Kindstem.

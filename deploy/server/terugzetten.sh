@@ -49,10 +49,12 @@ zstd -dc volumes.tar.zst | tar --numeric-owner --xattrs --acls -xpf - -C /
 systemctl start docker
 zstd -dc images.tar.zst | docker load -q
 if [ "${PROEF:-0}" = 1 ]; then
+  # Eén -o per regel: "! -o docker0 ! -o br-+" weigert iptables, en zonder foutmelding stond alles open (proef #158).
+  uit=$(ip route show default | awk '{print $5; exit}')
   for t in iptables ip6tables; do
-    $t -I DOCKER-USER -m conntrack --ctstate NEW ! -o docker0 ! -o br-+ -j DROP 2>/dev/null || true
+    $t -I DOCKER-USER -m conntrack --ctstate NEW -o "$uit" -j DROP
   done
-  echo "PROEF: nieuwe uitgaande verbindingen van containers geblokkeerd"
+  echo "PROEF: nieuwe uitgaande verbindingen van containers via $uit geblokkeerd"
 fi
 while read -r naam intern subnet; do
   docker network inspect "$naam" >/dev/null 2>&1 && continue
@@ -79,11 +81,17 @@ for p in 25 465 587 993; do ufw allow $p/tcp comment 'mail (Kindstem)'; done
 ufw --force enable
 
 echo "== containers starten (zelfde images, niets bouwen)"
-for p in /srv/hanumanchalisa/test /home/ubuntu/kindstem /home/ubuntu/mail /home/ubuntu/forgejo; do
+# Forgejo (met Caddy) eerst: Caddy heeft het vaste adres 172.30.53.2 in hanumanchalisa-web (ADR 0038);
+# start de app eerder, dan pakt die dat adres en start Caddy niet (proef #158).
+for p in /home/ubuntu/forgejo /srv/hanumanchalisa/test /home/ubuntu/kindstem /home/ubuntu/mail; do
   (cd "$p" && docker compose up -d --no-build) </dev/null
 done
 
 if [ "${PROEF:-0}" = 1 ]; then
+  # De runner meldt zich bij git.kindstem.nl, en dat is de echte Forgejo: op de proef niet laten draaien.
+  docker stop forgejo-runner >/dev/null
+  docker run --rm alpine:3 sh -c 'timeout 5 nc -z 1.1.1.1 53' </dev/null 2>/dev/null \
+    && { echo "FOUT: containers komen nog naar buiten"; exit 1; } || echo "PROEF: controle, containers komen niet naar buiten"
   echo "PROEF: timers blijven uit"
 else
   for t in backup bewaking inactief mail opruimen; do systemctl enable --now "hanuman-$t@test.timer"; done
