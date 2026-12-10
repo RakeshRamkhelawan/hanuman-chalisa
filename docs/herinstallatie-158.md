@@ -24,7 +24,7 @@ Waarom en hoe: ADR 0040. Dit draaiboek is eenmalig. Wat erna blijft, komt in `do
 ### A. Vooraf (alles draait nog)
 
 1. **Loes:** de optie snapshot bestellen bij de VPS (OVH-console, tabblad Overzicht, Back-up).
-2. **Loes:** een wachtzin maken in Bitwarden, map "hanumanchalisa": vijf of zes gewone woorden in kleine letters met koppeltekens ertussen, zonder cijfers of andere tekens (de generator van Bitwarden: "Wachtzin", scheidingsteken "-", geen hoofdletters, geen cijfer).
+2. **Loes:** een wachtzin maken in Bitwarden, map "hanumanchalisa": vijf of zes gewone woorden in kleine letters met spaties ertussen, zonder cijfers of andere tekens (de generator van Bitwarden: "Wachtzin", scheidingsteken een spatie, geen hoofdletters, geen cijfer). Typ hem vooraf zichtbaar achter `login:` in de KVM-console en vergelijk teken voor teken: de console laat tekens weg (cijfers, koppelteken).
 3. **Claude:** een proefdraai op een tijdelijke tweede VPS, als Loes die bestelt: sjabloon, reddingsmodus, versleutelen, ontgrendelen in de KVM-console, en het terugzetten van de kopie tot alle containers gezond zijn. Daarna gaat die VPS weer weg.
 4. **Samen:** een onderhoudsvenster van een halve dag afspreken.
 
@@ -52,7 +52,7 @@ Lessen uit de proef op een tijdelijke VPS (10 december 2026):
 - Versleutelen, inrichten en ontgrendelen werken; 38 GiB versleutelen duurde 2 minuten.
 - Zet geen `rd.retry` op de opstartregel: daarmee gaf de vraag om de wachtzin het na een minuut op, en liep de VPS vast. Zonder wacht hij onbeperkt (5 minuten getest).
 - In de reddingsmodus heet de VPS-schijf `sdb` (de reddingsschijf is `sda`); de scripts zoeken daarom op label, niet op naam.
-- De KVM-console neemt cijfers alleen aan via het numerieke toetsenblok: de echte wachtzin bestaat daarom alleen uit kleine letters en koppeltekens, zonder cijfers.
+- De KVM-console neemt cijfers alleen aan via het numerieke toetsenblok: de echte wachtzin bestaat daarom alleen uit kleine letters en koppeltekens, zonder cijfers. (Op 10 december bleek dat ook het koppelteken van de gewone toetsen wegvalt; zie "Uitvoering".)
 - Ubuntu 26.04 bouwt de initramfs met dracut; de controle in het script kijkt daarom met `lsinitrd`.
 - Terugzetten duurde 4 minuten; de meting daarna was gelijk aan de echte server, op de timers (uit in proefstand) en tijdelijke snelheidstellers na. Inloggen, leerpad, vers D1 en `git ls-remote` over SSH 2222 werkten.
 - De blokkade van uitgaand verkeer stond eerst open: iptables weigerde de regel, en het script slikte die fout. Nu blokkeert het op de netwerkkaart naar buiten en stopt het als een testcontainer toch naar buiten komt. In die tijd ging er niets naar buiten: geen mail afgeleverd, geen taak van Kindstem uitgevoerd.
@@ -80,3 +80,17 @@ Stappen 1 tot en met 5 doet `deploy/server/terugzetten.sh`. Met `PROEF=1` (proef
 
 - **Iets misgegaan vóór stap D4:** snapshot terugzetten in de OVH-console. Dan is de server terug zoals in de nulmeting.
 - **Iets misgegaan na stap D4:** ook dan de snapshot terugzetten. Of verder herstellen vanuit de kopie, als de oorzaak duidelijk en klein is. Loes kiest.
+
+## Uitvoering 10 december 2026: teruggedraaid
+
+Stap B tot en met D3 gingen goed: de kopie (1,8 GB, controlesommen in orde), een snapshot met alles gestopt (16:36), de nieuwe installatie, het versleutelen van 98 GiB (3 minuten) en het inrichten. Bij D4 mislukte het ontgrendelen in de KVM-console vier keer: na de wachtzin volgde `Failed to start systemd-cryptsetup`.
+
+Wat vaststaat:
+
+- De wachtzin in Bitwarden klopte: in de reddingsmodus gaf `cryptsetup open --test-passphrase` (geplakt) een geslaagde test.
+- De initramfs was compleet: `crypttab`, `dm-crypt`, `cryptsetup`, geen afwijkende toetsenbordindeling.
+- In de KVM-console komen letters en spaties aan, met een paar seconden vertraging. Het koppelteken van de gewone toetsen valt weg. Daarom paste de eerste wachtzin niet. Met een nieuwe wachtzin met spaties (via `luksChangeKey`) mislukte het toch, om een reden die niet is vastgesteld.
+
+Op Loes' akkoord is de snapshot teruggezet. Daarna zijn de projecten in de vaste volgorde gestart. De meting was gelijk aan `voor.txt`, op drie dingen na: twee hulptabellen die bij het starten opschonen (`pgboss` van Kindstem en `kern_snelheidsteller` van test), en één mislukte bewaking direct na het opstarten (DNS nog niet klaar), die daarna slaagde. Sites, Forgejo (SSH-sleutel op 2222 gelijk) en de mailpoorten werken. Alle sites lagen van ongeveer 16:00 tot 19:00 stil.
+
+Voor een nieuwe poging: eerst op de proef-VPS uitzoeken waarom het ontgrendelen faalt, zonder Loes, en alleen met letters en spaties. Overweeg ontgrendelen over SSH in de initramfs: daar werkt plakken wel.

@@ -1,6 +1,6 @@
 # 0040. Versleutelde schijf (LUKS) door een nieuwe installatie, ontgrendelen in de KVM-console
 
-- **Status:** Voorgesteld (definitief met de PR van #158)
+- **Status:** Voorgesteld. De eerste uitvoering op 10 december 2026 is teruggedraaid: het ontgrendelen in de KVM-console mislukte (zie `docs/herinstallatie-158.md`, "Uitvoering").
 - **Datum:** 2026-12-10
 - **Besloten door:** Loes
 
@@ -20,7 +20,7 @@ Een nieuwe installatie, en daarna versleutelen:
 4. Alles wordt teruggezet: dezelfde images (via `docker save` en `docker load`, niet opnieuw opgehaald of gebouwd), dezelfde volumes, mappen, systeemdiensten, SSH-sleutels van de server en firewall.
 5. `deploy/server/controle.sh` meet voor en na. Elk verschil wordt verklaard of hersteld voordat de nieuwe installatie af is.
 
-**Ontgrendelen:** na elke herstart typt Loes de wachtzin in de KVM-console van OVH. De wachtzin bestaat uit gewone woorden in kleine letters met koppeltekens, zonder cijfers of leestekens: de console neemt cijfers alleen via het numerieke toetsenblok aan (proef #158). Hij staat in Bitwarden. Claude kan niet ontgrendelen: de wachtzin komt niet in de chat. Automatisch herstarten na updates blijft uit. Een herstart gebeurt in een afgesproken venster.
+**Ontgrendelen:** na elke herstart typt Loes de wachtzin in de KVM-console van OVH. De wachtzin bestaat uit gewone woorden in kleine letters met spaties, zonder cijfers of leestekens: de console neemt cijfers alleen via het numerieke toetsenblok aan (proef #158), en laat het koppelteken van de gewone toetsen weg (10 december). Hij staat in Bitwarden. Claude kan niet ontgrendelen: de wachtzin komt niet in de chat. Automatisch herstarten na updates blijft uit. Een herstart gebeurt in een afgesproken venster.
 
 ## Overwogen alternatieven
 
