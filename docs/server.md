@@ -43,7 +43,7 @@ Drie Compose-projecten, allemaal in de thuismap van `ubuntu`:
 
 - ~~De container `app` sluit aan op het bestaande netwerk `forgejo_default`.~~ Sinds 9 december 2026 (#153, ADR 0038) praten Caddy en de app over het afgesloten netwerk `hanumanchalisa-web` (subnet `172.30.53.0/24`, Caddy op `172.30.53.2`). Dat is het netwerk `web` uit E7 §2. Caddy kreeg dat netwerk erbij in `/home/ubuntu/forgejo/docker-compose.yml` (kopie van daarvoor: `docker-compose.yml.2026-12-09-voor-hanumanchalisa-web`), met akkoord van Loes. Verder verandert er niets aan Caddy en aan Kindstem.
 - `db` en `cron` blijven op het eigen netwerk `intern` van de app.
-- Kindstem wordt maar op één plek geraakt: site-blokken in `/home/ubuntu/forgejo/Caddyfile`, voor `test.hanumanchalisa.nl` (staat erin sinds 5 december 2026, #15) en voor `hanumanchalisa.nl` met `www` (bij livegang). De bestaande blokken blijven ongewijzigd. De kopie van vóór #15 staat ernaast als `Caddyfile.2026-12-05-voor-hanumanchalisa`.
+- Kindstem wordt maar op één plek geraakt: site-blokken in `/home/ubuntu/forgejo/Caddyfile`, voor `test.hanumanchalisa.nl` (staat erin sinds 5 december 2026, #15) en voor `hanumanchalisa.nl` met `www` (sinds 10 december 2026, #56; tekst in `deploy/caddy/hanumanchalisa.nl.caddy`). De bestaande blokken blijven ongewijzigd. De kopieën van daarvoor staan ernaast als `Caddyfile.2026-12-05-voor-hanumanchalisa` en `Caddyfile.2026-12-10-voor-hanumanchalisa-prod`.
 - De Caddyfile is als los bestand in de container gekoppeld. Wijzig hem daarom zonder een nieuw bestand te maken (`>>` of `cat kopie > Caddyfile`); `mv` of een editor die een nieuw bestand schrijft, maakt dat de container de oude versie blijft zien.
 - Elke wijziging aan de Caddyfile volgt deze volgorde:
   1. Loes krijgt vooraf een melding;
@@ -132,7 +132,7 @@ Controleren: `systemctl list-timers 'hanuman-opruimen@*'` en `journalctl -u hanu
 
 De timer `hanuman-inactief@<omgeving>.timer` start elke nacht om 02:30 `docker compose exec -T app python manage.py inactieve_accounts`. Een student die 12 maanden niet heeft ingelogd krijgt een mail; logt die een maand daarna nog steeds niet in, dan verdwijnt het account met alles erop. Leraars en de beheerder blijven buiten schot. Een run met werk schrijft één regel `taak inactieve_accounts klaar …` met de aantallen (gewaarschuwd, verwijderd, terug).
 
-De timer verwijdert gegevens: installeren mag, aanzetten pas na akkoord van Loes in een eigen vraag (CLAUDE.md, harde grenzen). Op test staat hij aan sinds 8 december 2026, na haar akkoord en een back-up; op productie nog niet.
+De timer verwijdert gegevens: installeren mag, aanzetten pas na akkoord van Loes in een eigen vraag (CLAUDE.md, harde grenzen). Op test staat hij aan sinds 8 december 2026, op productie sinds 10 december 2026, beide na haar akkoord en een back-up.
 
 ```bash
 sudo install -m 644 deploy/systemd/hanuman-inactief@.service deploy/systemd/hanuman-inactief@.timer /etc/systemd/system/
@@ -199,7 +199,7 @@ Herhaalbaar: alleen een nieuw of gewijzigd document wordt opnieuw ingelezen, een
 
 ## Domein
 
-De naamservers zijn die van Strato (`docks05.rzone.de`, `shades09.rzone.de`). `hanumanchalisa.nl` wijst nog naar 217.160.0.95 en een IPv6-adres van Strato (parkeerpagina); dat blijft zo tot de livegang. `test.hanumanchalisa.nl` wijst sinds 4 december 2026 naar deze server: A `57.128.203.163` en AAAA `2001:41d0:601:1100::5996` (#14, door Loes bij Strato).
+De naamservers zijn die van Strato (`docks05.rzone.de`, `shades09.rzone.de`). `hanumanchalisa.nl` wijst sinds 10 december 2026 naar deze server: A `57.128.203.163` en AAAA `2001:41d0:601:1100::5996` (#56, door Loes bij Strato); `www` is een CNAME naar het domein zelf. Daarvoor wees het naar de parkeerpagina van Strato. Het MX-record (`smtp.rzone.de`) bleef ongewijzigd. `test.hanumanchalisa.nl` wijst sinds 4 december 2026 naar deze server: A `57.128.203.163` en AAAA `2001:41d0:601:1100::5996` (#14, door Loes bij Strato).
 
 Let op: vanaf de computer van Loes geeft DNS opvragen soms antwoorden met "ziggo.nl", omdat de internetaanbieder zich met DNS bemoeit. Controleer DNS daarom vanaf de server (`dig @1.1.1.1`), of met een naam die op een punt eindigt (`nslookup -type=TXT hanumanchalisa.nl. 1.1.1.1`).
 
@@ -251,6 +251,26 @@ Strato ondertekent mail vanuit de mailbox info@ zelf met DKIM (`strato-dkim-0002
 Gecontroleerd op 5 december 2026: app en database gezond; `/voorbeeld` geeft 200 via het netwerk van Caddy; de database is vanaf dat netwerk niet te vinden en poort 5432 luistert nergens; geheugen 91 MB (app) en 24 MB (database); kindstem.nl, git, portaal, webmail en beheer geven vooraf en achteraf 200 en alle Kindstem-containers draaien. 
 
 Live sinds 5 december 2026 (#15): `https://test.hanumanchalisa.nl` met een certificaat van Let's Encrypt (geldig tot 5 maart 2027, Caddy vernieuwt het zelf). Over IPv4 en IPv6: `/gezond` 200, elke andere pagina 401 zonder het extra wachtwoord, ook met een verkeerd wachtwoord; http stuurt door naar https. De 401 heeft alle beveiligingsheaders. Kindstem vooraf en achteraf 200, alle containers draaien.
+
+## Productie (#56)
+
+Live sinds 10 december 2026 op `https://hanumanchalisa.nl`; `www` stuurt door naar het domein zelf (301), http naar https (308). Certificaat van Let's Encrypt, door Caddy zelf aangevraagd.
+
+| Onderdeel | Waarde |
+| --- | --- |
+| Map | `/srv/hanumanchalisa/prod`, kloon van de repository op commit `cf83507` (v1.0.0); uitrollen volgens P10-B |
+| Geheimen | `/srv/hanumanchalisa/prod/.env`, rechten 600, eigenaar `hanuman`. `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, `APP_DB_WACHTWOORD` en `BEHEER_PAD` door de server aangemaakt en door Loes in Bitwarden gezet ("productie: geheimen van de server"); de mailinstellingen zonder wachtwoord gekopieerd van test; de overige geheimen door Loes met `hanuman-geheim` |
+| `hanuman-geheim` | `/usr/local/sbin/hanuman-geheim` (root, 755), uit `deploy/geheim.py`. `sudo hanuman-geheim NAAM` vraagt een geheim onzichtbaar, vergelijkt alleen de vorm met test, toont alleen ja/nee en vervangt de regel in `.env` van productie |
+| Mail | Voorlopig met de SMTP-sleutel van test ("hanumanchalisa test 2"), besluit Loes 10 december 2026: twee nieuwe sleutels werden door Brevo geweigerd, omdat ze in het Brevo-account van Kindstem stonden. Een eigen sleutel voor productie volgt |
+| Containers | `hanuman-prod-app-1`, `hanuman-prod-db-1`, `hanuman-prod-uit-1`; netwerken en grenzen als op test |
+| Logboek | `/srv/hanumanchalisa/logs/prod` (700, uid 10001) |
+| Inhoud | `importeer_inhoud` (43 verzen, 258 lagen, 47 woorden, 46 oefenvragen) en `importeer_kennis` (138 documenten, 141 blokken) op 10 december 2026 |
+| Back-up | `hanuman-backup@prod.timer`; opslaggebruiker `backup-prod` bij OVH met hetzelfde beleid (`deploy/ovh/backup-beleid.json`), zodat test en productie elk een eigen sleutel hebben. Heartbeat "Back-up hanumanchalisa (prod)" |
+| Bewaking en mail | `hanuman-bewaking@prod.timer` en `hanuman-mail@prod.timer` aan |
+| Opruimen en inactief | `hanuman-opruimen@prod.timer` en `hanuman-inactief@prod.timer` aan sinds 10 december 2026, na akkoord van Loes in een eigen vraag en een back-up vooraf (`prod-20261210T212448Z.dump.age`) |
+| Beheerder | Het account van Loes, rol `beheerder` gezet met `zet_rol` op 10 december 2026 |
+
+Gecontroleerd op 10 december 2026: eerste back-up gelukt (`prod-20261210T204010Z.dump.age`); bewakingsrun en mailtimer `Result=success`; `/gezond` en `/` 200 over IPv4 en IPv6; beveiligingsheaders (CSP, HSTS, X-Frame-Options, nosniff, Referrer- en Permissions-Policy) aanwezig; rooktest (teruggedraaid): leerpad en vers D1 200, vraag aan de gids 302 met een antwoord van 1093 tekens; bevestigingsmail aan Loes verstuurd en bevestigd; Kindstem en test vooraf en achteraf 200.
 
 ## Risico's
 
