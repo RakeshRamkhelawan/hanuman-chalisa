@@ -9,7 +9,7 @@ personen: [Hanuman, Rama, Shesha, Lakshmana, Balarama, Valmiki]
 episodes: []
 themas: [nederigheid, kracht, siddhi's, Shesha, moed]
 status: goedgekeurd
-goedgekeurd_door: Loes
+goedgekeurd_door: de beheerder
 goedgekeurd_op: 2026-12-07
 ---
 

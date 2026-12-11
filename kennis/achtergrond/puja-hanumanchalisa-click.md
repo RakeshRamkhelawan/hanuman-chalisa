@@ -9,7 +9,7 @@ personen: [Hanuman, Ganesha, Tulsidas]
 episodes: []
 themas: [puja, reciteren, dagen, mantra, offergaven]
 status: goedgekeurd
-goedgekeurd_door: Loes
+goedgekeurd_door: de beheerder
 goedgekeurd_op: 2026-12-07
 ---
 

@@ -9,7 +9,7 @@ personen: [Neem Karoli Baba, Hanuman, Rama, Dada Mukerjee]
 episodes: []
 themas: [sterven, guru, genade, visioen]
 status: goedgekeurd
-goedgekeurd_door: Loes
+goedgekeurd_door: de beheerder
 goedgekeurd_op: 2026-12-07
 ---
 

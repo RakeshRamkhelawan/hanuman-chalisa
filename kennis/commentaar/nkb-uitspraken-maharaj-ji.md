@@ -9,7 +9,7 @@ personen: [Neem Karoli Baba, Rama, Krishna]
 episodes: []
 themas: [liefde, de Naam, toewijding]
 status: goedgekeurd
-goedgekeurd_door: Loes
+goedgekeurd_door: de beheerder
 goedgekeurd_op: 2026-12-07
 ---
 

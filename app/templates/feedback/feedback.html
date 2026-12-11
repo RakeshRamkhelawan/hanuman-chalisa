@@ -29,7 +29,7 @@
 {% block inhoud %}
     {% if verstuurd %}
         <p class="melding melding--goed"
-           role="status">{% translate "Dank je wel. Je feedback is verstuurd naar Loes." %}</p>
+           role="status">{% translate "Dank je wel. Je feedback is verstuurd naar je leraar." %}</p>
     {% endif %}
     <form class="kaart" method="post" action="{% url 'feedback' %}">
         {% csrf_token %}

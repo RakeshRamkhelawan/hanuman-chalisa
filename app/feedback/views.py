@@ -27,7 +27,9 @@ class FeedbackFormulier(forms.ModelForm):
         fields = ["tekst"]
         labels = {"tekst": gettext_lazy("Je feedback")}
         help_texts = {
-            "tekst": gettext_lazy("Hooguit 2.000 tekens. Alleen je leraar en Loes lezen het.")
+            "tekst": gettext_lazy(
+                "Hooguit 2.000 tekens. Alleen je leraar en de beheerder lezen het."
+            )
         }
         widgets = {"tekst": forms.Textarea(attrs={"rows": 6, "aria-describedby": "hulp_tekst"})}
 

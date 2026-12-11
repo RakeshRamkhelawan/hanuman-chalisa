@@ -9,7 +9,7 @@ personen: [Neem Karoli Baba, Ram Dass]
 episodes: []
 themas: [heiligen, mededogen, bekentenis, nederigheid, onthechting]
 status: goedgekeurd
-goedgekeurd_door: Loes
+goedgekeurd_door: de beheerder
 goedgekeurd_op: 2026-12-07
 ---
 

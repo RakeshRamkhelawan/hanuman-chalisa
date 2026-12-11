@@ -152,7 +152,7 @@ OTP_TOTP_THROTTLE_FACTOR = 0
 # de datum waarop Loes de teksten goedkeurde (#52). Nieuwe datum bij elke belangrijke wijziging.
 PRIVACY_VERSIE = "2026-12-10"
 # Volledige naam van de verwerkingsverantwoordelijke in de privacyverklaring; Loes zet hem in .env.
-VERANTWOORDELIJKE = os.environ.get("VERANTWOORDELIJKE", "").strip() or "Loes"
+VERANTWOORDELIJKE = os.environ.get("VERANTWOORDELIJKE", "").strip() or "de beheerder"
 
 # Gedeelde cache voor alle werkprocessen (snelheidslimiet, ADR 0029); tabel via createcachetable.
 # Boven MAX_ENTRIES wist Django een derde van de regels, ook lopende tellingen van foute pogingen.
