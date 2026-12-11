@@ -113,7 +113,7 @@ def test_skill_is_goedgekeurd_met_licentie_en_zonder_aanwijzingen_aan_de_ai(skil
     importeer(skill)
     documenten = Document.objects.filter(pad__startswith="skill/references/commentaren.md")
     assert {(d.licentie, d.status, d.goedgekeurd_door) for d in documenten} == {
-        ("samenvatting", "goedgekeurd", "Loes")
+        ("samenvatting", "goedgekeurd", "de beheerder")
     }
     assert documenten.get(titel="Commentaren — vers 19")
     alles = " ".join(Blok.objects.values_list("tekst", flat=True))

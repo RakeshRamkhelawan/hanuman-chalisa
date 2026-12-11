@@ -12,10 +12,10 @@ from pathlib import Path
 
 GOEDKEURING = {  # akkoord van Loes op de pull request van #60 (P18)
     "status": "goedgekeurd",
-    "goedgekeurd_door": "Loes",
+    "goedgekeurd_door": "de beheerder",  # geen naam in de app (#174)
     "goedgekeurd_op": date(2026, 12, 6),
 }
-_EIGEN = ("eigen-tekst", "Hanuman Chalisa-skill, eigen tekst", "Loes en Claude")
+_EIGEN = ("eigen-tekst", "Hanuman Chalisa-skill, eigen tekst", "hanumanchalisa.nl")
 BESTANDEN = {  # naam: (soort, licentie, bron, auteur_traditie, per tabelrij)
     "tekst.md": (
         "uitleg",
