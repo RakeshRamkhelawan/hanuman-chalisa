@@ -6,6 +6,10 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 
 - Nog niets.
 
+## v1.2.0 — 11 december 2026
+
+- Schermen beter op de telefoon: tabellen worden op een smal scherm kaartjes met het kolomkopje voor de waarde, en elk tikdoel is minstens 44 pixels (voettekst, vinkjes, opdracht, reflectie, dashboard). Een test meet dertien schermen op 320 en 390 pixels (#177).
+
 ## v1.1.1 — 11 december 2026
 
 - De app noemt de eigenaar nergens meer bij naam: welkomstpagina, feedback, voorbeeldpagina, de bronregel van de gids en de kennisbank zeggen nu "je leraar", "de beheerder" of "hanumanchalisa.nl"; een test bewaakt dat (#174).
