@@ -8,9 +8,9 @@ verzen: [1, 2, 7, 31]
 personen: [Hanuman, Anjana, Brahma, Valmiki]
 episodes: [Anjana's kracht]
 themas: [wijsheid, yogakrachten, acht siddhi's, kosmische rang]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 In een voordracht gehouden op Hanuman Jayanti (15 april 1984), bewaard in het archief van The Divine Life Society, benadert Sri Swami Krishnananda de figuur van Hanuman vanuit een verheven filosofisch perspectief: men moet hem zien als een "bovenmens" en uitzonderlijk meesterbrein, niet als een gewone aap of epische nevenfiguur — relevant voor de verzen 1, 7 en 31 over zijn wijsheid en yogakrachten.

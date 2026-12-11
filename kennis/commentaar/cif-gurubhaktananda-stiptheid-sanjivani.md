@@ -8,9 +8,9 @@ verzen: [11, 12]
 personen: [Hanuman, Rama, Bharata]
 episodes: []
 themas: [stiptheid, geen uitstel, toewijding, vergelijking met Bharata]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 De Sanjivani-episode (het ophalen van de hele berg om Lakshmana te redden) vertellen de lessen al in detail; dit commentaar voegt er een praktische levensles aan toe. Swami Gurubhaktananda benadrukt dat uitstel Hanuman onbekend was: zodra er werk voor Rama te doen was, deed hij het meteen, zonder het op te sparen. "Guruji" wordt aangehaald met het advies aan studenten om hun werk op tijd af te maken, naar dit voorbeeld.

@@ -8,9 +8,9 @@ verzen: [2, 5, 6]
 personen: [Hanuman, Pavana, Kesari, Shiva]
 episodes: []
 themas: [janeu, drie vaders, ware wapens, kennis als sieraad]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 Dit commentaar vult de bestaande les over Hanumans afkomst (vers 2) aan met een drievoudig vaderschap: Pavana, de wind, als fysieke vader; Kesari als de "guru" die zijn geest trainde; en Shiva, als het allerhoogste Brahman, de uiteindelijke bron van zijn bestaan. Waar de les tot nu toe vooral Vayu noemt, legt dit de nadruk op alle drie samen, als een geheel.

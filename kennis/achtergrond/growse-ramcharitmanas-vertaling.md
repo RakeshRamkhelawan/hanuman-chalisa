@@ -8,9 +8,9 @@ verzen: [D1, D2, 1, 8, 39]
 personen: [Tulsidas, Rama, Sita]
 episodes: [vertaalgeschiedenis van de Ramcharitmanas]
 themas: [Ramcharitmanas, publiek-domein brontekst, vertaaltraditie]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 De Engelse prozavertaling The Rámáyana of Tulsi Dás door Frederic Salmon Growse (1837-1893) — lid van de Indian Civil Service en tevens bekend om zijn historische beschrijvingen van Mathura en Bulandshahr — behoort volledig tot het publiek domein. Growse publiceerde de vertaling aanvankelijk in delen (Boek I, Childhood, verscheen vanaf 1876/1877), gevolgd door de volledige uitgave van 644 pagina's in 1883 bij de North-Western Provinces and Oudh Government Press in Allahabad.

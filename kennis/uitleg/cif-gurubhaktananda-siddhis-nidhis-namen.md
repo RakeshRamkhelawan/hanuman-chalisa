@@ -8,9 +8,9 @@ verzen: [31, 32]
 personen: [Hanuman]
 episodes: []
 themas: [siddhi, nidhi, Rama Rasayana, dienstbaarheid]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 De les vertelt al dat Sita aan Hanuman de macht gaf om de acht siddhi's (bovenmenselijke vermogens) en negen schatten (nidhi's) te schenken; dit document voegt daar alleen de namen en begrippen aan toe die de les nog niet noemt, zonder dat verhaal te herhalen.

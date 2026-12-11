@@ -8,9 +8,9 @@ verzen: [D1, D2, 1, 2, 3, SD]
 personen: [Tulsidas]
 episodes: [ontwikkeling van de Noord-Indiase literatuurtalen]
 themas: [Avadhi, grammatica, tatsama en tadbhava, Devanagari, chaupai-metrum, prosodie]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 Voor de taalkundige en metrische duiding van de Hanuman Chalisa vormt A Grammar of the Hindi Language van Samuel Henry Kellogg (1839-1899) — voor het eerst verschenen in 1876 en grondig herzien en uitgebreid in 1893 — een gezaghebbende bron in het publiek domein. Zoals Kellogg in zijn voorwoord uiteenzet, hadden eerdere Hindi-grammatica's en woordenboeken het Oost-Hindi vrijwel volledig genegeerd, terwijl juist het Oost-Hindi (Avadhi) van Tulsidas' Ramayana naar zijn oordeel de klassieke literaire taal van Noord-India bij uitstek is. Kelloggs werk behandelt naast Hoog-Hindi en Braj daarom systematisch de grammaticale vormen en dialectkenmerken van Tulsidas' Avadhi, aangevuld met vergelijkende tabellen van dertien dialecten.

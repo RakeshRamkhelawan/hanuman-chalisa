@@ -8,9 +8,9 @@ verzen: [D1, 6, 39]
 personen: [Tulsidas, Nabhadas, Valmiki]
 episodes: [ontstaan van de Ramcharitmanas in Ayodhya en Varanasi]
 themas: [Avadhi-literatuur, bhakti, syncretisme, nirgun en sagun]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 In haar proefschrift Between Text and Sect (UC Berkeley, 2010) plaatst godsdienstwetenschapper Vasudha Paramasivan het werk en de theologische positie van Tulsidas in hun historische Noord-Indiase context. Tulsidas begon zijn hoofdwerk, de Ramcharitmanas, in 1574 in Ayodhya en voltooide het in Varanasi, de stad waar hij het grootste deel van zijn leven doorbracht. Het gedicht was de eerste gezaghebbende weergave van het Rama-verhaal in het Avadhi, een volkstaal van de Gangesvlakte, en plaatste de epische vertelling bewust in een devotioneel (bhakti) kader. Al tijdens zijn eigen leven genoot het werk grote bekendheid: zijn tijdgenoot Nabhadas prees Tulsidas rond 1600 in de Bhaktamal als een incarnatie van de oerdichter Valmiki.

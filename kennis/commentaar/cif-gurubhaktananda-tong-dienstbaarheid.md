@@ -8,9 +8,9 @@ verzen: [18, 19, 20]
 personen: [Hanuman, Rama, Sita]
 episodes: [sprong naar de zon, oversteek naar Lanka met Rama's ring]
 themas: [Rama-naam, onbaatzuchtigheid, dienstbaarheid, genade]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 In zijn reflecties op een lezingenreeks van Swami Swarupananda verbindt Swami Gurubhaktananda de drie verzen over Hanumans sprong naar de zon, de oversteek over de oceaan met Rama's ring in zijn mond en het licht maken van zware taken met één centrale gedachte: volledige toewijding zonder eigenbelang. Waar veel lezers in deze verzen vooral de bovenmenselijke schaal van Hanumans kracht zien, verschuift dit commentaar de aandacht naar het innerlijke geheim achter die daden.

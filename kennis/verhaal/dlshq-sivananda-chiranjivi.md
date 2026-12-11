@@ -8,9 +8,9 @@ verzen: [29, 30, 31]
 personen: [Hanuman, Rama, Makaradhvaja]
 episodes: [Makaradhvaja op de troon van de onderwereld, opdracht op aarde]
 themas: [onsterfelijkheid, Chiranjivi, bescherming, Rama-naam]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 Sri Swami Sivananda voegt in Sri Hanuman een detail toe aan het Ahiravana-verhaal dat de lessen al vertellen (de vermomming als Vibhishana, de ontvoering en Hanumans ingrijpen in de onderwereld): na de redding zette Hanuman zijn zoon Makaradhvaja op de troon van de onderwereld, voordat hij Rama en Lakshmana op zijn schouders terugdroeg naar het kamp.

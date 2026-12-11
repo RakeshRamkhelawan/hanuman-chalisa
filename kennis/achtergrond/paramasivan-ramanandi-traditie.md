@@ -8,9 +8,9 @@ verzen: [D1, 39]
 personen: [Tulsidas, Swami Ramanand, Ramanuja]
 episodes: [opkomst van 19e-eeuwse tika-commentaren]
 themas: [Ramanandi sampraday, commentaartraditie, kaste en bhakti]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 In haar historische studie Between Text and Sect (2010) nuanceert Vasudha Paramasivan een wijdverbreide aanname in de moderne literatuur over Noord-Indiase Ram-bhakti. Lange tijd werd ervan uitgegaan dat de Ramcharitmanas van Tulsidas van begin af aan de theologische kern vormde van de Ramanandi sampraday, de grootste Vaishnava-orde van Noord-India. Paramasivan betoogt echter dat de tekst van Tulsidas en de theologie van de Ramanandi-orde eeuwenlang gescheiden sporen volgden en pas in de late achttiende en vroege negentiende eeuw formeel met elkaar werden verbonden.

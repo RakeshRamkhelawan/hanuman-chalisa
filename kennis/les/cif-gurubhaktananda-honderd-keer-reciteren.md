@@ -8,9 +8,9 @@ verzen: [37, 38, 39]
 personen: [Hanuman]
 episodes: [108 keer reciteren op Hanuman Jayanti in Nigeria en Zuid-Afrika]
 themas: [phala stuti, recitatiepraktijk, geloof, wensvervulling]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 Vers 37 is volgens dit commentaar een directe lofzang en vraag om genade, "zoals een guru die schenkt". Vers 38 belooft dat honderdvoudig reciteren bevrijding van gebondenheid brengt; Swami Gurubhaktananda noemt dit de "phala stuti" (vruchtbeschrijving) van de Chalisa. Hij benadrukt dat het verwachten van een resultaat geen probleem is — het is juist een gezonde eerste stap die geloof opbouwt, dat na verloop van tijd kan rijpen tot liefde die geen wens meer nodig heeft.

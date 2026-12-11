@@ -8,9 +8,9 @@ verzen: [27, 28]
 personen: [Hanuman, Rama]
 episodes: []
 themas: [genade, onbaatzuchtige dienst, wensvervulling]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 Vers 27 noemt Rama "de asceet-koning" wiens werk Hanuman volledig heeft volbracht; vers 28 belooft dat ieder die met een wens tot Hanuman komt, de onbegrensde vrucht van het leven ontvangt. Swami Gurubhaktananda legt uit waarom juist Hanuman die genade kan doorgeven: omdat hij zelf zonder eigenbelang in Rama's naam werkte, is hij een zuiver, onvervuild kanaal geworden waardoor Rama's zegen de toegewijde bereikt.

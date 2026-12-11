@@ -8,9 +8,9 @@ verzen: [40]
 personen: [Hanuman, Tulsidas]
 episodes: []
 themas: [woordbetekenis, jnana bhakti vairagya]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 Dit document voegt een woordverklaring toe aan vers 40, waar Tulsidas vraagt of Hanuman een blijvende woning in zijn hart wil maken. Swami Gurubhaktananda legt de naam "Hari" uit als afkomstig van de wortel *har* ("stelen"): de Heer die het hart en het verdriet van de toegewijde wegneemt. "Das" (dienaar) duidt hij als het wegvallen van het eigen ego in dienstbaarheid.

@@ -8,9 +8,9 @@ verzen: [23, 24]
 personen: [Hanuman, Ganesha]
 episodes: []
 themas: [bhoota en pisacha, obstakels, Ganesha, Chalisa-opname CCMT]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 Swami Gurubhaktananda legt uit dat "angst voor geesten" (bhoota en pisacha) in vers 24 symbool staat voor alle negatieve krachten die iemand van het pad van waarheid afleiden — kortom, voor alle obstakels. Hij vergelijkt Hanuman in die rol met Ganesha: beiden ruimen hindernissen uit de weg.

@@ -8,9 +8,9 @@ verzen: [9, 16, 19]
 personen: [Hanuman, Rama, Lakshmana, Sugriva, Ravana]
 episodes: [ontmoeting bij het Pampa-meer, bondgenootschap met Sugriva, sprong naar Lanka]
 themas: [primaire brontekst, kanda en sarga, sprong over de oceaan]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 De Engelse versvertaling The Rámáyan of Válmíki van Ralph Thomas Hotchkin Griffith (1826-1906), oorspronkelijk verschenen tussen 1870 en 1874, behoort tot het publiek domein en geldt als de eerste complete online publiek-domein vertaling van het Sanskriet-epos. Hoewel moderne wetenschappers voor tekstkritische studie het zevendelige werk van Robert P. Goldman en zijn team als standaard beschouwen, biedt Griffiths uitgave een vrij toegankelijke primaire ingang om episodes uit de Hanuman Chalisa rechtstreeks te herleiden tot hun plaats in het epos — nuttig als controleerbare bron naast de verhalen die de lessen al vertellen.

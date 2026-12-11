@@ -8,9 +8,9 @@ verzen: [13, 14, 15]
 personen: [Hanuman, Sesha, Sanaka, Brahma, Narada, Sharada, Yama, Kubera]
 episodes: []
 themas: [onbetaalbare grootheid, lof door de groten, digpala's]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 Dit commentaar behandelt de drie verzen waarin Rama en de hemelse orde Hanumans roem bezingen als één samenhangende les: sommige schulden zijn onbetaalbaar, zegt Gurubhaktananda, en daarom kon Rama Hanuman niet meer geven dan zijn omhelzing (vers 13) — ware grootheid wordt niet gezocht, maar herkend door anderen die zelf groot zijn.

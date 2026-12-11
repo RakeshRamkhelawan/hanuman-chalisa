@@ -8,9 +8,9 @@ verzen: [6, 9, 16, 17]
 personen: [Hanuman, Rama, Sita, Ravana, Angada, Shiva, Vishnu]
 episodes: [gezantschap van Angada, opsomming van de Rudra's]
 themas: [Puranas, Rudra-traditie, Vaishnava en Shaiva, avatara]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 Naast het Valmiki Ramayana en de Ramcharitmanas bieden twee klassieke Engelse Purana-vertalingen van vóór 1929 op Internet Archive vrij bruikbare puranische achtergrond: de prozavertaling van de Agni Purana door Manmatha Nath Dutt (oorspronkelijk verschenen in 1903-1905) en The Vishnu Purana in de vertaling met aantekeningen van H. H. Wilson (1840).

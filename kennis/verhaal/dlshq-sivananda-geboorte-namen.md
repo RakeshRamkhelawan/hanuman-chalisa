@@ -8,9 +8,9 @@ verzen: [2, 3, 18]
 personen: [Hanuman, Anjani, Pavana, Parti Surya, Rama]
 episodes: [geboorte van Hanuman, vloek van de rishi, ontmoeting in Kishkindha]
 themas: [afkomst, namen van Hanuman, vergeten kracht, devotie, celibaat]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 Sri Swami Sivananda geeft in Sri Hanuman (uit Essence of Ramayana) een traditioneel overzicht van Hanumans afkomst en namen, dat de bestaande lessen op een paar punten aanvult. Volgens de overlevering die Sivananda weergeeft, werd Hanuman geboren uit Anjani en de windgod Pavana op een dinsdag, op de achtste dag van de maanmaand Chaitra om vier uur 's ochtends; binnen deze traditie geldt hij bovendien als een manifestatie (shakti) van Rudra.

@@ -8,9 +8,9 @@ verzen: [3, 4, 9]
 personen: [Hanuman, Lankini]
 episodes: [Lankini bij de poort van Lanka]
 themas: [Mahavir, kumati en sumati, innerlijke schoonheid, satsang]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 Swami Gurubhaktananda legt uit dat "Mahavir" niet alleen fysieke kracht betekent, maar kracht die voortkomt uit kennis (vidya), deugd (dharma) en onthechting (tyaga). De voorvoegsels ku- en su- in "kumati" en "sumati" (vers 3) duidt hij als "lager" en "verheven" denken, met het intellect (mati) als de eigenlijke "baas" van de geest: wie zijn intellect zuivert, verdrijft vanzelf het lagere denken.

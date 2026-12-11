@@ -8,9 +8,9 @@ verzen: [33, 34]
 personen: [Hanuman]
 episodes: []
 themas: [hari-bhakta, wedergeboorte, veelvormigheid van God]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 Dit commentaar leest de verzen 33 en 34 als een leer over waar toewijding toe leidt: wie Hanuman aanbidt, bereikt Rama en vergeet het leed van vele levens; bij het levenseinde gaat zo iemand naar Rama's eigen verblijfplaats, en wordt daar — of bij een volgende geboorte — een "hari-bhakta" genoemd, een toegewijde van Hari.

@@ -8,9 +8,9 @@ verzen: [35, 36]
 personen: [Hanuman]
 episodes: []
 themas: [gekozen verering, inclusiviteit, innerlijke rust]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 Verzen 35 en 36 zeggen dat wie Hanuman dient, geen andere goden hoeft te vereren om geluk te vinden en van nood bevrijd te worden. Swami Gurubhaktananda licht dit toe met een beeld: je gekozen verering (ishta devata) is als één loket waar je al je zaken kunt regelen, niet één afdeling naast vele andere die je ook nog zou moeten bezoeken. Wie zich volledig aan Hanuman toevertrouwt, hoeft zich niet versnipperd te voelen tussen verschillende goden.

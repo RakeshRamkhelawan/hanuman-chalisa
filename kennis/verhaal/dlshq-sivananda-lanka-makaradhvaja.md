@@ -8,9 +8,9 @@ verzen: [9, 10, 19]
 personen: [Hanuman, Ravana, Indrajit, Jambumali, Aksha, Makaradhvaja]
 episodes: [verwoesting van de Ashoka-tuin, Brahma-strik, geboorte van Makaradhvaja]
 themas: [vormverandering, moed, respect voor kosmische orde]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 Sri Swami Sivananda beschrijft in Sri Hanuman de gebeurtenissen in Lanka die bij de verzen 9, 10 en 19 horen; de kern daarvan — Sita vinden in het Ashoka-bos, de ring overbrengen, gevangengenomen worden en met brandende staart de stad in brand zetten — vertellen de lessen al. Sivananda voegt er een paar details aan toe die nog niet in de lessen staan.

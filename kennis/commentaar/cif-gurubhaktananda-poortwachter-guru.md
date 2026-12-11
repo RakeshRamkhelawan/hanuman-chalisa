@@ -8,9 +8,9 @@ verzen: [21, 22]
 personen: [Hanuman, Rama, Tulsidas]
 episodes: [darshan van Tulsidas in Chitrakut]
 themas: [poortwachter, innerlijke houding, rol van de guru, toevlucht]
-status: concept
-goedgekeurd_door:
-goedgekeurd_op:
+status: goedgekeurd
+goedgekeurd_door: de beheerder
+goedgekeurd_op: 2026-12-11
 ---
 
 In het commentaar van Swami Gurubhaktananda krijgen de bekende regels over Hanuman als bewaker van Rama's poort (vers 21) en toevluchtsoord van vreugde en onbevreesdheid (vers 22) een psychologische en ethische verdieping. De commentator wijst om te beginnen een platte, wereldlijke misvatting van de hand: sommige mensen lezen de gedachte dat niemand zonder Hanumans toestemming mag binnengaan ten onrechte als een vrijbrief voor omkoping.
