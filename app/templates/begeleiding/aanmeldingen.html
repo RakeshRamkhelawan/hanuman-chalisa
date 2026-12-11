@@ -30,11 +30,11 @@
                             <th scope="row">
                                 <a href="{% url 'leraar_student' student.kenmerk %}">{{ student.naam }}</a>
                             </th>
-                            <td>
+                            <td data-label="{% translate "Aangemeld" %}">
                                 <time datetime="{{ student.aangemaakt|date:'c' }}">{{ student.aangemaakt|date:"j F Y" }}</time>
                             </td>
-                            <td>{{ student.get_herkomst_display }}</td>
-                            <td>
+                            <td data-label="{% translate "Hoe kent de student ons" %}">{{ student.get_herkomst_display }}</td>
+                            <td data-label="{% translate "Status" %}">
                                 {% if student.geblokkeerd %}
                                     <span class="badge badge--stil">
                                         {% include "kern/icoon.html" with naam="slot" %}
@@ -49,7 +49,7 @@
                                     {% translate "Actief" %}</span>
                                 {% endif %}
                             </td>
-                            <td>
+                            <td data-label="{% translate "Actie" %}">
                                 <form method="post" action="{% url 'leraar_blokkeren' student.kenmerk %}">
                                     {% csrf_token %}
                                     {% if student.geblokkeerd %}

@@ -102,7 +102,7 @@ def test_overzicht_met_station_laatste_activiteit_en_staat_stil(klas):
     html = kort(klas["client_rama"].get("/leraar/"))
     sita = html.split("Sita")[1].split("</tr>")[0]
     kaikeyi = html.split("Kaikeyi")[1].split("</tr>")[0]
-    assert "<td> 3 </td>" in sita and "Nieuw" in sita
+    assert '<td data-label="Station"> 3 </td>' in sita and "Nieuw" in sita
     assert "Nog niet begonnen" in kaikeyi and "Staat stil" in kaikeyi
     assert '<span class="kerncijfer__getal">2</span>' in html  # studenten
     assert '<span class="kerncijfer__getal">1</span>' in html  # actief en staat stil

@@ -47,7 +47,7 @@
                     <tbody>
                         {% for rij in rijen %}
                             <tr>
-                                {% for waarde in rij %}<td>{{ waarde|default_if_none:"—" }}</td>{% endfor %}
+                                {% for kolom, waarde in rij %}<td data-label="{{ kolom }}">{{ waarde|default_if_none:"—" }}</td>{% endfor %}
                             </tr>
                         {% endfor %}
                     </tbody>

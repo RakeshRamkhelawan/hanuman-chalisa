@@ -41,8 +41,13 @@ def overzicht(request: HttpRequest) -> HttpResponse:
     """FR-PRV-01: dezelfde gegevens als de download, leesbaar per onderdeel."""
     alles = gegevens(request.user)  # type: ignore[arg-type]  # ingelogd
     account = [(_naam(k), v) for k, v in alles.pop("account").items()]
+    # Elke waarde met haar kolomnaam: op de telefoon staat die naam vóór de waarde.
     onderdelen = [
-        (naam, [_naam(k) for k in rijen[0]] if rijen else [], [list(r.values()) for r in rijen])
+        (
+            naam,
+            [_naam(k) for k in rijen[0]] if rijen else [],
+            [[(_naam(k), v) for k, v in r.items()] for r in rijen],
+        )
         for naam, rijen in alles.items()
     ]
     context = {"account": account, "onderdelen": onderdelen}

@@ -27,7 +27,9 @@ def test_overzicht_klopt_met_de_map(klas, map, nep_embed):  # noqa: F811
         ("verhaal/oud.md", "Een oude tekst", "ingetrokken", 0),
     ):
         rij = rijen[pad]
-        assert titel in rij and status in rij and f"<td>{blokken}</td>" in rij, pad
+        assert (
+            titel in rij and status in rij and f'<td data-label="Blokken">{blokken}</td>' in rij
+        ), pad
         assert "samenvatting in eigen woorden, met bron" in rij
 
 

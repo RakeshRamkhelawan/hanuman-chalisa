@@ -382,7 +382,8 @@ a:hover { color: var(--kleur-indigo-hover); }
 .reflectie__vers { margin-top: 0; }
 .reflectie__onderbalk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ruimte-3); padding-top: var(--ruimte-3); border-top: 1px solid var(--kleur-scheiding); }
 .reflectie__onderbalk form { margin: 0; }
-.reflectie__onderbalk > a { display: inline-flex; align-items: center; min-height: var(--aanraakdoel); }
+.reflectie__onderbalk > a, .reflectie__vers a, .opdracht > a { display: inline-flex; align-items: center; min-height: var(--aanraakdoel); }
+.reflectie__vers a { min-width: var(--aanraakdoel); }
 
 /* Gidsgesprek (E8 §5): vraag indigo rechts, antwoord als kaart links met bronregel */
 .bericht { max-width: 85%; margin-bottom: var(--ruimte-4); }
@@ -415,7 +416,7 @@ a:hover { color: var(--kleur-indigo-hover); }
 .veld .hulptekst { margin: var(--ruimte-1) 0 0; }
 .veld textarea { padding: var(--ruimte-3); line-height: 1.5; resize: vertical; }
 .veld--vink { display: flex; align-items: center; gap: var(--ruimte-2); }
-.veld--vink label { margin: 0; font-weight: 400; }
+.veld--vink label { display: flex; align-items: center; min-height: var(--aanraakdoel); margin: 0; font-weight: 400; }
 .veld--vink input { width: 24px; min-height: 24px; height: 24px; }
 /* Lokveld tegen bots (FR-ACC-12): buiten beeld en buiten de tabvolgorde */
 .lokveld { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
@@ -455,9 +456,9 @@ a:hover { color: var(--kleur-indigo-hover); }
 /* Voettekst */
 .voettekst { border-top: 1px solid var(--kleur-scheiding); padding: var(--ruimte-5) var(--ruimte-4); }
 .voettekst ul { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ruimte-1) var(--ruimte-5); max-width: var(--leesbreedte); margin: 0 auto; padding: 0; list-style: none; }
-.voettekst a { display: inline-block; padding: var(--ruimte-2) 0; font-size: 15px; color: var(--kleur-tekst-zacht); }
+.voettekst a { display: inline-flex; align-items: center; min-height: var(--aanraakdoel); padding: var(--ruimte-2) 0; font-size: 15px; color: var(--kleur-tekst-zacht); }
 .voettekst form { margin: 0; }
-.voettekst__knop { padding: var(--ruimte-2) 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--kleur-tekst-zacht); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.voettekst__knop { min-height: var(--aanraakdoel); padding: var(--ruimte-2) 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--kleur-tekst-zacht); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* Reciteren: leerschema, de hele Chalisa en het logboek */
 .weken { list-style: none; padding: 0; margin: 0 0 var(--ruimte-4); display: grid; gap: var(--ruimte-3); }
@@ -501,6 +502,7 @@ body:has(.leraar) .kopbalk__binnen { max-width: var(--breedte-leraar); }
 .kerncijfers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--ruimte-3); margin: 0 0 var(--ruimte-5); padding: 0; list-style: none; }
 .kerncijfer { display: flex; flex-direction: column; gap: var(--ruimte-1); margin: 0; }
 .kerncijfer__label { font-size: 15px; color: var(--kleur-tekst-zacht); }
+a.kerncijfer__label { display: flex; align-items: center; min-height: var(--aanraakdoel); }
 .dashboard__meter { width: 6em; margin-right: var(--ruimte-2); vertical-align: middle; }
 .kerncijfer__getal { font-family: var(--letter-kop); font-variant-numeric: lining-nums; font-size: 40px; font-weight: 600; line-height: 1; color: var(--kleur-indigo); }
 /* relative: anders valt verborgen schermlezertekst in een knop buiten de scrollende tabel */
@@ -510,7 +512,19 @@ body:has(.leraar) .kopbalk__binnen { max-width: var(--breedte-leraar); }
 .tabel time, .tabel .badge { white-space: nowrap; }
 .tabel thead th { font-size: 15px; color: var(--kleur-tekst-zacht); }
 .tabel tbody tr:last-child > * { border-bottom: 0; }
-.tabel a { display: inline-flex; align-items: center; min-height: var(--aanraakdoel); }
+.tabel a { display: inline-flex; align-items: center; min-height: var(--aanraakdoel); min-width: var(--aanraakdoel); }
+/* Telefoon: elke rij een kaartje, met de kolomnaam (data-label) vóór de waarde; niets om opzij te vegen. */
+@media (max-width: 599px) {
+  .tabel { overflow-x: visible; }
+  .tabel table { min-width: 0; }
+  .tabel thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tabel caption { padding: var(--ruimte-3) var(--ruimte-4) 0; text-align: left; font-weight: 600; }
+  .tabel tr { display: block; padding: var(--ruimte-3) var(--ruimte-4); border-bottom: 1px solid var(--kleur-scheiding); }
+  .tabel tbody tr:last-child { border-bottom: 0; }
+  .tabel th, .tabel td { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ruimte-1) var(--ruimte-3); padding: var(--ruimte-1) 0; border-bottom: 0; }
+  .tabel th[scope="row"] { font-size: 18px; }
+  .tabel td[data-label]::before { content: attr(data-label); flex: 0 0 9em; font-size: 15px; color: var(--kleur-tekst-zacht); }
+}
 @media (min-width: 768px) {
   .leraar { display: grid; grid-template-columns: 220px 1fr; gap: var(--ruimte-5); align-items: start; }
   .zijmenu ul { flex-direction: column; }

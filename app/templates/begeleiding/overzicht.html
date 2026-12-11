@@ -54,17 +54,17 @@
                             <th scope="row">
                                 <a href="{% url 'leraar_student' student.kenmerk %}">{{ student.naam }}</a>
                             </th>
-                            <td>
+                            <td data-label="{% translate "Station" %}">
                                 {% if student.station %}
                                     {{ student.station }}
                                 {% else %}
                                     {% translate "Nog niet begonnen" %}
                                 {% endif %}
                             </td>
-                            <td>
+                            <td data-label="{% translate "Laatst actief" %}">
                                 <time datetime="{{ student.laatst_actief|date:'c' }}">{{ student.laatst_actief|date:"j F Y" }}</time>
                             </td>
-                            <td>
+                            <td data-label="{% translate "Status" %}">
                                 {% if student.stil %}
                                     <span class="badge badge--stil">
                                         {% include "kern/icoon.html" with naam="waarschuwing" %}
@@ -80,7 +80,7 @@
                                 {% endif %}
                             </td>
                             {% if request.user.is_beheerder %}
-                                <td>
+                                <td data-label="{% translate "Begeleider" %}">
                                     {% if student.begeleider %}
                                         {{ student.begeleider.naam }}
                                     {% else %}
