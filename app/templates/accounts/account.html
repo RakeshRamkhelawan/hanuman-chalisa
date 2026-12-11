@@ -48,6 +48,24 @@
             <p>{% blocktranslate with naam=begeleider.naam %}{{ naam }} begeleidt je.{% endblocktranslate %}</p>
         </section>
     {% endif %}
+    <section class="kaart" id="app" aria-labelledby="app-kop">
+        <h2 id="app-kop">{% translate "App op je telefoon" %}</h2>
+        <p>
+            {% translate "Zet hanumanchalisa.nl als app op je beginscherm. Dan open je hem met één tik, zonder adresbalk. Je hebt er geen app-winkel voor nodig." %}
+        </p>
+        <h3>{% translate "iPhone" %}</h3>
+        <ol>
+            <li>{% translate "Open deze site in Safari." %}</li>
+            <li>{% translate "Tik op Deel: het vierkantje met een pijl omhoog." %}</li>
+            <li>{% translate "Kies Zet op beginscherm en tik op Voeg toe." %}</li>
+        </ol>
+        <h3>{% translate "Android" %}</h3>
+        <ol>
+            <li>{% translate "Open deze site in Chrome." %}</li>
+            <li>{% translate "Tik op de drie puntjes rechtsboven." %}</li>
+            <li>{% translate "Kies App installeren of Toevoegen aan startscherm." %}</li>
+        </ol>
+    </section>
     <section class="kaart">
         <h2>{% translate "Tweestapsverificatie" %}</h2>
         <p>{% translate "Log in met je wachtwoord en een code uit een app op je telefoon." %}</p>
