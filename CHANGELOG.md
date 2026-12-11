@@ -6,6 +6,10 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 
 - Nog niets.
 
+## v1.3.0 — 11 december 2026
+
+- De site is installeerbaar als app: een eigen icoon (lotus op saffraan) op het beginscherm van Android en iPhone, schermvullend zonder adresbalk, en op Mijn account de uitleg hoe je hem erop zet; geen app-winkel nodig (#180).
+
 ## v1.2.0 — 11 december 2026
 
 - Schermen beter op de telefoon: tabellen worden op een smal scherm kaartjes met het kolomkopje voor de waarde, en elk tikdoel is minstens 44 pixels (voettekst, vinkjes, opdracht, reflectie, dashboard). Een test meet dertien schermen op 320 en 390 pixels (#177).
