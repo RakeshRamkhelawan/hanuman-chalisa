@@ -99,6 +99,7 @@ Alles in `.env` op de server (P08); in de repository alleen `.env.example` zonde
 | `MISTRAL_BASE_URL` | Standaard het EU-endpoint `https://api.eu.mistral.ai/v1`: alleen dat adres belooft verwerking in de EU (docs.mistral.ai, regional inference; #43). Het globale `api.mistral.ai` doet dat niet |
 | `MISTRAL_MODEL` | `mistral-small-2603` (Mistral Small 4) |
 | `GIDS_DAGLIMIET` | `20` |
+| `GIDS_VERS_DAGLIMIET` | `5` (per student, per vers, per dag) |
 | `GIDS_MAX_VRAAG_TEKENS` | `1000` |
 | `GIDS_TIMEOUT_SECONDEN` | `30` |
 | `GIDS_TOTAAL_DAGLIMIET` | `500` (alle studenten samen) |

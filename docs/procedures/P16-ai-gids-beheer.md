@@ -9,6 +9,7 @@
 | --- | --- | --- |
 | Model | Mistral Small 4, EU-endpoint | `.env` / instellingen |
 | Daglimiet per student | 20 vragen | Instellingen app |
+| Daglimiet per student, per vers | 5 vragen | Instellingen app |
 | Maximale lengte vraag | 1.000 tekens | App |
 | Maximale lengte antwoord | ca. 400 woorden | Opdracht aan model |
 | Maandbudget | € 10 (harde limiet bij Mistral) | Mistral-account |

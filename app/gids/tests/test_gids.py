@@ -21,8 +21,9 @@ from accounts.tests.test_inloggen import inloggen
 from gids.models import WEIGERTEKST, Bericht, Dagteller, Gesprek
 from gids.tests.hulp import eenheid, geef_toestemming
 from gids.vraag import HULPTEKST, OPDRACHT, Geweigerd, stel_vraag, zoek_kennis
+from inhoud.models import Vers
 from kennis.models import Blok, Document, Koppeling
-from leerpad.tests.hulp import kort
+from leerpad.tests.hulp import kort, maak_vers
 
 pytestmark = pytest.mark.django_db
 ADRES = "/vers/D1/gids/"
@@ -37,14 +38,16 @@ def oud(gebruiker: Gebruiker) -> None:
     Gebruiker.objects.filter(pk=gebruiker.pk).update(aangemaakt=timezone.now() - timedelta(days=10))
 
 
-def teller(gebruiker: Gebruiker | None) -> int:
-    regel = Dagteller.objects.filter(gebruiker=gebruiker, datum=timezone.localdate()).first()
+def teller(gebruiker: Gebruiker | None, vers: Vers | None = None) -> int:
+    regel = Dagteller.objects.filter(
+        gebruiker=gebruiker, datum=timezone.localdate(), vers=vers
+    ).first()
     return regel.aantal if regel else 0
 
 
-def zet_teller(gebruiker: Gebruiker | None, aantal: int) -> None:
+def zet_teller(gebruiker: Gebruiker | None, aantal: int, vers: Vers | None = None) -> None:
     Dagteller.objects.update_or_create(
-        gebruiker=gebruiker, datum=timezone.localdate(), defaults={"aantal": aantal}
+        gebruiker=gebruiker, datum=timezone.localdate(), vers=vers, defaults={"aantal": aantal}
     )
 
 
@@ -192,6 +195,37 @@ def test_6e_vraag_van_een_nieuw_account_geweigerd_zonder_aanroep(
         aangemaakt=timezone.now() - timedelta(days=3, minutes=1)
     )
     assert vraag(client_a).status_code == 302  # na 3 dagen weer de gewone limiet
+
+
+@pytest.mark.eis("FR-GDS-15")
+def test_6e_vraag_over_een_vers_geweigerd_zonder_aanroep(
+    client_a, student_a, vers, nep_mistral, settings
+):
+    geef_toestemming(student_a)
+    oud(student_a)  # geen limiet voor nieuwe accounts in de weg
+    zet_teller(student_a, 4, vers)
+    assert vraag(client_a).status_code == 302  # de 5e over dit vers
+    assert teller(student_a, vers) == 5
+    aantal = len(nep_mistral.verzoeken)
+    antwoord = vraag(client_a)  # de 6e over dit vers
+    assert antwoord.status_code == 400
+    assert "Je hebt vandaag al 5 vragen over dit vers gesteld." in kort(antwoord)
+    assert len(nep_mistral.verzoeken) == aantal and teller(student_a, vers) == 5
+    # De daglimiet in het algemeen (FR-GDS-04) is door deze vers-limiet niet geraakt.
+    assert teller(student_a) < settings.GIDS_DAGLIMIET
+
+
+@pytest.mark.eis("FR-GDS-15")
+def test_na_versgrens_blijft_een_ander_vers_beschikbaar(client_a, student_a, vers, nep_mistral):
+    ander_vers = maak_vers("2", 2, 1)
+    geef_toestemming(student_a)
+    oud(student_a)
+    zet_teller(student_a, 5, vers)
+    assert vraag(client_a).status_code == 400  # geweigerd op `vers`
+    antwoord = client_a.post(f"/vers/{ander_vers.code}/gids/", {"vraag": "Wat betekent dit vers?"})
+    assert antwoord.status_code == 302  # gewoon mogelijk op het andere vers
+    assert teller(student_a, ander_vers) == 1
+    assert teller(student_a, vers) == 5  # onveranderd
 
 
 @pytest.mark.eis("FR-GDS-13")

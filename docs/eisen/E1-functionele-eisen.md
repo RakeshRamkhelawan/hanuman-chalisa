@@ -108,6 +108,7 @@ Wat de app moet kunnen, per onderdeel. Elke eis heeft een nummer, een prioriteit
 | FR-GDS-12 | Inhoudsfilter: elke vraag wordt vóór verzenden en elk antwoord vóór tonen gecontroleerd met Mistral Moderation; afgekeurde vragen worden vriendelijk geweigerd zonder aanroep van het hoofdmodel, afgekeurde antwoorden niet getoond (ADR 0025) | M | Test met nep-moderatie: afgekeurde vraag → geen aanroep hoofdmodel |
 | FR-GDS-13 | Limiet voor alle studenten samen (start 500 vragen per dag) en een lagere limiet voor nieuwe accounts (start 5 per dag in de eerste 3 dagen) | M | Boven de limiet geweigerd met nette melding |
 | FR-GDS-14 | Signalering zonder meelezen: na 3 geweigerde vragen binnen 24 uur wordt de gids voor dat account 24 uur uitgeschakeld en krijgen de eigen leraar en de beheerder een melding met alleen soort en aantal, nooit de tekst | M | Melding bevat geen vraagtekst; gids na 24 uur weer beschikbaar |
+| FR-GDS-15 | Limiet per student, per vers, per dag (instelbaar, start 5), naast de bestaande daglimieten; bij bereiken een vriendelijke melding die het vers noemt, een ander vers blijft gewoon beschikbaar | M | 6e vraag over hetzelfde vers geweigerd zonder aanroep naar Mistral; een ander vers blijft die dag bereikbaar |
 
 ## KEN — Kennisbank voor de gids (ADR 0027)
 

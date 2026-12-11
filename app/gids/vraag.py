@@ -77,13 +77,14 @@ def _schoon(tekst: str) -> str:
     return _MARKERING.sub("", tekst)
 
 
-def _aantal(gebruiker: Gebruiker | None, datum: Any) -> int:
-    teller = Dagteller.objects.filter(gebruiker=gebruiker, datum=datum).first()
+def _aantal(gebruiker: Gebruiker | None, datum: Any, vers: Vers | None = None) -> int:
+    teller = Dagteller.objects.filter(gebruiker=gebruiker, datum=datum, vers=vers).first()
     return teller.aantal if teller else 0
 
 
-def _controleer_limieten(gebruiker: Gebruiker) -> None:
-    """FR-GDS-04/13: per student, lager voor een nieuw account, en alle studenten samen."""
+def _controleer_limieten(gebruiker: Gebruiker, vers: Vers) -> None:
+    """FR-GDS-04/13/15: per student, lager voor een nieuw account, per vers, en alle studenten
+    samen."""
     vandaag = timezone.localdate()
     nieuw = gebruiker.aangemaakt > timezone.now() - timedelta(days=settings.GIDS_NIEUW_DAGEN)
     limiet = settings.GIDS_DAGLIMIET
@@ -94,16 +95,24 @@ def _controleer_limieten(gebruiker: Gebruiker) -> None:
             _("Je hebt vandaag al %(n)s vragen gesteld. Morgen kun je de gids weer iets vragen.")
             % {"n": limiet}
         )
+    if _aantal(gebruiker, vandaag, vers) >= settings.GIDS_VERS_DAGLIMIET:
+        raise Geweigerd(
+            _(
+                "Je hebt vandaag al %(n)s vragen over dit vers gesteld. Morgen kun je de gids "
+                "hier weer iets over vragen, of stel een vraag over een ander vers."
+            )
+            % {"n": settings.GIDS_VERS_DAGLIMIET}
+        )
     if _aantal(None, vandaag) >= settings.GIDS_TOTAAL_DAGLIMIET:
         raise Geweigerd(_("De gids is vandaag erg druk geweest. Probeer het morgen opnieuw."))
 
 
-def _tel(gebruiker: Gebruiker) -> None:
+def _tel(gebruiker: Gebruiker, vers: Vers) -> None:
     # shortcut: per student één vraag tegelijk (_een_tegelijk), maar vragen van verschillende
     # studenten tegelijk kunnen de totaallimiet net overschrijden; pas bij misbruik reserveren.
     vandaag = timezone.localdate()
-    for wie in (gebruiker, None):
-        teller, _nieuw = Dagteller.objects.get_or_create(gebruiker=wie, datum=vandaag)
+    for wie, v in ((gebruiker, None), (None, None), (gebruiker, vers)):
+        teller, _nieuw = Dagteller.objects.get_or_create(gebruiker=wie, datum=vandaag, vers=v)
         Dagteller.objects.filter(pk=teller.pk).update(aantal=F("aantal") + 1)
 
 
@@ -329,7 +338,7 @@ def stel_vraag(gebruiker: Gebruiker, vers: Vers, vraag: str) -> Bericht:
 
 
 def _stel(gebruiker: Gebruiker, vers: Vers, vraag: str) -> Bericht:
-    _controleer_limieten(gebruiker)
+    _controleer_limieten(gebruiker, vers)
     vraag = vraag.strip()
     if not vraag:
         raise Geweigerd(_("Typ eerst je vraag."))
@@ -385,7 +394,7 @@ def _bewaar(gebruiker: Gebruiker, vers: Vers, vraag: str, tekst: str, **gids: An
             geweigerd=gids.get("geweigerd", ""),
         )
         bericht = Bericht.objects.create(gesprek=gesprek, rol=Bericht.Rol.GIDS, tekst=tekst, **gids)
-        _tel(gebruiker)
+        _tel(gebruiker, vers)
     return bericht
 
 
