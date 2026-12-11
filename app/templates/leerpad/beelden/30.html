@@ -1,0 +1,25 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Een vuurtoren werpt twee gouden lichtbundels over een slingerend pad dat nog onderweg is." %}</title>
+        <path d="M40 150 L 48 66 L 68 66 L 76 150" />
+        <path d="M45 108 L 71 108 M 43 128 L 73 128" stroke-width="1.8" />
+        <path d="M42 66 L 74 66 M 50 66 L 50 52 L 66 52 L 66 66 M 46 52 L 58 42 L 70 52" />
+        <path d="M20 150 L 96 150" />
+        <g class="versbeeld__goud">
+        <circle cx="58" cy="59" r="3" />
+        <path d="M72 55 L 222 74 M 72 63 L 222 140" stroke-width="1.8" />
+        </g>
+        <path d="M100 150 Q 142 146 152 132 Q 162 118 216 112" stroke-dasharray="2 7" stroke-width="2" />
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Ook wie nog onderweg is, wordt beschermd en liefgehad." %}</figcaption>
+</figure>

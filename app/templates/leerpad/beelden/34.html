@@ -1,0 +1,24 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Een slingerend pad loopt naar een open poort aan de horizon, vol licht; op het pad gaat een klein gouden hart mee." %}</title>
+        <path d="M16 72 L 104 72 M 136 72 L 224 72" stroke-width="1.8" />
+        <path d="M104 72 L 104 42 A 16 16 0 0 1 136 42 L 136 72" />
+        <g class="versbeeld__goud">
+        <path d="M120 22 L 120 14 M 96 30 L 89 26 M 144 30 L 151 26 M 86 48 L 78 48 M 154 48 L 162 48" stroke-width="1.8" />
+        </g>
+        <path d="M56 158 C 150 132 64 100 112 72" />
+        <path d="M184 158 C 186 124 98 104 128 72" />
+        <path class="versbeeld__goud" d="M124 126 C 124 120 114 118 114 126 C 114 132 124 138 124 140 C 124 138 134 132 134 126 C 134 118 124 120 124 126 Z" />
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Wat je liefhad, gaat met je mee, waar je ook bent." %}</figcaption>
+</figure>

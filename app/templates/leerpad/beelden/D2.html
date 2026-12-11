@@ -1,0 +1,24 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Een lege kom staat open; van boven vallen drie gouden druppels na elkaar erin." %}</title>
+        <path d="M76 100 L 164 100 Q 162 138 120 140 Q 78 138 76 100 Z" />
+        <path d="M110 140 L 106 150 L 134 150 L 130 140" stroke-width="2" />
+        <path d="M56 150 L 184 150" stroke-width="1.6" />
+        <g class="versbeeld__goud">
+        <path d="M120 8 Q 113 21 120 25 Q 127 21 120 8 Z" />
+        <path d="M120 36 Q 113 49 120 53 Q 127 49 120 36 Z" />
+        <path d="M120 64 Q 113 77 120 81 Q 127 77 120 64 Z" />
+        </g>
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Wie toegeeft niet te weten, kan kracht, inzicht en kennis ontvangen." %}</figcaption>
+</figure>

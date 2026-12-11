@@ -1,0 +1,23 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Een open poort met een drempel; binnenin straalt een gouden ster, en over het pad ervoor nadert een klein hart." %}</title>
+        <path d="M16 130 L 86 130 M 154 130 L 224 130" stroke-width="1.8" />
+        <path d="M86 130 L 86 66 A 34 34 0 0 1 154 66 L 154 130" />
+        <path d="M76 130 L 76 64 A 44 44 0 0 1 164 64 L 164 130" stroke-width="1.8" />
+        <path d="M86 130 L 154 130" />
+        <path d="M104 130 L 90 158 M 136 130 L 150 158" stroke-width="1.8" />
+        <path class="versbeeld__goud" d="M120 62 Q 123 81 138 84 Q 123 87 120 106 Q 117 87 102 84 Q 117 81 120 62 Z" />
+        <path d="M120 154 C 104 144 108 132 120 140 C 132 132 136 144 120 154 Z" stroke-width="2" />
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Een innerlijke wachter laat het open hart binnen, niet wat zich vermomt." %}</figcaption>
+</figure>

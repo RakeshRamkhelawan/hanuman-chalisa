@@ -1,0 +1,23 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Twee steile rotswanden komen in het midden dicht bij elkaar; van boven valt een gouden vonk in de nauwe spleet, en daaronder wijken de wanden weer uiteen." %}</title>
+        <path d="M34 8 L 62 30 L 88 62 L 104 94 L 88 124 L 52 152" />
+        <path d="M206 8 L 180 28 L 154 60 L 136 94 L 152 126 L 190 152" />
+        <path d="M120 14 L 120 70" stroke-dasharray="2 7" stroke-width="2" />
+        <g class="versbeeld__goud">
+        <path d="M120 80 Q 122 92 132 94 Q 122 96 120 108 Q 118 96 108 94 Q 118 92 120 80 Z" />
+        <path d="M104 128 L 96 136 M 120 126 L 120 142 M 136 128 L 144 136" stroke-width="1.8" />
+        </g>
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "In het nauw opent gedenken de ruimte weer." %}</figcaption>
+</figure>

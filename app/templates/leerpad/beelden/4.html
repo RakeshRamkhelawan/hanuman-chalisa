@@ -1,0 +1,25 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Een ruwe steen is opengebroken; het bovenste deel ligt opzij en binnenin glanzen gouden kristallen die licht uitstralen." %}</title>
+        <path d="M70 110 L 64 124 L 78 140 L 100 144 L 116 150 L 140 146 L 160 148 L 176 132 L 172 110" />
+        <path class="versbeeld__vlak" d="M70 110 Q 122 96 172 110 Q 122 122 70 110 Z" />
+        <path d="M92 130 L 100 136 M 140 132 L 150 128" stroke-width="1.6" />
+        <path d="M28 76 L 24 60 L 36 46 L 58 34 L 84 36 L 104 48 L 108 58 Q 70 62 28 76 Z" />
+        <path d="M50 46 L 58 52 M 78 42 L 84 48" stroke-width="1.6" />
+        <g class="versbeeld__goud">
+        <path d="M88 111 L 96 98 L 104 110 L 114 92 L 122 108 L 132 94 L 140 110 L 148 100 L 156 112" stroke-width="2" />
+        <path d="M114 80 L 114 66 M 134 80 L 140 66 M 94 84 L 86 72 M 154 86 L 164 76" stroke-width="1.8" />
+        </g>
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Wie zijn vermomming aflegt, laat het goud van binnen stralen." %}</figcaption>
+</figure>

@@ -1,0 +1,20 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Een stippelpad slingert een heuvel op naar een paal op de top, waaraan een gouden vaandel wappert." %}</title>
+        <path d="M8 150 Q 80 106 120 70 Q 128 62 136 70 Q 176 106 232 150" />
+        <path d="M60 156 Q 118 140 98 122 Q 82 106 116 94 Q 136 84 126 72" stroke-dasharray="2 7" stroke-width="2" />
+        <path d="M128 65 L 128 12" />
+        <path class="versbeeld__goud" d="M128 14 Q 148 8 166 18 Q 180 24 194 18 L 184 32 L 194 44 Q 180 48 166 42 Q 148 32 128 38" />
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Weet waar je voor staat, dan krijgt je kracht richting." %}</figcaption>
+</figure>

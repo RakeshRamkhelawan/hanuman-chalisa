@@ -1,0 +1,29 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Een ketting zit vast aan een muur; de laatste schakel is opengebroken en los. Daaronder staan rijen telstreepjes, steeds vijf bij elkaar." %}</title>
+        <path d="M22 30 L 22 80" />
+        <ellipse cx="42" cy="55" rx="15" ry="9" />
+        <ellipse cx="67" cy="55" rx="14" ry="3" stroke-width="2" />
+        <ellipse cx="92" cy="55" rx="15" ry="9" />
+        <path d="M140 50 A 15 9 0 1 0 140 60" />
+        <g class="versbeeld__goud" stroke-width="1.8">
+        <path d="M166 38 L 166 28 M 161 33 L 171 33 M 188 54 L 188 46 M 184 50 L 192 50" />
+        </g>
+        <g stroke-width="2">
+        <path d="M40 112 L 40 140 M 48 112 L 48 140 M 56 112 L 56 140 M 64 112 L 64 140 M 34 136 L 70 116" />
+        <path d="M96 112 L 96 140 M 104 112 L 104 140 M 112 112 L 112 140 M 120 112 L 120 140 M 90 136 L 126 116" />
+        <path d="M152 112 L 152 140 M 160 112 L 160 140 M 168 112 L 168 140" />
+        </g>
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Elke dag herhalen slijpt een nieuw spoor en maakt banden los." %}</figcaption>
+</figure>

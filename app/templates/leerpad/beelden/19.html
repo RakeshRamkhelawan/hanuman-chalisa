@@ -1,0 +1,29 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Boven de golven hangt een gouden ring met daarin de naam Ram; een stippellijn loopt door de ring van de ene kust naar de andere." %}</title>
+        <path d="M8 110 L 34 110 Q 42 112 46 126" />
+        <path d="M192 124 L 200 106 L 210 112 L 218 92 L 230 112" />
+        <path d="M30 104 Q 120 -2 206 84" stroke-dasharray="2 7" stroke-width="2" />
+        <g stroke-width="2">
+        <path d="M30 132 q 10 -8 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0" />
+        <path d="M50 146 q 10 -8 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0" />
+        </g>
+        <g class="versbeeld__goud">
+        <circle class="versbeeld__vlak" cx="119" cy="54" r="21" />
+        <path class="versbeeld__vlak" d="M119 33 L 113 26 L 119 19 L 125 26 Z" />
+        <path d="M119 12 L 119 6 M 98 24 L 93 19 M 140 24 L 145 19" stroke-width="1.8" />
+        </g>
+        <text class="versbeeld__tekst" x="119" y="61" text-anchor="middle" font-size="19" lang="hi">राम</text>
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Wie de Naam bij zich draagt, steekt de oceaan van het leven over." %}</figcaption>
+</figure>

@@ -1,0 +1,26 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Een eenvoudige bamboefluit met ongelijke gaatjes; uit het eind zweeft een gouden lijn omhoog naar een klein gouden hart." %}</title>
+        <path d="M36 98 L 184 70 Q 191 71 188 78 L 40 106 Q 33 105 36 98 Z" />
+        <circle cx="60" cy="96" r="3" stroke-width="1.8" />
+        <circle cx="98" cy="88" r="3" stroke-width="1.8" />
+        <circle cx="113" cy="85.5" r="2.4" stroke-width="1.8" />
+        <circle cx="128" cy="82.5" r="3.4" stroke-width="1.8" />
+        <circle cx="143" cy="79.5" r="2.8" stroke-width="1.8" />
+        <g class="versbeeld__goud">
+        <path d="M192 66 Q 202 62 198 54 Q 194 46 206 44" stroke-width="2" />
+        <path d="M214 46 C 205 40 203 32 208 30 C 211 29 214 32 214 34 C 214 32 217 29 220 30 C 225 32 223 40 214 46 Z" />
+        </g>
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Het hart achter de klank telt, niet de volmaakte toon." %}</figcaption>
+</figure>

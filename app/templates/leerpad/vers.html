@@ -23,6 +23,9 @@
         {% include "kern/icoon.html" with naam="lotus" klasse="verskaart__lotus" %}
         <p class="verskaart__transliteratie" lang="sa-Latn">{{ vers.transliteratie }}</p>
         <p>{{ vers.vertaling }}</p>
+        {% if beeld %}
+            {% include beeld %}
+        {% endif %}
     </section>
     {% include "leerpad/_laagvak.html" %}
     <nav class="versnavigatie" aria-label="{% translate 'Verzen' %}">

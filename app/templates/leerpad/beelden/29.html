@@ -1,0 +1,26 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Vier kringen op een rij, verbonden door gouden bogen; in de eerste drie gloeit een gouden licht, de vierde is nog open." %}</title>
+        <circle cx="42" cy="90" r="17" />
+        <circle cx="94" cy="90" r="17" />
+        <circle cx="146" cy="90" r="17" />
+        <circle cx="198" cy="90" r="17" stroke-dasharray="3 6" stroke-width="2" />
+        <g class="versbeeld__goud">
+        <circle cx="42" cy="90" r="5" />
+        <circle cx="94" cy="90" r="5" />
+        <circle cx="146" cy="90" r="5" />
+        <path d="M52 74 Q 68 48 84 74 M 104 74 Q 120 48 136 74 M 156 74 Q 172 48 188 74" stroke-width="2" />
+        </g>
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Het licht wordt doorgegeven, en ook jij kunt een schakel zijn." %}</figcaption>
+</figure>

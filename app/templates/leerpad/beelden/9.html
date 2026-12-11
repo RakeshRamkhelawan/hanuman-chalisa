@@ -1,0 +1,23 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Boven de horizon staat links een smalle maansikkel en rechts dezelfde maan, vol en groot; een boog van stippen verbindt ze." %}</title>
+        <path d="M16 124 L 224 124" stroke-width="1.8" />
+        <path d="M56 86 a 12 12 0 1 0 15 17 a 9.5 9.5 0 1 1 -15 -17 Z" stroke-width="2" />
+        <path d="M76 82 Q 104 40 134 58" stroke-dasharray="2 7" stroke-width="2" />
+        <g class="versbeeld__goud">
+        <circle cx="166" cy="78" r="30" />
+        <path d="M118 26 L 118 34 M 114 30 L 122 30 M 206 30 L 206 36 M 203 33 L 209 33 M 34 50 L 34 56 M 31 53 L 37 53" stroke-width="1.6" />
+        </g>
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Weten welke vorm een moment vraagt: klein of groot." %}</figcaption>
+</figure>
