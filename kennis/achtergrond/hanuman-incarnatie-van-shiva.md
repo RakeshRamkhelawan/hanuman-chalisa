@@ -9,7 +9,7 @@ personen: [Hanuman, Shiva, Rama, Brahma, Vishnu]
 episodes: []
 themas: [Shiva, incarnatie, dienstbaarheid, beelden, verering]
 status: goedgekeurd
-goedgekeurd_door: Loes
+goedgekeurd_door: de beheerder
 goedgekeurd_op: 2026-12-07
 ---
 

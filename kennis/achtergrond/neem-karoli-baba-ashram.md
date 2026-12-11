@@ -9,7 +9,7 @@ personen: [Hanuman, Neem Karoli Baba, Ram Dass, Siddhi Ma, Sita, Rama]
 episodes: []
 themas: [toewijding, mantra, zingen, tempel, feesten, reciteren]
 status: goedgekeurd
-goedgekeurd_door: Loes
+goedgekeurd_door: de beheerder
 goedgekeurd_op: 2026-12-07
 ---
 

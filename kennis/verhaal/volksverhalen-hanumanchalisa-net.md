@@ -9,7 +9,7 @@ personen: [Hanuman, Anjana, Kesari, Surya, Makardhwaja, Narada, Vishvamitra, Val
 episodes: []
 themas: [volksverhaal, kindertijd, zegeningen, de Naam, Mahabharata]
 status: goedgekeurd
-goedgekeurd_door: Loes
+goedgekeurd_door: de beheerder
 goedgekeurd_op: 2026-12-07
 ---
 

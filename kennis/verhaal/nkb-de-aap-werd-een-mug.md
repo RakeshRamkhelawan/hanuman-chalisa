@@ -9,7 +9,7 @@ personen: [Neem Karoli Baba, Hanuman, Tularam Sah]
 episodes: []
 themas: [heiligen, kleine gedaante, wonder, humor]
 status: goedgekeurd
-goedgekeurd_door: Loes
+goedgekeurd_door: de beheerder
 goedgekeurd_op: 2026-12-07
 ---
 

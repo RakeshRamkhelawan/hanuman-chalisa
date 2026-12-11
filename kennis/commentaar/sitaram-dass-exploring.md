@@ -9,7 +9,7 @@ personen: [Hanuman, Narada, Ram Dass, Sitaram Dass]
 episodes: []
 themas: [toewijding, lijden, de Naam, vier vruchten, God in een gedaante]
 status: goedgekeurd
-goedgekeurd_door: Loes
+goedgekeurd_door: de beheerder
 goedgekeurd_op: 2026-12-07
 ---
 

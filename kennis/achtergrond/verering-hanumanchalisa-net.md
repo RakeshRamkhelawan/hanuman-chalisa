@@ -9,7 +9,7 @@ personen: [Hanuman, Rama, Sita, Tulsidas]
 episodes: []
 themas: [verering, dagen, vasten, offergaven, reciteren]
 status: goedgekeurd
-goedgekeurd_door: Loes
+goedgekeurd_door: de beheerder
 goedgekeurd_op: 2026-12-07
 ---
 

@@ -9,7 +9,7 @@ personen: [Hanuman, Rama, Sita, Lakshmana, Tulsidas]
 episodes: []
 themas: [wensen, bevrijding, ishta devata, spreken, satsang, allegorie]
 status: goedgekeurd
-goedgekeurd_door: Loes
+goedgekeurd_door: de beheerder
 goedgekeurd_op: 2026-12-07
 ---
 

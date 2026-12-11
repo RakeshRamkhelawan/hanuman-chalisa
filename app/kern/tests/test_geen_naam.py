@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from kennis import skill
+from kennis.documenten import KENNIS
 
 APP = Path(__file__).resolve().parents[2]
 NAAM = re.compile(r"\bloes\b", re.IGNORECASE)
@@ -41,6 +42,9 @@ def test_geen_naam_in_zichtbare_teksten_in_de_code():
 
 def test_geen_naam_in_de_kennisbank_en_de_standaard_van_de_privacyverklaring():
     assert not NAAM.search(f"{skill.GOEDKEURING} {skill.BESTANDEN}")
+    # Kop en tekst van elk kennisdocument gaan mee naar de gids en de bronregel.
+    met_naam = [p.name for p in KENNIS.rglob("*.md") if NAAM.search(p.read_text(encoding="utf-8"))]
+    assert met_naam == []
     instellingen = (APP / "config" / "settings" / "base.py").read_text(encoding="utf-8")
     regel = next(r for r in instellingen.splitlines() if r.startswith("VERANTWOORDELIJKE ="))
     assert not NAAM.search(regel)
