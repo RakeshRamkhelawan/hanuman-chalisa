@@ -6,6 +6,10 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 
 - Nog niets.
 
+## v1.4.0 — 11 december 2026
+
+- Bij elk vers een tekening van de innerlijke betekenis, onder de vertaling op het versscherm, met de kern in één zin en een beschrijving voor schermlezers; de betekenis komt uit de lagen, goden en personen worden niet afgebeeld (#183).
+
 ## v1.3.0 — 11 december 2026
 
 - De site is installeerbaar als app: een eigen icoon (lotus op saffraan) op het beginscherm van Android en iPhone, schermvullend zonder adresbalk, en op Mijn account de uitleg hoe je hem erop zet; geen app-winkel nodig (#180).
