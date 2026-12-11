@@ -6,6 +6,10 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 
 - Nog niets.
 
+## v1.1.1 — 11 december 2026
+
+- De app noemt de eigenaar nergens meer bij naam: welkomstpagina, feedback, voorbeeldpagina, de bronregel van de gids en de kennisbank zeggen nu "je leraar", "de beheerder" of "hanumanchalisa.nl"; een test bewaakt dat (#174).
+
 ## v1.1.0 — 10 december 2026
 
 - Dashboard voor de beheerder: studenten in cijfers, voortgang per station, wat op Loes wacht, en hoe gids en site het doen, met de laatste back-up. Een leraar of beheerder heeft in de onderste navigatie een knop naar de leraarsomgeving (#171).
