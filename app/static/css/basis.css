@@ -173,6 +173,14 @@ a:hover { color: var(--kleur-indigo-hover); }
 .verskaart__lotus { width: 40px; height: 24px; color: var(--kleur-goud-lijn); }
 .verskaart__transliteratie { font-style: italic; color: var(--kleur-tekst-midden); margin: var(--ruimte-2) 0 var(--ruimte-3); }
 
+/* Versbeeld (issue 183): lijntekening van de innerlijke betekenis, onder de vertaling */
+.versbeeld { margin: var(--ruimte-4) 0 0; }
+.versbeeld__tekening { display: block; width: 100%; max-width: 320px; height: auto; margin: 0 auto; color: var(--kleur-saffraan-diep); }
+.versbeeld__goud { stroke: var(--kleur-goud-lijn); }
+.versbeeld__vlak { fill: var(--kleur-kaart); }
+.versbeeld__tekst { fill: currentColor; stroke: none; font-family: var(--letter-devanagari); font-weight: 600; }
+.versbeeld__kern { margin-top: var(--ruimte-3); color: var(--kleur-saffraan-diep); font-weight: 600; }
+
 /* Knoppen */
 .knop {
   display: inline-flex;

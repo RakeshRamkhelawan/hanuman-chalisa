@@ -1,0 +1,25 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Een ovale handspiegel: links ligt er stof op, rechts is hij gepoetst en verschijnt er een gouden ster in." %}</title>
+        <ellipse cx="120" cy="60" rx="34" ry="46" />
+        <ellipse cx="120" cy="60" rx="27" ry="39" stroke-width="1.6" />
+        <path d="M120 106 L 120 112 M 114 112 L 126 112 Q 122 120 122 132 L 122 144 Q 128 150 120 154 Q 112 150 118 144 L 118 132 Q 118 120 114 112" />
+        <path d="M116 22 Q 102 60 118 98" stroke-dasharray="2 7" stroke-width="2" />
+        <path d="M102 40 h 0 M 108 52 h 0 M 99 60 h 0 M 107 70 h 0 M 101 80 h 0 M 108 88 h 0 M 110 32 h 0" stroke-width="3.6" />
+        <g class="versbeeld__goud">
+        <path d="M132 50 Q 133 61 144 62 Q 133 63 132 74 Q 131 63 120 62 Q 131 61 132 50 Z" />
+        <path d="M126 34 L 134 28 M 136 84 L 140 80" stroke-width="1.8" />
+        </g>
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Je geest is helder; er ligt alleen stof op." %}</figcaption>
+</figure>

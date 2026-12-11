@@ -6,6 +6,8 @@ from datetime import datetime
 
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template import TemplateDoesNotExist
+from django.template.loader import get_template
 from django.utils import timezone
 from django.utils.cache import patch_vary_headers
 from django.utils.translation import get_language
@@ -151,8 +153,13 @@ def vers(request: HttpRequest, code: str, soort: str | None = None) -> HttpRespo
     gelezen.add(soort)
     lagen = {laag.soort: laag for laag in gekozen.lagen.filter(taal=get_language())}
     stukken, woorden = woordstukken(gekozen) if soort == Laag.Soort.WOORD else ([], [])
-    context = {
+    try:  # #183: tekening van de innerlijke betekenis; een vers zonder tekening toont er geen
+        beeld = get_template(f"leerpad/beelden/{gekozen.code}.html")
+    except TemplateDoesNotExist:
+        beeld = None
+    context: dict[str, object] = {
         "vers": gekozen,
+        "beeld": beeld,
         "chips": [(s, Laag.Soort(s).label, s in gelezen) for s in SOORTEN],
         "soort": soort,
         "titel": Laag.Soort(soort).label,

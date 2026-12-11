@@ -1,0 +1,23 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Uit een open boek rijst een trap omhoog naar een gouden ster; een gouden stippellijn loopt van de ster terug naar het boek." %}</title>
+        <path d="M24 128 Q 40 120 56 128 Q 72 120 88 128 L 88 146 Q 72 138 56 146 Q 40 138 24 146 Z" />
+        <path d="M56 128 L 56 146" stroke-width="1.8" />
+        <path d="M92 130 L 110 130 L 110 112 L 128 112 L 128 94 L 146 94 L 146 76 L 164 76 L 164 58 L 182 58" />
+        <g class="versbeeld__goud">
+        <path d="M204 26 Q 206.5 37.5 218 40 Q 206.5 42.5 204 54 Q 201.5 42.5 190 40 Q 201.5 37.5 204 26 Z" />
+        <path d="M214 58 Q 222 140 100 144" stroke-dasharray="2 7" stroke-width="2" />
+        </g>
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Kennis wordt werk, en werk uit liefde geeft kracht terug." %}</figcaption>
+</figure>

@@ -1,0 +1,23 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Een gouden ster in het midden; een pijl vertrekt rechts eromheen en komt links, in goud, als een kring bij de ster terug." %}</title>
+        <path class="versbeeld__goud" d="M120 65 Q 122.5 77.5 135 80 Q 122.5 82.5 120 95 Q 117.5 82.5 105 80 Q 117.5 77.5 120 65 Z" />
+        <path d="M126 34.4 A 46 46 0 0 1 126 125.6" />
+        <path d="M133 119 L 126 125.6 L 134 131" />
+        <g class="versbeeld__goud">
+        <path d="M114 125.6 A 46 46 0 0 1 114 34.4" />
+        <path d="M107 28 L 114 34.4 L 106 41" />
+        </g>
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Eer die je weggeeft, komt terug als omarming." %}</figcaption>
+</figure>

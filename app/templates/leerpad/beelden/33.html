@@ -1,0 +1,29 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Drie bellen hangen naast elkaar aan een balk; onder hen vloeit hun klank samen tot brede gouden bogen." %}</title>
+        <path d="M36 22 L 204 22" />
+        <path d="M70 22 L 70 36 M 120 22 L 120 36 M 170 22 L 170 36" stroke-width="1.8" />
+        <path d="M56 66 Q 56 36 70 36 Q 84 36 84 66 L 88 70 L 52 70 Z" />
+        <path d="M106 66 Q 106 36 120 36 Q 134 36 134 66 L 138 70 L 102 70 Z" />
+        <path d="M156 66 Q 156 36 170 36 Q 184 36 184 66 L 188 70 L 152 70 Z" />
+        <circle cx="70" cy="76" r="4" stroke-width="1.8" />
+        <circle cx="120" cy="76" r="4" stroke-width="1.8" />
+        <circle cx="170" cy="76" r="4" stroke-width="1.8" />
+        <g class="versbeeld__goud">
+        <path d="M56 92 Q 70 100 84 92 M 106 92 Q 120 100 134 92 M 156 92 Q 170 100 184 92" stroke-width="1.8" />
+        <path d="M44 112 Q 120 138 196 112" />
+        <path d="M28 132 Q 120 166 212 132" />
+        </g>
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Wie samen zingt, laat oud leed even los." %}</figcaption>
+</figure>

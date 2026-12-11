@@ -1,0 +1,25 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Een pluisje van een paardenbloem zweeft op een stippellijn van wind en draagt onder zich een gouden zaadje." %}</title>
+        <path d="M14 122 Q 30 102 48 114 Q 56 122 46 126 Q 38 126 40 118" stroke-width="2" />
+        <path d="M18 140 Q 46 130 72 138" stroke-width="2" />
+        <path d="M58 108 Q 96 70 132 94" stroke-dasharray="2 7" stroke-width="2" />
+        <g transform="rotate(16 164 76)">
+        <path d="M164 66 L 164 112" stroke-width="2" />
+        <path d="M164 66 L 128 54 M 164 66 L 134 36 M 164 66 L 152 24 M 164 66 L 176 24 M 164 66 L 194 36 M 164 66 L 200 54" stroke-width="1.8" />
+        <path d="M128 54 h 0 M 134 36 h 0 M 152 24 h 0 M 176 24 h 0 M 194 36 h 0 M 200 54 h 0" stroke-width="4.4" />
+        <ellipse class="versbeeld__goud" cx="164" cy="124" rx="6" ry="12" />
+        </g>
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Een bode hoeft niets te bewijzen: hij draagt iets groters." %}</figcaption>
+</figure>

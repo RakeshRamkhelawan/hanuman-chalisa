@@ -1,0 +1,20 @@
+{% load i18n %}
+<figure class="versbeeld">
+    <svg class="versbeeld__tekening"
+         viewBox="0 0 240 160"
+         role="img"
+         aria-labelledby="versbeeld-titel"
+         focusable="false"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2.4"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+        <title id="versbeeld-titel">{% translate "Een grote, hoekige steen drijft hoog op stil water; alleen een stippellijn toont het deel onder water, en op de steen ligt een gouden glans." %}</title>
+        <path d="M76 112 L 84 90 L 104 74 L 132 70 L 156 80 L 166 100 L 164 112" />
+        <path d="M76 112 L 90 126 L 150 126 L 164 112" stroke-dasharray="2 7" stroke-width="2" />
+        <path d="M16 112 L 62 112 M 178 112 L 224 112 M 40 132 L 92 132 M 148 132 L 200 132" stroke-width="1.8" />
+        <path class="versbeeld__goud" d="M92 86 L 112 84 L 132 70 M 112 84 L 122 98" stroke-width="2" />
+    </svg>
+    <figcaption class="versbeeld__kern">{% translate "Genade neemt het werk niet weg, wel het gewicht." %}</figcaption>
+</figure>
