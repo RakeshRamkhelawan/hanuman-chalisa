@@ -258,7 +258,7 @@ Live sinds 10 december 2026 op `https://hanumanchalisa.nl`; `www` stuurt door na
 
 | Onderdeel | Waarde |
 | --- | --- |
-| Map | `/srv/hanumanchalisa/prod`, kloon van de repository op een tag: `v1.0.0` (`cf83507`) op 10 december 2026, `v1.1.0` (`3eccafc`, dashboard #171) op dezelfde avond; uitrollen volgens P10-B |
+| Map | `/srv/hanumanchalisa/prod`, kloon van de repository op een tag: `v1.0.0` (`cf83507`) op 10 december 2026, `v1.1.0` (`3eccafc`, dashboard #171) op dezelfde avond, `v1.1.1` (`6e2d934`, #174) op 11 december 2026 met de kennisbank opnieuw ingelezen; uitrollen volgens P10-B |
 | Geheimen | `/srv/hanumanchalisa/prod/.env`, rechten 600, eigenaar `hanuman`. `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, `APP_DB_WACHTWOORD` en `BEHEER_PAD` door de server aangemaakt en door Loes in Bitwarden gezet ("productie: geheimen van de server"); de mailinstellingen zonder wachtwoord gekopieerd van test; de overige geheimen door Loes met `hanuman-geheim` |
 | `hanuman-geheim` | `/usr/local/sbin/hanuman-geheim` (root, 755), uit `deploy/geheim.py`. `sudo hanuman-geheim NAAM` vraagt een geheim onzichtbaar, vergelijkt alleen de vorm met test, toont alleen ja/nee en vervangt de regel in `.env` van productie |
 | Mail | Voorlopig met de SMTP-sleutel van test ("hanumanchalisa test 2"), besluit Loes 10 december 2026: twee nieuwe sleutels werden door Brevo geweigerd, omdat ze in het Brevo-account van Kindstem stonden. Een eigen sleutel voor productie volgt |
