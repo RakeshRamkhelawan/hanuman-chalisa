@@ -19,6 +19,8 @@
 | Moderatie | Mistral Moderation op vraag en antwoord | `.env` / instellingen |
 | Waarschuwing | bij 75% van het budget | Mistral-account → Loes |
 
+Een nieuwe `GIDS_*`- of `KENNIS_*`-instelling hoort behalve hier ook bij de `app`-dienst in `compose.yml`: anders faalt `kern/tests/test_compose.py::test_elke_dienst_krijgt_alleen_de_eigen_geheimen` pas bij het draaien van de volledige testsuite, niet bij het testen van alleen de gewijzigde bestanden.
+
 Startwaarden zijn voorstellen; Loes stelt ze vast in stap 8.
 
 ## De opdracht aan het model (systeemprompt)
