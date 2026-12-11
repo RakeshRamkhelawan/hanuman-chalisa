@@ -6,6 +6,10 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 
 - Nog niets.
 
+## v1.5.0 — 11 december 2026
+
+- Bronnenonderzoek voor de gids: 23 nieuwe kennisdocumenten, goedgekeurd door de beheerder, uit vier sporen (commentaar per vers, publiek-domein bronnen, Avadhi-taalkunde en nieuw gelezen pagina's van een al goedgekeurde bron). Dekt verzen die nog geen op naam gestelde bron hadden, waaronder 3, 4, 5, 11–15, 23–28, 31, 32 en 40. Twaalf live testvragen op test bevestigden dat de gids de juiste nieuwe kennis gebruikt, zonder verzonnen versteksten (#186, #187).
+
 ## v1.4.0 — 11 december 2026
 
 - Bij elk vers een tekening van de innerlijke betekenis, onder de vertaling op het versscherm, met de kern in één zin en een beschrijving voor schermlezers; de betekenis komt uit de lagen, goden en personen worden niet afgebeeld (#183).
