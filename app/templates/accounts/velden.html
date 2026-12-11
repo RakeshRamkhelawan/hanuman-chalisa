@@ -3,9 +3,14 @@
     <p class="melding melding--fout" role="alert">{{ fout }}</p>
 {% endfor %}
 {% for veld in formulier %}
-    <div class="veld">
-        <label for="{{ veld.id_for_label }}">{{ veld.label }}</label>
-        {{ veld }}
+    <div class="veld{% if veld.widget_type == 'checkbox' %} veld--vink{% endif %}">
+        {% if veld.widget_type == "checkbox" %}
+            {{ veld }}
+            <label for="{{ veld.id_for_label }}">{{ veld.label }}</label>
+        {% else %}
+            <label for="{{ veld.id_for_label }}">{{ veld.label }}</label>
+            {{ veld }}
+        {% endif %}
         {% if veld.help_text %}
             <p class="hulptekst" id="hulp_{{ veld.name }}">{{ veld.help_text }}</p>
         {% endif %}

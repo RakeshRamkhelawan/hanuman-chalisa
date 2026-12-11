@@ -41,8 +41,8 @@
                                 <br>
                                 <small>{{ document.pad }}</small>
                             </th>
-                            <td>{{ document.soort }}</td>
-                            <td>
+                            <td data-label="{% translate "Soort" %}">{{ document.soort }}</td>
+                            <td data-label="{% translate "Status" %}">
                                 {% if document.status == "goedgekeurd" %}
                                     <span class="badge badge--actief">
                                         {% include "kern/icoon.html" with naam="vinkje" %}
@@ -57,9 +57,9 @@
                                     {{ document.get_status_display }}</span>
                                 {% endif %}
                             </td>
-                            <td>{{ document.get_licentie_display }}</td>
-                            <td>{{ document.blokken_aantal }}</td>
-                            <td>
+                            <td data-label="{% translate "Licentie" %}">{{ document.get_licentie_display }}</td>
+                            <td data-label="{% translate "Blokken" %}">{{ document.blokken_aantal }}</td>
+                            <td data-label="{% translate "Geïmporteerd" %}">
                                 <time datetime="{{ document.geimporteerd_op|date:'c' }}">{{ document.geimporteerd_op|date:"j F Y" }}</time>
                             </td>
                         </tr>
