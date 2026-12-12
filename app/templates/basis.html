@@ -1,4 +1,4 @@
-{% load static i18n %}
+{% load static i18n seo %}
 <!DOCTYPE html>
 {% get_current_language as taal %}
 <html lang="{{ taal }}">
@@ -9,6 +9,9 @@
             {% block titel %}{% endblock %}
             · {% translate "hanumanchalisa.nl" %}
         </title>
+        {# VND-TEC-04/05/06: alleen gevuld op een publieke pagina (kern/seo.py). #}
+        {% seo_meta %}
+        {% seo_json_ld %}
         <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
         <link rel="stylesheet" href="{% static 'css/basis.css' %}">
         {# Installeerbaar als app (#180); use-credentials: op test zit alles achter het extra wachtwoord. #}

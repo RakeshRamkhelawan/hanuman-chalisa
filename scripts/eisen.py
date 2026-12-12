@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent.parent / "docs" / "eisen"
-_RIJ = re.compile(r"^\|\s*((?:FR|NFR|SEC|KWA)-[A-Z0-9-]+)\s*\|(.*)$")
+_RIJ = re.compile(r"^\|\s*((?:FR|NFR|SEC|KWA|VND)-[A-Z0-9-]+)\s*\|(.*)$")
 
 
 def lees_eisen(teksten: list[str]) -> dict[str, str]:
@@ -66,7 +66,9 @@ def maak_overzicht(eisen: dict[str, str], uitkomsten: dict[str, dict]) -> str:
 
 
 def main(rapport: str) -> int:
-    teksten = [p.read_text("utf-8") for p in sorted(DOCS.glob("E[1-5]-*.md"))]
+    # #194: "E[1-5]" miste E6 t/m E9 (en elk later document) — zo bleven eisnummers uit die
+    # documenten altijd "onbekend" in dit overzicht, ook als een test ze wel noemde.
+    teksten = [p.read_text("utf-8") for p in sorted(DOCS.glob("E*-*.md"))]
     uitkomsten = json.loads(Path(rapport).read_text("utf-8"))
     (DOCS / "dekking.md").write_text(maak_overzicht(lees_eisen(teksten), uitkomsten), "utf-8")
     print(f"Geschreven: {DOCS / 'dekking.md'}")

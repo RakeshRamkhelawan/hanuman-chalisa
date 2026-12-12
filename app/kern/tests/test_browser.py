@@ -142,7 +142,9 @@ def test_geen_horizontaal_scrollen(voorbeeld, breedte):
 
 
 @pytest.mark.eis("SEC-HDR-02", "NFR-GBR-03", "FR-OPN-01", "FR-OPN-02")
-@pytest.mark.parametrize("adres", ["/", "/privacy/", "/voorwaarden/", "/toegankelijkheid/"])
+@pytest.mark.parametrize(
+    "adres", ["/", "/aanmelden/", "/privacy/", "/voorwaarden/", "/toegankelijkheid/"]
+)
 def test_openbare_paginas_zonder_csp_meldingen_en_ernstige_fouten(page, live_server, adres):
     meldingen: list[str] = []
     page.on("console", lambda m: meldingen.append(m.text) if m.type == "error" else None)
@@ -155,6 +157,20 @@ def test_openbare_paginas_zonder_csp_meldingen_en_ernstige_fouten(page, live_ser
     ]
     assert fouten == [] and meldingen == []
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+
+@pytest.mark.eis("VND-TEC-09")
+@pytest.mark.parametrize(
+    "adres", ["/", "/aanmelden/", "/privacy/", "/voorwaarden/", "/toegankelijkheid/"]
+)
+def test_openbare_paginas_blijven_leesbaar_zonder_javascript(browser, live_server, adres):
+    """VND-TEC-09, NFR-GBR-06: de publieke pagina's zijn gewone, server-gerenderde Django-
+    templates zonder client-script dat inhoud toevoegt; dit blijft zo met JavaScript uit."""
+    context = browser.new_context(java_script_enabled=False)
+    pagina = context.new_page()
+    pagina.goto(f"{live_server.url}{adres}")
+    assert pagina.locator("main#inhoud").inner_text().strip() != ""
+    context.close()
 
 
 @pytest.mark.eis("NFR-GBR-03")

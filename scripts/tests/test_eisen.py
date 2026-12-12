@@ -1,6 +1,6 @@
 import pytest
 
-from scripts.eisen import lees_eisen, maak_overzicht
+from scripts.eisen import DOCS, lees_eisen, maak_overzicht
 
 E1 = "| Nr | Eis | Prio |\n| FR-A-01 | Iets | M |\n| FR-A-02 | Nog iets | S |\n"
 E3 = "| Nr | Eis | Toetsbaar als |\n| NFR-B-01 | Snel | Meting |\n"
@@ -24,3 +24,13 @@ def test_overzicht_noemt_ongedekt_rood_en_onbekend():
     assert "`FR-X-99`" in tekst
     assert "| FR-A-01 | M | ✅ |" in tekst
     assert "| FR-A-02 | S | 🔴 |" in tekst
+
+
+@pytest.mark.eis("KWA-07")
+def test_e6_tot_en_met_e9_tellen_ook_mee():
+    """Regressie #194: `E[1-5]-*.md` miste E6 t/m E9 (en elk later document), en het voorvoegsel
+    "VND-" (E9) ontbrak in `_RIJ`; samen bleef zo'n eis altijd "onbekend" in
+    `docs/eisen/dekking.md`, ook als een test hem noemde."""
+    teksten = [p.read_text("utf-8") for p in sorted(DOCS.glob("E*-*.md"))]
+    eisen = lees_eisen(teksten)
+    assert "VND-TEC-01" in eisen

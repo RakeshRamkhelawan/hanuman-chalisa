@@ -2,10 +2,13 @@ from django.conf import settings
 from django.db import DatabaseError, connection
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils.html import escape
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from kern import seo
 from kern.rechten import openbaar
 
 # Chaupai 1 uit skill/references/tekst.md; de echte verzen komen in stap 5 uit de database.
@@ -97,3 +100,51 @@ def gezond(request: HttpRequest) -> HttpResponse:
     except DatabaseError:
         return HttpResponse("fout", status=503, content_type="text/plain; charset=utf-8")
     return HttpResponse("ok", content_type="text/plain; charset=utf-8")
+
+
+@openbaar
+@require_GET
+def robots_txt(request: HttpRequest) -> HttpResponse:
+    """VND-TEC-01, ADR 0042: geen crawler — ook geen AI-crawler — wordt categorisch geweigerd;
+    het besloten leerpad, accounts en de leraarsomgeving blijven dicht voor elke crawler."""
+    regels = ["User-agent: *", "Allow: /"]
+    regels += [f"Disallow: /{voorvoegsel}" for voorvoegsel in seo.BESLOTEN_VOORVOEGSELS]
+    regels += ["", f"Sitemap: {request.build_absolute_uri(reverse('sitemap_xml'))}"]
+    return HttpResponse("\n".join(regels) + "\n", content_type="text/plain; charset=utf-8")
+
+
+@openbaar
+@require_GET
+def llms_txt(request: HttpRequest) -> HttpResponse:
+    """VND-TEC-02, ADR 0042: korte beschrijving van de app, alleen koppelingen naar publieke
+    pagina's — uit dezelfde lijst als de sitemap (`kern.seo.PUBLIEKE_PAGINAS`), dus geen aparte
+    handmatige stap nodig bij een nieuwe publieke pagina."""
+    regels = [
+        "# hanumanchalisa.nl",
+        "",
+        "> Leerapp om de Hanuman Chalisa vers voor vers te leren, met een leraar die meekijkt. "
+        "Het leerpad zelf is voor ingeschreven studenten en staat niet hieronder.",
+        "",
+        "## Publieke pagina's",
+        "",
+    ]
+    for pagina in seo.PUBLIEKE_PAGINAS:
+        adres = request.build_absolute_uri(reverse(pagina.naam))
+        regels.append(f"- [{adres}]({adres}): {pagina.beschrijving}")
+    return HttpResponse("\n".join(regels) + "\n", content_type="text/markdown; charset=utf-8")
+
+
+@openbaar
+@require_GET
+def sitemap_xml(request: HttpRequest) -> HttpResponse:
+    """VND-TEC-03: alleen publieke pagina's; `kern/tests/test_seo.py` toetst dat die lijst
+    (`kern.seo.PUBLIEKE_PAGINAS`) elke route met de `kern.rechten`-regel "openbaar" dekt."""
+    regels = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for pagina in seo.PUBLIEKE_PAGINAS:
+        adres = escape(request.build_absolute_uri(reverse(pagina.naam)))
+        regels.append(f"  <url><loc>{adres}</loc></url>")
+    regels.append("</urlset>")
+    return HttpResponse("\n".join(regels) + "\n", content_type="application/xml; charset=utf-8")
