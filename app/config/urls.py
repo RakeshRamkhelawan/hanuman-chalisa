@@ -19,7 +19,17 @@ from accounts.views import (
 )
 from feedback.views import feedback
 from kern.beheer import beheer
-from kern.views import gezond, privacy, toegankelijkheid, voorbeeld, voorwaarden, welkom
+from kern.views import (
+    gezond,
+    llms_txt,
+    privacy,
+    robots_txt,
+    sitemap_xml,
+    toegankelijkheid,
+    voorbeeld,
+    voorwaarden,
+    welkom,
+)
 from leerpad.views import afronden, pad, station, vers
 from oefenen.views import kaarten, oefenen, woordenlijst
 from reciteren.views import reciteren
@@ -31,6 +41,9 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("toegankelijkheid/", toegankelijkheid, name="toegankelijkheid"),
     path("gezond", gezond, name="gezond"),
     path("voorbeeld", voorbeeld, name="voorbeeld"),
+    path("robots.txt", robots_txt, name="robots_txt"),
+    path("llms.txt", llms_txt, name="llms_txt"),
+    path("sitemap.xml", sitemap_xml, name="sitemap_xml"),
     path("aanmelden/", aanmelden, name="aanmelden"),
     path("aanmelden/verstuurd/", aanmelden_verstuurd, name="aanmelden_verstuurd"),
     path("bevestig/opnieuw/", bevestig_opnieuw, name="bevestig_opnieuw"),
