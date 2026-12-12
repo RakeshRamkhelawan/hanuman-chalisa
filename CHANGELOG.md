@@ -6,6 +6,10 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 
 - Nog niets.
 
+## v1.6.0 — 12 december 2026
+
+- Limiet van 5 vragen per vers per dag aan de gids, naast de bestaande daglimieten: een ander vers blijft die dag gewoon beschikbaar (#189).
+
 ## v1.5.0 — 11 december 2026
 
 - Bronnenonderzoek voor de gids: 23 nieuwe kennisdocumenten, goedgekeurd door de beheerder, uit vier sporen (commentaar per vers, publiek-domein bronnen, Avadhi-taalkunde en nieuw gelezen pagina's van een al goedgekeurde bron). Dekt verzen die nog geen op naam gestelde bron hadden, waaronder 3, 4, 5, 11–15, 23–28, 31, 32 en 40. Twaalf live testvragen op test bevestigden dat de gids de juiste nieuwe kennis gebruikt, zonder verzonnen versteksten (#186, #187).
