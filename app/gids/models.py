@@ -1,7 +1,9 @@
-"""Gesprekken met de gids en de tellers voor de limieten (E7 §5, FR-GDS-04/06/13).
+"""Gesprekken met de gids en de tellers voor de limieten (E7 §5, FR-GDS-04/06/13/15).
 
 Een gesprek hoort bij één student en één vers, en is alleen voor die student zichtbaar. Een
-Dagteller zonder gebruiker is het totaal van alle studenten samen.
+Dagteller zonder gebruiker is het totaal van alle studenten samen; een Dagteller zonder vers telt
+voor alle verzen van die gebruiker samen (FR-GDS-04/13). Met een vers erbij (FR-GDS-15) telt hij
+hoeveel vragen die gebruiker die dag over dát vers heeft gesteld.
 """
 
 from django.conf import settings
@@ -78,6 +80,13 @@ class Dagteller(Tijdstempels):
         blank=True,
         related_name="+",
     )
+    vers = models.ForeignKey(
+        Vers,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
     datum = models.DateField(_("datum"))
     aantal = models.PositiveIntegerField(_("aantal"), default=0)
 
@@ -85,9 +94,12 @@ class Dagteller(Tijdstempels):
         verbose_name = _("dagteller")
         verbose_name_plural = _("dagtellers")
         constraints = [
-            # Ook maar één totaalregel (gebruiker leeg) per datum.
+            # Ook maar één regel per (gebruiker, datum, vers)-combinatie, inclusief de lege
+            # waarden: de totaalregel (gebruiker leeg) en de per-student-regel (vers leeg).
             models.UniqueConstraint(
-                fields=["gebruiker", "datum"], name="dagteller_uniek", nulls_distinct=False
+                fields=["gebruiker", "datum", "vers"],
+                name="dagteller_uniek",
+                nulls_distinct=False,
             ),
         ]
 

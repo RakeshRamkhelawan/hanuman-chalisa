@@ -9,6 +9,7 @@
 | --- | --- | --- |
 | Model | Mistral Small 4, EU-endpoint | `.env` / instellingen |
 | Daglimiet per student | 20 vragen | Instellingen app |
+| Daglimiet per student, per vers | 5 vragen | Instellingen app |
 | Maximale lengte vraag | 1.000 tekens | App |
 | Maximale lengte antwoord | ca. 400 woorden | Opdracht aan model |
 | Maandbudget | € 10 (harde limiet bij Mistral) | Mistral-account |
@@ -17,6 +18,8 @@
 | Schorsing | 24 uur na 3 geweigerde vragen binnen 24 uur | Instellingen app |
 | Moderatie | Mistral Moderation op vraag en antwoord | `.env` / instellingen |
 | Waarschuwing | bij 75% van het budget | Mistral-account → Loes |
+
+Een nieuwe `GIDS_*`- of `KENNIS_*`-instelling hoort behalve hier ook bij de `app`-dienst in `compose.yml`: anders faalt `kern/tests/test_compose.py::test_elke_dienst_krijgt_alleen_de_eigen_geheimen` pas bij het draaien van de volledige testsuite, niet bij het testen van alleen de gewijzigde bestanden.
 
 Startwaarden zijn voorstellen; Loes stelt ze vast in stap 8.
 

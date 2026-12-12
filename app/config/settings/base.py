@@ -200,6 +200,7 @@ MISTRAL_MODEL = os.environ.get("MISTRAL_MODEL") or "mistral-small-2603"
 GIDS_TIMEOUT_SECONDEN = int(os.environ.get("GIDS_TIMEOUT_SECONDEN") or 30)
 GIDS_MAX_VRAAG_TEKENS = int(os.environ.get("GIDS_MAX_VRAAG_TEKENS") or 1000)
 GIDS_DAGLIMIET = int(os.environ.get("GIDS_DAGLIMIET") or 20)
+GIDS_VERS_DAGLIMIET = int(os.environ.get("GIDS_VERS_DAGLIMIET") or 5)
 GIDS_NIEUW_DAGLIMIET = int(os.environ.get("GIDS_NIEUW_DAGLIMIET") or 5)
 GIDS_NIEUW_DAGEN = int(os.environ.get("GIDS_NIEUW_DAGEN") or 3)
 GIDS_TOTAAL_DAGLIMIET = int(os.environ.get("GIDS_TOTAAL_DAGLIMIET") or 500)
