@@ -44,3 +44,4 @@ Elk technisch besluit voor hanumanchalisa.nl, met het waarom. Zie [0001](0001-we
 | 0038 | [Eigen netwerk naar Caddy, uitgaand via een proxy, en een eigen databasegebruiker](0038-eigen-netwerk-proxy-en-databasegebruiker.md) | Voorgesteld |
 | 0039 | [Geheimen in `.env` met rechten 600, met een kopie in Bitwarden, zonder kluisdienst](0039-geheimen-in-env-zonder-kluisdienst.md) | Voorgesteld |
 | 0041 | [Beheerpagina: de beheerder nodigt studenten en leraren uit en regelt hun accounts](0041-beheerpagina-uitnodigen.md) | Voorgesteld |
+| 0042 | [AI-crawlerbeleid en `llms.txt`](0042-ai-crawlerbeleid-en-llmstxt.md) | Voorgesteld |

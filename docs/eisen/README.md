@@ -12,6 +12,7 @@ Alle eisen aan hanumanchalisa.nl versie 1, op elkaar afgestemd en genummerd. Sam
 | [E6 Traceerbaarheid](E6-traceerbaarheid.md) | Koppeling eis → bouwstap → test | — |
 | [E7 Technische specificatie](E7-technische-specificatie.md) | Server, Docker, bibliotheken, configuratie, datamodel op veldniveau, routes, e-mail, AI-gids, logging, cron, beveiligingsinstellingen, testinfrastructuur | — |
 | [E8 Ontwerpsysteem](E8-ontwerpsysteem.md) | Kleuren, typografie, maten, ornamenten en componenten van richting A · Tempelboekje | — (ADR 0024) |
+| [E9 SEO en AI-vindbaarheid](E9-seo-en-ai-vindbaarheid.md) | Vindbaarheid in Google en in AI-zoeksystemen, voor de publieke pagina's | VND-… (ADR 0042) |
 
 ## Uitgangspunten
 
