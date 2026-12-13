@@ -45,3 +45,4 @@ Elk technisch besluit voor hanumanchalisa.nl, met het waarom. Zie [0001](0001-we
 | 0039 | [Geheimen in `.env` met rechten 600, met een kopie in Bitwarden, zonder kluisdienst](0039-geheimen-in-env-zonder-kluisdienst.md) | Voorgesteld |
 | 0041 | [Beheerpagina: de beheerder nodigt studenten en leraren uit en regelt hun accounts](0041-beheerpagina-uitnodigen.md) | Voorgesteld |
 | 0042 | [AI-crawlerbeleid en `llms.txt`](0042-ai-crawlerbeleid-en-llmstxt.md) | Voorgesteld |
+| 0043 | [Anoniem vragenlog voor de gids: zicht op gaten in de kennisbank](0043-anoniem-vragenlog-gids.md) | Voorstel |
