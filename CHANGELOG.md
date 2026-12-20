@@ -6,6 +6,10 @@ Wat er per versie van hanumanchalisa.nl is veranderd, in gewone taal. Nieuwste b
 
 - Nog niets.
 
+## v1.7.0 — 12 december 2026
+
+- SEO en AI-vindbaarheid: `robots.txt`, `/llms.txt` en `/sitemap.xml`, en op elke publieke pagina een unieke meta-omschrijving, canonical adres en structured data (Organization/WebSite) zonder naam van de beheerder. Robots.txt sluit alle besloten paden af, inclusief enkele die het oorspronkelijke voorstel miste (#194).
+
 ## v1.6.0 — 12 december 2026
 
 - Limiet van 5 vragen per vers per dag aan de gids, naast de bestaande daglimieten: een ander vers blijft die dag gewoon beschikbaar (#189).
