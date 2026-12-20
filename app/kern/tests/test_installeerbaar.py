@@ -68,6 +68,7 @@ def test_vanaf_het_leerpad_naar_de_uitleg_en_manifest_en_iconen_laden(
     page.wait_for_url(f"{live_server.url}/account/")
     uitleg = page.inner_text("#app")
     assert "App op je telefoon" in uitleg and "Zet op beginscherm" in uitleg
+    assert "drie puntjes rechtsonder" in uitleg  # iOS 26: Deel zit soms daarachter (#202)
     # Zoals de telefoon het doet: het manifest ophalen en elk icoon ten opzichte daarvan.
     geladen = page.evaluate(
         """async () => {
