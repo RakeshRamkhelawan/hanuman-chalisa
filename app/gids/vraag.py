@@ -361,7 +361,7 @@ def _stel(gebruiker: Gebruiker, vers: Vers, vraag: str) -> Bericht:
             "model": settings.MISTRAL_MODEL,
             "messages": berichten_voor_mistral(vers, eerder, blokken, vraag),
             "temperature": 0.3,
-            "max_tokens": 600,
+            "max_tokens": 1200,
             "reasoning_effort": "none",  # Small 4 redeneert anders eerst, en dat kost tokens
         },
     )
