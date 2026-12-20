@@ -97,7 +97,7 @@ def test_vraag_stellen_en_antwoord_terugzien(client_a, student_a, vers, nep_mist
     } == {
         "model": "mistral-small-2603",
         "temperature": 0.3,
-        "max_tokens": 600,
+        "max_tokens": 1200,
         "reasoning_effort": "none",
     }
 
